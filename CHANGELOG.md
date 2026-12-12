@@ -20,7 +20,7 @@ Scarlet Witch v2 expands the mod beyond Wanda and the Hex with new playable char
 - **Mount Wundagore & Wundagore Guardian.** Discover the snowy Mount Wundagore crag and Darkhold Temple in newly generated Overworld terrain (`/locate structure scarlet:darkhold_temple`), guarded by the **Wundagore Guardian**. Entering the biome while wearing the Scarlet Witch's tiara permanently teaches Dreamwalking starting at rank I.
 - **Wardrobes, Glowing Eyes & Polish.** Wanda's tiara and Billy's crown now stay visible with ordinary clothes. Added a **Glowing Eyes** toggle and per-skin **Eye Alignment** screen across Wanda, Agatha, and Billy's wardrobes, plus craftable trial/coastal and storybook costumes, updated casting poses, beams, cloaks, suit-up effects, and Hex persistence/dimension improvements (Hex repairs survive chunk unloading; Nether and End Hexes keep their effects without generating town buildings).
 
-For **Minecraft Java Edition 26.3** with **Java 25**. Install the jar that matches your loader (`scarlet-fabric-26.3-2.0.0.jar` or `scarlet-neoforge-26.3-2.0.0.jar`) in your `mods` folder and replace any older Scarlet Witch jar. Fabric also requires **Fabric API**. For multiplayer, install the same release on the server and each player's client.
+For **Minecraft Java Edition 26.3** with **Java 25**. Install the jar that matches your loader (`the-scarlet-witch-mod-v2-fabric.jar` or `the-scarlet-witch-mod-v2-neoforge.jar`) in your `mods` folder and replace any older Scarlet Witch jar. Fabric also requires **Fabric API**. For multiplayer, install the same release on the server and each player's client.
 
 ## 0.1.14-alpha.1
 
