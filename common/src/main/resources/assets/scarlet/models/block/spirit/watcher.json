@@ -1,0 +1,377 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "watcher_fabric": "scarlet:block/spirit/watcher_fabric",
+    "watcher_face": "scarlet:block/spirit/watcher_face",
+    "watcher_hair": "scarlet:block/spirit/watcher_hair",
+    "watcher_shirt": "scarlet:block/spirit/watcher_shirt",
+    "watcher_skin": "scarlet:block/spirit/watcher_skin",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        19,
+        4
+      ],
+      "to": [
+        12,
+        27,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#watcher_skin"
+        },
+        "south": {
+          "texture": "#watcher_skin"
+        },
+        "west": {
+          "texture": "#watcher_skin"
+        },
+        "up": {
+          "texture": "#watcher_skin"
+        },
+        "down": {
+          "texture": "#watcher_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        3.7,
+        26,
+        4
+      ],
+      "to": [
+        12.3,
+        28,
+        12.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_hair"
+        },
+        "east": {
+          "texture": "#watcher_hair"
+        },
+        "south": {
+          "texture": "#watcher_hair"
+        },
+        "west": {
+          "texture": "#watcher_hair"
+        },
+        "up": {
+          "texture": "#watcher_hair"
+        },
+        "down": {
+          "texture": "#watcher_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        17,
+        10
+      ],
+      "to": [
+        12,
+        26,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_hair"
+        },
+        "east": {
+          "texture": "#watcher_hair"
+        },
+        "south": {
+          "texture": "#watcher_hair"
+        },
+        "west": {
+          "texture": "#watcher_hair"
+        },
+        "up": {
+          "texture": "#watcher_hair"
+        },
+        "down": {
+          "texture": "#watcher_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        9,
+        5.5
+      ],
+      "to": [
+        12,
+        19,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_shirt",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#watcher_fabric"
+        },
+        "south": {
+          "texture": "#watcher_fabric"
+        },
+        "west": {
+          "texture": "#watcher_fabric"
+        },
+        "up": {
+          "texture": "#watcher_fabric"
+        },
+        "down": {
+          "texture": "#watcher_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        12,
+        6
+      ],
+      "to": [
+        4.4,
+        18.6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_fabric"
+        },
+        "east": {
+          "texture": "#watcher_fabric"
+        },
+        "south": {
+          "texture": "#watcher_fabric"
+        },
+        "west": {
+          "texture": "#watcher_fabric"
+        },
+        "up": {
+          "texture": "#watcher_fabric"
+        },
+        "down": {
+          "texture": "#watcher_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        5.5
+      ],
+      "to": [
+        4.4,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_skin"
+        },
+        "east": {
+          "texture": "#watcher_skin"
+        },
+        "south": {
+          "texture": "#watcher_skin"
+        },
+        "west": {
+          "texture": "#watcher_skin"
+        },
+        "up": {
+          "texture": "#watcher_skin"
+        },
+        "down": {
+          "texture": "#watcher_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        12,
+        6
+      ],
+      "to": [
+        14.4,
+        18.6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_fabric"
+        },
+        "east": {
+          "texture": "#watcher_fabric"
+        },
+        "south": {
+          "texture": "#watcher_fabric"
+        },
+        "west": {
+          "texture": "#watcher_fabric"
+        },
+        "up": {
+          "texture": "#watcher_fabric"
+        },
+        "down": {
+          "texture": "#watcher_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        9,
+        5.5
+      ],
+      "to": [
+        14.4,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_skin"
+        },
+        "east": {
+          "texture": "#watcher_skin"
+        },
+        "south": {
+          "texture": "#watcher_skin"
+        },
+        "west": {
+          "texture": "#watcher_skin"
+        },
+        "up": {
+          "texture": "#watcher_skin"
+        },
+        "down": {
+          "texture": "#watcher_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        2.9,
+        0,
+        4
+      ],
+      "to": [
+        13.1,
+        12,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_fabric"
+        },
+        "east": {
+          "texture": "#watcher_fabric"
+        },
+        "south": {
+          "texture": "#watcher_fabric"
+        },
+        "west": {
+          "texture": "#watcher_fabric"
+        },
+        "up": {
+          "texture": "#watcher_fabric"
+        },
+        "down": {
+          "texture": "#watcher_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        15,
+        7
+      ],
+      "to": [
+        5.0,
+        26,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_hair"
+        },
+        "east": {
+          "texture": "#watcher_hair"
+        },
+        "south": {
+          "texture": "#watcher_hair"
+        },
+        "west": {
+          "texture": "#watcher_hair"
+        },
+        "up": {
+          "texture": "#watcher_hair"
+        },
+        "down": {
+          "texture": "#watcher_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        15,
+        7
+      ],
+      "to": [
+        12.5,
+        26,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#watcher_hair"
+        },
+        "east": {
+          "texture": "#watcher_hair"
+        },
+        "south": {
+          "texture": "#watcher_hair"
+        },
+        "west": {
+          "texture": "#watcher_hair"
+        },
+        "up": {
+          "texture": "#watcher_hair"
+        },
+        "down": {
+          "texture": "#watcher_hair"
+        }
+      }
+    }
+  ]
+}

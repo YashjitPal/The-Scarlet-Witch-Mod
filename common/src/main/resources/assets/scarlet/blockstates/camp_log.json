@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"scarlet:block/camp_log"},"facing=east":{"model":"scarlet:block/camp_log","y":90},"facing=south":{"model":"scarlet:block/camp_log","y":180},"facing=west":{"model":"scarlet:block/camp_log","y":270}}}

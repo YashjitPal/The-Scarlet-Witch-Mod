@@ -1,8 +1,13 @@
 {
   "type": "minecraft:overworld",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "minecraft:overworld",
-    "biome_source": {"type":"minecraft:fixed","biome":"minecraft:dark_forest"}
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "minecraft:dark_forest",
+      "layers": [],
+      "structure_overrides": [],
+      "features": false,
+      "lakes": false
+    }
   }
 }

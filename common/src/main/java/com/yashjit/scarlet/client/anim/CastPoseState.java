@@ -4,6 +4,11 @@ package com.yashjit.scarlet.client.anim;
  * Casting pose values carried on a player's render state from extraction to model posing.
  */
 public interface CastPoseState {
+    void scarlet$setSorcery(SpellMotion motion, float gesture, float weaving, float spin);
+    SpellMotion scarlet$motion();
+    float scarlet$gesture();
+    float scarlet$weaving();
+    float scarlet$spin();
 
     float scarlet$rightStrike();
 

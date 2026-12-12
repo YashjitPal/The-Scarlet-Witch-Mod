@@ -165,6 +165,31 @@ public final class Houses {
     /** Most rows of a lot's front that climb, or step down, to meet its sidewalk, so the porch step stays clear. */
     static final int FRONT_RISE = 3;
     static final int FRONT_DROP = 2;
+    // Includes the eaves, porch steps and the walk from the sidewalk.
+    static final int COTTAGE_WIDTH = 11;
+    static final int COTTAGE_DEPTH = 15;
+
+    static Blueprint cottage(Frame frame, int ground, Heights heights, int sidewalk, boolean sandy, RandomSource random) {
+        Blueprint blueprint = new Blueprint(frame, STAGE_TICKS);
+        Front street = new Front(sidewalk);
+        level(blueprint, COTTAGE_WIDTH, COTTAGE_DEPTH, ground, heights, street);
+        int door = COTTAGE_WIDTH / 2;
+        Box box = new Box(1, COTTAGE_WIDTH - 2, FRONT, COTTAGE_DEPTH - 2, ground, ground + 1 + STORY, 1, door);
+        Paint paint = Paint.pick(random);
+        foundation(blueprint, box);
+        frame(blueprint, box);
+        walls(blueprint, box, 1, paint);
+        blueprint.fill(box.left() + 1, box.right() - 1, box.front() + 1, box.back() - 1, box.top(), box.top(), Role.CEILING, FULL, WALLS);
+        roof(blueprint, box, sandy ? Roof.HIP : Roof.FRONT_GABLE, paint);
+        porch(blueprint, box, sandy ? Porch.FULL : Porch.STOOP);
+        for (int b = 0; b < FRONT - 3; b++) {
+            Direction climb = street.climb(b, ground, frame);
+            blueprint.set(door, b, street.row(b, ground), climb == null ? Role.WALKWAY : Role.STEP,
+                    climb == null ? FULL : stairs(climb, Half.BOTTOM), YARD);
+        }
+        rooms(blueprint, box);
+        return blueprint;
+    }
 
     /**
      * How the front of a lot meets the sidewalk along its street where the lot is laid higher or lower: its lawn a block

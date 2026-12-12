@@ -224,10 +224,10 @@ public final class ResidentsClient {
      * new one; in an unsteady Hex it flickers out of its disguise now and then.
      */
     public static boolean drawsAsResident(Entity entity) {
-        boolean resident = residents.contains(entity.getId());
-        if (seenLevel == null) {
-            return resident;
+        if (seenLevel == null || (residents.isEmpty() && CHANGED.isEmpty()) || seenLevel.getEntity(entity.getUUID()) != entity) {
+            return false;
         }
+        boolean resident = residents.contains(entity.getId());
         double now = seenLevel.getGameTime() + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float change = change(entity, now);
         if (change >= 0.0F) {

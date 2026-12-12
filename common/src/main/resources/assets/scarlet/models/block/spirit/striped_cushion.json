@@ -1,0 +1,106 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "afghan": "scarlet:block/spirit/afghan",
+    "cloth": "scarlet:block/decor/fabric_cream",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2.7,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#afghan"
+        },
+        "east": {
+          "texture": "#afghan"
+        },
+        "south": {
+          "texture": "#afghan"
+        },
+        "west": {
+          "texture": "#afghan"
+        },
+        "up": {
+          "texture": "#afghan"
+        },
+        "down": {
+          "texture": "#afghan"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2.7,
+        3
+      ],
+      "to": [
+        13,
+        4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#afghan"
+        },
+        "east": {
+          "texture": "#afghan"
+        },
+        "south": {
+          "texture": "#afghan"
+        },
+        "west": {
+          "texture": "#afghan"
+        },
+        "up": {
+          "texture": "#afghan"
+        },
+        "down": {
+          "texture": "#afghan"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0.8,
+        1.8
+      ],
+      "to": [
+        14,
+        1.3,
+        2.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth"
+        },
+        "east": {
+          "texture": "#cloth"
+        },
+        "south": {
+          "texture": "#cloth"
+        },
+        "west": {
+          "texture": "#cloth"
+        },
+        "up": {
+          "texture": "#cloth"
+        },
+        "down": {
+          "texture": "#cloth"
+        }
+      }
+    }
+  ]
+}

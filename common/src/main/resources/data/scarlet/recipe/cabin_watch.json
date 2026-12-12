@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:clock",
+    "minecraft:leather",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "scarlet:cabin_watch",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:string",
+    "minecraft:light_blue_wool",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "scarlet:glinda_costume"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dead_bush",
+    "minecraft:coarse_dirt",
+    "minecraft:deepslate"
+  ],
+  "result": {
+    "id": "scarlet:withered_trial_flower",
+    "count": 1
+  }
+}

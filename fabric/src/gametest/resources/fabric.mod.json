@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "scarlet_client_tests",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.yashjit.scarlet.fabric.test.TitleOptionsTest",
+      "com.yashjit.scarlet.fabric.test.TownTunnelTest"
+    ]
+  },
+  "depends": {
+    "scarlet": "*"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gold_nugget",
+    "minecraft:stone_bricks"
+  ],
+  "result": {
+    "id": "scarlet:tower_card",
+    "count": 1
+  }
+}

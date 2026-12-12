@@ -5,6 +5,9 @@ import com.yashjit.scarlet.client.anim.Meditation;
 import com.yashjit.scarlet.client.anim.PoseBlends;
 import com.yashjit.scarlet.client.costume.CostumeView;
 import com.yashjit.scarlet.client.hex.Founding;
+import com.yashjit.scarlet.client.anim.SpellMotion;
+import com.yashjit.scarlet.magic.Magic;
+import com.yashjit.scarlet.magic.MagicState;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 
@@ -21,10 +24,19 @@ public final class MagicVisuals {
     private MagicVisuals() {
     }
 
+    public static float casting(Player player, float partial) {
+        MagicState state = Magic.state(player);
+        double now = player.level().getGameTime() + partial;
+        float recent = SpellMotion.pulse(state, now);
+        float held = state.channeling() ? Math.clamp((float) (now - state.channelStart() + 1) / 4, 0, 1) : 0;
+        return Math.max(Math.max(recent, held), Math.max(Founding.lift(player, now), CastGestures.flare(player, player.getMainArm(), now)));
+    }
+
     public static float armIntensity(Player player, HumanoidArm arm, float partialTick) {
         CostumeView view = CostumeView.of(player, partialTick);
         float costume = view != null ? view.magicIntensity() : 0.0F;
-        if (com.yashjit.scarlet.magic.WiccanSpells.ascended(player)) costume = 1.0F;
+        if (com.yashjit.scarlet.magic.WiccanSpells.ascended(player))
+            costume = view != null && view.transforming() ? view.magicIntensity() : 0.19F + 0.62F * casting(player, partialTick);
         else if (com.yashjit.scarlet.magic.Magic.state(player).channeling(com.yashjit.scarlet.magic.Spell.ARC_BEAM)) costume = 0.9F;
         double now = player.level().getGameTime() + partialTick;
         if (com.yashjit.scarlet.magic.Magic.state(player).channeling(com.yashjit.scarlet.magic.Spell.SIPHON)) costume = 0.92F;

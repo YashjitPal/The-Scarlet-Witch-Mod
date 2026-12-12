@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"scarlet:block/engine_jacket","y":0},"facing=east":{"model":"scarlet:block/engine_jacket","y":90},"facing=south":{"model":"scarlet:block/engine_jacket","y":180},"facing=west":{"model":"scarlet:block/engine_jacket","y":270}}}

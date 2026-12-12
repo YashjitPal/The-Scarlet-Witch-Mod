@@ -9,7 +9,8 @@ final class WiccanArt {
     private static final int OXBLOOD = 0x4D1026, RUBY = 0x9F203E, FOLD = 0xCB3953, PEWTER = 0xA0ACBD;
 
     public static void main(String[] args) throws IOException {
-        generate(Path.of("common/src/main/resources/assets/scarlet"), Path.of("build/assetgen"));
+        generate(Path.of(args.length > 0 ? args[0] : "common/src/main/resources/assets/scarlet"),
+                Path.of(args.length > 1 ? args[1] : "build/assetgen"));
     }
 
     static void generate(Path assets, Path preview) throws IOException {
@@ -37,6 +38,7 @@ final class WiccanArt {
                 """.formatted(elements), assets.resolve("models/item/wiccan_crown_worn_sides.json"));
 
         Path textures = assets.resolve("textures/entity/costume");
+        AssetGen.writePng(regalia(), textures.resolve("demiurge_regalia.png"));
         for (boolean divine : new boolean[]{false, true}) {
             String form = divine ? "wiccan_astral" : "wiccan";
             BufferedImage cape = cape(divine);
@@ -142,9 +144,9 @@ final class WiccanArt {
         int color = CostumeArt.gradient(0x10192E, 0x2D507B, (1 - c / (w * 0.55)) * 0.86);
         switch (part) {
             case BODY -> {
-                double collar = front ? 2.8 - c * c * 0.105 : 2.2;
+                double collar = front ? 1.95 + 0.28 * (w - x) - 0.06 * c * c : 2.2;
                 if (top || !bottom && y < collar) {
-                    color = silk(x, top ? 0 : y - collar);
+                    color = !top && y > collar - 0.42 ? 0x77344B : silk(x, top ? 0 : y - collar);
                 } else if (front && !bottom) {
                     double jewel = Math.hypot(c / 0.97, (y - 10.15) / 1.05);
                     double waist = 10.1 - 0.36 * c;
@@ -152,11 +154,14 @@ final class WiccanArt {
                     else if (Math.abs(y - waist) < 0.52) color = y < waist ? 0xACCBD8 : 0x718C9F;
                     else {
                         if (outer) return 0;
+                        color = nightSky(x, y, 47);
                         // Two interlaced arcs open at the shoulders and converge on the waist setting.
                         double arc = 0.45 + 0.11 * Math.pow(Math.max(0, 9.9 - y), 1.84);
                         double crossing = 3.2 + 0.42 * c + 0.17 * c * c;
                         if (Math.abs(c - arc) < 0.28 || Math.abs(y - crossing) < 0.31)
                             color = y < 6 ? 0xA9DCEF : 0x7BB6D1;
+                        double star = Math.min(c / 0.68 + Math.abs(y - 5.25) / 1.80, c / 1.48 + Math.abs(y - 5.25) / 0.65);
+                        if (star < 1) color = x < w * 0.5 ? 0xD8E7E3 : 0x88AABA;
                     }
                 } else {
                     if (outer) return 0;
@@ -165,22 +170,36 @@ final class WiccanArt {
             }
             case LEFT_ARM, RIGHT_ARM -> {
                 if (top || !bottom && y < 1.8 + c * 0.32) color = silk(x, y - 1.8);
-                else if (!bottom && y > 8 && y < 10.8) {
-                    double band = (y + 0.45 * x) % 1.4;
-                    color = band < 0.52 ? 0xA0BDCF : 0x29466A;
+                else if (!bottom && y > 7.1 && y < 11.1) {
+                    double inset = Math.abs(x - w * 0.5);
+                    double lip = 7.35 + inset * 0.45;
+                    color = y < lip ? 0xBDDEF0 : y < lip + 0.49 ? 0x567AA5
+                            : y > 10.75 - inset * 0.20 ? 0x8CAFD5 : nightSky(x + 2, y + 3, 9);
+                    if (front && Math.abs(x - w * 0.5) + Math.abs(y - 9.35) < 0.82) color = 0xD9FCFF;
+                    if (!front && Math.abs(y - 9.40) < 0.30) color = 0x8EACC6;
                 } else {
                     if (outer || bottom || y > 10.8) return 0;
                     if (front && Math.abs(c - 0.4 - Math.abs(y - 5.0) * 0.48) < 0.25) color = 0x679DBB;
                 }
             }
             case LEFT_LEG, RIGHT_LEG -> {
-                if (outer) return 0;
                 double fromOutside = part == CostumeArt.Part.RIGHT_LEG ? x : w - x;
+                double boot = front ? 7.75 + Math.abs(fromOutside - 1.65) * 0.47 : back ? 9.1 - c * 0.22 : 8.55;
+                if (outer && (top || bottom || y < boot || y > boot + 0.88)) return 0;
+                if (!top && !bottom && y > boot) {
+                    if (y < boot + 0.5) color = 0xB9D2DE;
+                    else if (y < boot + 0.95 || y > 11.45) color = 0x37495E;
+                    else {
+                        color = CostumeArt.gradient(0x455872, 0xA1B7C7, front ? 0.92 - 0.25 * c : 0.32);
+                        if (front && Math.abs(fromOutside - 1.55) < 0.34) color = 0xCFDDDD;
+                        if (back && y > 10.65) color = 0x4A586C;
+                    }
+                    return cloth(color, x, y);
+                }
                 if (front && !top && !bottom) {
                     double welt = 0.55 + 0.8 * Math.sin(y * Math.PI / 12);
                     if (Math.abs(fromOutside - welt) < 0.23) color = 0x527C9D;
                     if (y < 1.65 - fromOutside * 0.38) color = 0x637D95;
-                    if (y > 8 + fromOutside * 0.48) color = CostumeArt.gradient(0x172137, 0x334A69, c / 2);
                 }
             }
         }
@@ -189,6 +208,70 @@ final class WiccanArt {
 
     private static int silk(double x, double y) {
         return CostumeArt.gradient(0x70234F, 0xDD467B, 0.53 + 0.47 * Math.cos(y * 3.2 + x * 0.34));
+    }
+
+    private static int nightSky(double x, double y, int seed) {
+        double nebula = Math.max(0, 1 - Math.abs(x - 2.4 - 1.65 * Math.sin(y * 0.55)) / 2.3);
+        int deep = CostumeArt.gradient(0x131A38, 0x423C83, nebula);
+        int star = stars(deep, x, y, seed, true);
+        return star == SATIN ? 0x7589BB : star;
+    }
+
+    // Atlas bands for the folded velvet, stepped silver setting and faceted blue enamel.
+    private static BufferedImage regalia() {
+        BufferedImage img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        int[][] colors = {
+                {0x48182D, 0x68233C, 0x8A304B, 0xA7475B, 0x6C2243, 0x551B36},
+                {0x303750, 0x62758A, 0xBFD4DD, 0xE4E6D7, 0x91ABBB, 0x526781},
+                {0x142849, 0x235079, 0x428BA9, 0xB8F4ED, 0x5AAFC9, 0x264869}
+        };
+        for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
+            int band = Math.min(2, y / 20);
+            int mark = Math.floorMod(band == 0 ? y + x / 4 : y + x / 2, 6);
+            img.setRGB(x, y, CostumeArt.opaque(colors[band][mark]));
+        }
+        return img;
+    }
+
+    private static int celestialCloth(double x, double y, boolean lining) {
+        double side = Math.abs(x - 5);
+        double hem = 21.9 - Math.floor(side * 0.8) * 0.5;
+        if (y > hem) return 0;
+        double folds = 0.5 + 0.5 * Math.cos(x * 2.65 + Math.sin(y * 0.22) * 0.56);
+        double border = Math.min(x, 10 - x);
+        double key = Math.abs(Math.floor(y * 2) % 8 - 3.5);
+        if (lining) {
+            int silk = CostumeArt.gradient(0x3D152F, 0x983B55, folds * 0.78);
+            if (border < 0.52 || y > hem - 0.55) return 0x9C5866;
+            if (border < 1.0 || Math.abs(hem - y - 1.4) < 0.24) return 0x543048;
+            // Tone-on-tone lozenges on the inside of the turned hem.
+            double lattice = Math.abs(Math.floorMod((int)(x * 2), 8) - 4)
+                    + Math.abs(Math.floorMod((int)(y * 2), 8) - 4);
+            return lattice == 4 ? CostumeArt.gradient(silk, 0xC36C78, 0.24) : silk;
+        }
+        double yoke = 2.25 + (5 - side) * 0.54;
+        if (y < yoke) return y < yoke - 0.55 ? CostumeArt.gradient(0x571E39, 0xAC495D, folds * 0.76)
+                : x < 5 ? 0xB9958C : 0x8E747E;
+        int wool = CostumeArt.gradient(0x182138, 0x30405D, folds * 0.80);
+        if (border < 0.52 || y > hem - 0.5) return 0x693047;
+        if (border < 1.0 || Math.abs(hem - y - 1.32) < 0.24) return 0xA6989A;
+        if (border < 1.50) return key < 1 ? 0x92ADBD : 0x413954;
+        double dx = x - 5, dy = y - 10.25;
+        double orbit = Math.abs(Math.hypot(dx / 2.9, dy / 3.55) - 1);
+        if (orbit < 0.095) return dy < 0 ? 0x8393A9 : 0x475670;
+        // The long north and south points read at distance. The diagonal facets appear up close.
+        double north = side / 1.10 + Math.abs(dy) / 5.0;
+        double east = side / 3.55 + Math.abs(dy) / 1.55;
+        if (Math.min(north, east) < 1) {
+            if (side + Math.abs(dy) < 0.85) return 0xDFF7ED;
+            return (dx < 0) == (dy < 0) ? 0xC9D8D7 : 0x678DA6;
+        }
+        if (Math.abs(side - Math.abs(dy) * 0.70) < 0.3 && side < 1.9 && Math.abs(dy) < 2.6)
+            return dy < 0 ? 0x839EB3 : 0x526A87;
+        if (y > 15 && Math.abs(side - (20.4 - y) * 0.48) < 0.30) return 0x697E98;
+        if (side < 0.30 && y > 16 && y < 19.5) return y > 18.7 ? 0xC4CCD3 : 0x667996;
+        if (side > 1.5 && (int)(x * 2 + 1) % 5 == 0 && (int)(y * 2 + x * 1.5) % 10 == 0) return 0x7F93B3;
+        return wool;
     }
 
     private static int stars(int base, double x, double y, int seed, boolean bright) {
@@ -206,16 +289,17 @@ final class WiccanArt {
         for (boolean lining : new boolean[]{false, true}) {
             CostumeArt.paintRect(img, lining ? 12 : 1, 1, 10, 22, (x, y) -> {
                 double across = lining ? 10 - x : x;
-                double hem = divine ? 21.8 - 0.075 * Math.pow(across - 5, 2)
-                        : 20.2 + 0.17 * across - 0.46 * Math.cos(across * 1.4);
+                if (divine) {
+                    int rgb = celestialCloth(across, y, lining);
+                    return rgb == 0 ? 0 : cloth(rgb, across, y);
+                }
+                double hem = 20.2 + 0.17 * across - 0.46 * Math.cos(across * 1.4);
                 if (y > hem) return 0;
                 double phase = across * 2.22 + 0.52 * Math.sin(y * 0.28 + across * 0.47);
                 double fold = 0.5 + 0.5 * Math.cos(phase);
-                int color = divine ? CostumeArt.gradient(lining ? 0x502046 : 0x561838,
-                        lining ? 0xC04196 : 0xE1467B, fold * 0.87 + 0.05)
-                        : CostumeArt.gradient(lining ? 0x631D2C : OXBLOOD, lining ? 0xB54C43 : FOLD, fold * 0.8 + 0.08);
+                int color = CostumeArt.gradient(lining ? 0x631D2C : OXBLOOD, lining ? 0xB54C43 : FOLD, fold * 0.8 + 0.08);
                 if (y > hem - 0.55 || lining && Math.abs(Math.abs(across - 5) - 4.2) < 0.25)
-                    color = divine ? 0xD8639B : 0xA85347;
+                    color = 0xA85347;
                 return cloth(color, across, y);
             });
         }

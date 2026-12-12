@@ -41,13 +41,15 @@ public final class HexData extends SavedData implements HexTown.Leftovers {
             HexPaint.BLOCKS_CODEC.optionalFieldOf("pending_paint", new Long2ObjectOpenHashMap<>()).forGetter(data -> data.pendingPaint),
             Codec.LONG_STREAM.xmap(LongStream::toArray, LongStream::of).optionalFieldOf("decor", new long[0])
                     .forGetter(data -> data.decor.toLongArray()),
-            Conjured.CODEC.listOf().optionalFieldOf("conjured", List.of()).forGetter(HexData::conjuredToSave)
+            Conjured.CODEC.listOf().optionalFieldOf("conjured", List.of()).forGetter(HexData::conjuredToSave),
+            HexMending.Gap.CODEC.listOf().optionalFieldOf("mends", List.of())
+                    .forGetter(data -> data.deferredMends.values().stream().flatMap(List::stream).toList())
     ).apply(i, HexData::new));
 
     // saves from before towns held only the list of Hexes
     private static final Codec<HexData> CODEC = Codec.withAlternative(CURRENT,
             Hex.CODEC.listOf().xmap(hexes -> new HexData(hexes, new Long2ObjectOpenHashMap<>(), List.of(), List.of(), new Long2ObjectOpenHashMap<>(),
-                            new long[0], List.of()),
+                            new long[0], List.of(), List.of()),
                     data -> List.copyOf(data.hexes.values())));
 
     /** A decoration someone put down that their Hex made, which goes when they are outside it. */
@@ -68,6 +70,8 @@ public final class HexData extends SavedData implements HexTown.Leftovers {
     private static final AtomicLong INSTANCES = new AtomicLong();
 
     private final Map<UUID, Hex> hexes = new LinkedHashMap<>();
+    final HexEjection ejections = new HexEjection();
+    final Long2ObjectOpenHashMap<List<HexMending.Gap>> deferredMends = new Long2ObjectOpenHashMap<>();
     /** Town blocks waiting for their chunk to load to be put back. */
     private final Long2ObjectOpenHashMap<HexTown.Built> pending;
     /** Where among {@link #pending} each chunk's blocks are, for them to go back as soon as it is loaded. */
@@ -98,7 +102,8 @@ public final class HexData extends SavedData implements HexTown.Leftovers {
     }
 
     private HexData(List<Hex> loaded, Long2ObjectOpenHashMap<HexTown.Built> pending, List<HexTown.Kept> pendingKept, List<TownMemory> towns,
-                    Long2ObjectOpenHashMap<HexPaint.Painted> pendingPaint, long[] decor, List<Conjured> conjured) {
+                    Long2ObjectOpenHashMap<HexPaint.Painted> pendingPaint, long[] decor, List<Conjured> conjured, List<HexMending.Gap> mends) {
+        mends.forEach(this::deferMend);
         for (Hex hex : loaded) {
             hexes.put(hex.caster, hex);
         }
@@ -122,6 +127,10 @@ public final class HexData extends SavedData implements HexTown.Leftovers {
             all.add(new Conjured(entry.getLongKey(), entry.getValue()));
         }
         return all;
+    }
+
+    void deferMend(HexMending.Gap gap) {
+        deferredMends.computeIfAbsent(chunkOf(gap.pos().asLong()), key -> new ArrayList<>()).add(gap);
     }
 
     /** The decorations people have put down that a Hex made, by where they stand, and whose Hex made each. */
@@ -295,6 +304,21 @@ public final class HexData extends SavedData implements HexTown.Leftovers {
     long[] pendingIn(long chunk) {
         LongOpenHashSet keys = pendingByChunk.get(chunk);
         return keys == null ? new long[0] : keys.toLongArray();
+    }
+
+    void restoreChunk(ServerLevel level, long chunk, long until) {
+        LongOpenHashSet positions = pendingByChunk.get(chunk);
+        if (positions == null) return;
+        var iterator = positions.iterator();
+        while (iterator.hasNext() && System.nanoTime() < until) {
+            long pos = iterator.nextLong();
+            if (HexTown.putBackLeftover(level, pos, pending.get(pos), pending::containsKey)) {
+                iterator.remove();
+                pending.remove(pos);
+                setDirty();
+            }
+        }
+        if (positions.isEmpty()) pendingByChunk.remove(chunk);
     }
 
     static long chunk(int chunkX, int chunkZ) {

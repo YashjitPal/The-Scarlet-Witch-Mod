@@ -1,0 +1,377 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "evanora_fabric": "scarlet:block/spirit/evanora_fabric",
+    "evanora_face": "scarlet:block/spirit/evanora_face",
+    "evanora_hair": "scarlet:block/spirit/evanora_hair",
+    "evanora_shirt": "scarlet:block/spirit/evanora_shirt",
+    "evanora_skin": "scarlet:block/spirit/evanora_skin",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        19,
+        4
+      ],
+      "to": [
+        12,
+        27,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#evanora_skin"
+        },
+        "south": {
+          "texture": "#evanora_skin"
+        },
+        "west": {
+          "texture": "#evanora_skin"
+        },
+        "up": {
+          "texture": "#evanora_skin"
+        },
+        "down": {
+          "texture": "#evanora_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        3.7,
+        26,
+        4
+      ],
+      "to": [
+        12.3,
+        28,
+        12.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_hair"
+        },
+        "east": {
+          "texture": "#evanora_hair"
+        },
+        "south": {
+          "texture": "#evanora_hair"
+        },
+        "west": {
+          "texture": "#evanora_hair"
+        },
+        "up": {
+          "texture": "#evanora_hair"
+        },
+        "down": {
+          "texture": "#evanora_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        17,
+        10
+      ],
+      "to": [
+        12,
+        26,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_hair"
+        },
+        "east": {
+          "texture": "#evanora_hair"
+        },
+        "south": {
+          "texture": "#evanora_hair"
+        },
+        "west": {
+          "texture": "#evanora_hair"
+        },
+        "up": {
+          "texture": "#evanora_hair"
+        },
+        "down": {
+          "texture": "#evanora_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        9,
+        5.5
+      ],
+      "to": [
+        12,
+        19,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_shirt",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#evanora_fabric"
+        },
+        "south": {
+          "texture": "#evanora_fabric"
+        },
+        "west": {
+          "texture": "#evanora_fabric"
+        },
+        "up": {
+          "texture": "#evanora_fabric"
+        },
+        "down": {
+          "texture": "#evanora_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        12,
+        6
+      ],
+      "to": [
+        4.4,
+        18.6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_fabric"
+        },
+        "east": {
+          "texture": "#evanora_fabric"
+        },
+        "south": {
+          "texture": "#evanora_fabric"
+        },
+        "west": {
+          "texture": "#evanora_fabric"
+        },
+        "up": {
+          "texture": "#evanora_fabric"
+        },
+        "down": {
+          "texture": "#evanora_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        5.5
+      ],
+      "to": [
+        4.4,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_skin"
+        },
+        "east": {
+          "texture": "#evanora_skin"
+        },
+        "south": {
+          "texture": "#evanora_skin"
+        },
+        "west": {
+          "texture": "#evanora_skin"
+        },
+        "up": {
+          "texture": "#evanora_skin"
+        },
+        "down": {
+          "texture": "#evanora_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        12,
+        6
+      ],
+      "to": [
+        14.4,
+        18.6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_fabric"
+        },
+        "east": {
+          "texture": "#evanora_fabric"
+        },
+        "south": {
+          "texture": "#evanora_fabric"
+        },
+        "west": {
+          "texture": "#evanora_fabric"
+        },
+        "up": {
+          "texture": "#evanora_fabric"
+        },
+        "down": {
+          "texture": "#evanora_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        9,
+        5.5
+      ],
+      "to": [
+        14.4,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_skin"
+        },
+        "east": {
+          "texture": "#evanora_skin"
+        },
+        "south": {
+          "texture": "#evanora_skin"
+        },
+        "west": {
+          "texture": "#evanora_skin"
+        },
+        "up": {
+          "texture": "#evanora_skin"
+        },
+        "down": {
+          "texture": "#evanora_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        2.9,
+        0,
+        4
+      ],
+      "to": [
+        13.1,
+        12,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_fabric"
+        },
+        "east": {
+          "texture": "#evanora_fabric"
+        },
+        "south": {
+          "texture": "#evanora_fabric"
+        },
+        "west": {
+          "texture": "#evanora_fabric"
+        },
+        "up": {
+          "texture": "#evanora_fabric"
+        },
+        "down": {
+          "texture": "#evanora_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        15,
+        7
+      ],
+      "to": [
+        5.0,
+        26,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_hair"
+        },
+        "east": {
+          "texture": "#evanora_hair"
+        },
+        "south": {
+          "texture": "#evanora_hair"
+        },
+        "west": {
+          "texture": "#evanora_hair"
+        },
+        "up": {
+          "texture": "#evanora_hair"
+        },
+        "down": {
+          "texture": "#evanora_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        15,
+        7
+      ],
+      "to": [
+        12.5,
+        26,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#evanora_hair"
+        },
+        "east": {
+          "texture": "#evanora_hair"
+        },
+        "south": {
+          "texture": "#evanora_hair"
+        },
+        "west": {
+          "texture": "#evanora_hair"
+        },
+        "up": {
+          "texture": "#evanora_hair"
+        },
+        "down": {
+          "texture": "#evanora_hair"
+        }
+      }
+    }
+  ]
+}

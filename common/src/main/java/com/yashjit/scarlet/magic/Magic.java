@@ -44,6 +44,7 @@ public final class Magic {
      * Ticks without casting before regeneration speeds up.
      */
     public static final int FAST_REGEN_DELAY = 30;
+    private static final int DEMIURGE_TICKS = 90 * 20;
 
     /**
      * Ticks from the cast to its effect, so the effect lands on the strike of the gesture rather than its wind-up.
@@ -76,7 +77,12 @@ public final class Magic {
     }
 
     public static boolean canCast(Player player) {
-        return CrownItem.isWearingCrown(player) || com.yashjit.scarlet.player.AgathaForm.worn(player);
+        return CrownItem.isWearingCrown(player) || com.yashjit.scarlet.player.AgathaForm.worn(player) || RoadWitch.worn(player)!=null;
+    }
+
+    public static boolean hasCastingHand(Player player) {
+        var held = player.getMainHandItem();
+        return held.isEmpty() || held.is(com.yashjit.scarlet.registry.ScarletItems.THORN_BLADE.get()) && RoadWitch.isRio(player);
     }
 
     public static MagicState state(Player player) {
@@ -85,6 +91,7 @@ public final class Magic {
 
     public static float maxEnergy(Player player) {
         float max = Mastery.maxEnergy(Math.max(1, Mastery.rank(player)));
+        if (RoadWitch.isRio(player)) max += 300;
         if (WiccanSpells.ascended(player)) return max * 2;
         return Hexes.ownsHex(player) ? max - Hexes.RESERVE : max;
     }
@@ -95,7 +102,6 @@ public final class Magic {
     public static float energy(MagicState state, double now, float max) {
         double elapsed = Math.max(0.0, now - state.energyAt());
         float drain = (state.channeling() ? Spell.byIndex(state.channel()).cost() : 0.0F) + (state.levitating() ? Spell.LEVITATION.cost() : 0.0F);
-        if (state.demiurgeUntil() > 0) drain += 0.32F;
         if (drain > 0.0F) {
             return (float) Math.clamp(state.energy() - drain * elapsed, 0.0, max);
         }
@@ -135,7 +141,7 @@ public final class Magic {
         if (!WiccanSpells.permits(player, spell) || player.isSpectator() || !player.isAlive()) {
             return Refusal.NO_CROWN;
         }
-        if (!player.getMainHandItem().isEmpty() && spell != Spell.LEVITATION) {
+        if (!hasCastingHand(player) && spell != Spell.LEVITATION) {
             return Refusal.HANDS_FULL;
         }
         if (!WiccanSpells.unlocked(player, spell)) {
@@ -144,10 +150,11 @@ public final class Magic {
         if (!spell.available()) {
             return Refusal.UNAVAILABLE;
         }
-        if (spell.darkhold() && !Darkhold.carries(player)) {
+        if (spell.darkhold() && !Darkhold.grantsSpells(player)) {
             return Refusal.DARKHOLD;
         }
         MagicState state = state(player);
+        if (spell == Spell.DEMIURGE && WiccanSpells.ascended(player)) return Refusal.NONE;
         if (now < state.readyAt(spell)) {
             return Refusal.COOLDOWN;
         }
@@ -156,7 +163,7 @@ public final class Magic {
             return Refusal.FOOTING;
         }
         float energy = energy(state, now, maxEnergy(player));
-        if (!shrinkingHex(player, spell) && (spell.input() == Spell.Input.TAP ? energy < spell.cost() : energy < MIN_SUSTAIN)) {
+        if (!shrinkingHex(player, spell) && (spell.input() == Spell.Input.TAP || spell == Spell.DEMIURGE ? energy < spell.cost() : energy < MIN_SUSTAIN)) {
             return Refusal.ENERGY;
         }
         if (spell == Spell.HEX && !Hexes.ownsHex(player) && energy < Hexes.CAST_COST
@@ -193,6 +200,21 @@ public final class Magic {
         if (AgathaMagic.silenced(player) || check(player, spell, now) != Refusal.NONE) {
             return;
         }
+        if (spell == Spell.DEMIURGE && WiccanSpells.ascended(player)) {
+            endDemiurge(player, state, now);
+            return;
+        }
+        if (spell.orb()) {
+            cast(player, spell, now);
+            return;
+        }
+        if (spell.roadOnly()) {
+            if (RoadMagic.castPlayer(player,spell)) {
+                Services.PLAYER_DATA.setMagic(player,state.withCast(spell,energy(player,now)-spell.cost(),now));
+                Mastery.grant(player,4);
+            }
+            return;
+        }
         if (spell == Spell.HEX) {
             castHex(player, state, now);
             return;
@@ -208,11 +230,14 @@ public final class Magic {
             }
             return;
         }
-        if (spell.billyOnly() && spell.input() == Spell.Input.TAP) {
+        if (spell.billyOnly() && (spell.input() == Spell.Input.TAP || spell == Spell.DEMIURGE)) {
             if (!WiccanMagic.cast(player, spell, now)) return;
             float energy = energy(player, now) - spell.cost();
             MagicState next = spell.strikes() ? state.withCast(spell, energy, now) : state.withSpent(spell, energy, now);
-            if (spell == Spell.DEMIURGE) next = next.withForm(now + 400, maxEnergy(player) * 2, now);
+            if (spell == Spell.DEMIURGE) {
+                long until = Mastery.rank(player) == Mastery.MAX_RANK ? MagicState.SUSTAINED_DEMIURGE : now + DEMIURGE_TICKS;
+                next = next.withForm(until, maxEnergy(player) * 2, now);
+            }
             Services.PLAYER_DATA.setMagic(player, next);
             Mastery.grant(player, 3);
             return;
@@ -257,7 +282,7 @@ public final class Magic {
         MagicState state = state(player);
         Spell spell = Spell.byIndex(index);
         if (state.selected() != index && spell != Spell.LEVITATION && WiccanSpells.permits(player, spell)
-                && WiccanSpells.unlocked(player, spell) && (!spell.darkhold() || Darkhold.carries(player))) {
+                && WiccanSpells.unlocked(player, spell) && (!spell.darkhold() || Darkhold.grantsSpells(player))) {
             Services.PLAYER_DATA.setMagic(player, state.withSelected(index));
         }
     }
@@ -278,7 +303,9 @@ public final class Magic {
         Services.PLAYER_DATA.setMagic(player, spell.strikes() ? state.withCast(spell, energy, now) : state.withSpent(spell, energy, now));
         PENDING.computeIfAbsent(player.getUUID(), id -> new ArrayList<>()).add(new PendingCast(spell, offHand, now + spell.windUp()));
         SpellCasts.begin(player, spell);
-        Mastery.grant(player, 1);
+        if (spell != Spell.VIOLET_BLAST && spell != Spell.GRAVE_LIGHT) {
+            Mastery.grant(player, spell == Spell.STARFIRE ? 3 : 1);
+        }
     }
 
     private static void startChannel(ServerPlayer player, Spell spell, long now) {
@@ -383,14 +410,24 @@ public final class Magic {
         Mastery.grant(player, 2);
     }
 
+    private static void endDemiurge(ServerPlayer player, MagicState state, long now) {
+        float reserve = Math.min(energy(player, now), Mastery.maxEnergy(Mastery.rank(player)));
+        Services.PLAYER_DATA.setMagic(player, state.withForm(0, reserve, now));
+    }
+
     public static void tick(ServerPlayer player) {
         long now = player.level().getGameTime();
         runPending(player, now);
         Telekinesis.tick(player, now);
         MagicState state = state(player);
-        if (state.demiurgeUntil() > 0 && (!WiccanSpells.ascended(player) || !player.isAlive() || energy(player, now) <= 0.001F)) {
-            state = state.withForm(0, Math.min(energy(player, now), Mastery.maxEnergy(Mastery.rank(player))), now);
-            Services.PLAYER_DATA.setMagic(player, state);
+        if (state.demiurgeUntil() > 0) {
+            int rank = Mastery.rank(player);
+            if (!WiccanSpells.ascended(player) || !player.isAlive() || rank < Spell.DEMIURGE.rank()) {
+                endDemiurge(player, state, now);
+            } else if ((rank == Mastery.MAX_RANK) != (state.demiurgeUntil() == MagicState.SUSTAINED_DEMIURGE)) {
+                long until = rank == Mastery.MAX_RANK ? MagicState.SUSTAINED_DEMIURGE : now + DEMIURGE_TICKS;
+                Services.PLAYER_DATA.setMagic(player, state.withForm(until, energy(player, now), now));
+            }
         }
         WiccanMagic.tick(player, now);
         AgathaMagic.tick(player, now);
@@ -405,9 +442,10 @@ public final class Magic {
             }
         }
         if (canCast(player) && (!WiccanSpells.permits(player, state.selectedSpell())
-                || state.selectedSpell().darkhold() && !state.channeling() && !Darkhold.carries(player))) {
+                || state.selectedSpell().darkhold() && !state.channeling() && !Darkhold.grantsSpells(player))) {
             // the book's spells go with the book
-            state = state.withSelected((com.yashjit.scarlet.player.AgathaForm.worn(player) ? Spell.VIOLET_BLAST : CrownItem.isWiccan(player) ? Spell.STARFIRE : Spell.CHAOS_BOLT).ordinal());
+            var road=RoadWitch.worn(player);
+            state = state.withSelected((road!=null ? road.wheel.getFirst() : com.yashjit.scarlet.player.AgathaForm.worn(player) ? Spell.VIOLET_BLAST : CrownItem.isWiccan(player) ? Spell.STARFIRE : Spell.CHAOS_BOLT).ordinal());
             Services.PLAYER_DATA.setMagic(player, state);
         }
         if (state.channeling()) {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gold_nugget",
+    "minecraft:lapis_lazuli"
+  ],
+  "result": {
+    "id": "scarlet:high_priestess_card",
+    "count": 1
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "blood_moon": "scarlet:block/spirit/blood_moon",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        7.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blood_moon",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#blood_moon"
+        },
+        "south": {
+          "texture": "#blood_moon"
+        },
+        "west": {
+          "texture": "#blood_moon"
+        },
+        "up": {
+          "texture": "#blood_moon"
+        },
+        "down": {
+          "texture": "#blood_moon"
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}

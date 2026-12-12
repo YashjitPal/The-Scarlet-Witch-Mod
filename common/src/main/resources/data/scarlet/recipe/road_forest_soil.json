@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:rooted_dirt",
+    "minecraft:moss_carpet"
+  ],
+  "result": {
+    "id": "scarlet:road_forest_soil",
+    "count": 1
+  }
+}

@@ -107,7 +107,10 @@ public final class ShowrunnerScreen extends Screen {
         }
         keys.add(new Key(x0 + WIDTH - 50, y0 + EPISODE_ROW, 44, 14, Component.empty(), ShowrunnerPayload.EPISODES, -1, true,
                 () -> own() != null && own().episodes() ? 1 : 0));
-        keys.add(new Key(x0 + WIDTH - 50, y0 + HOME_ROW, 44, 14, Component.translatable("showrunner.scarlet.raise"), RAISE_HOME, 0, true, () -> -1));
+        boolean building = minecraft.level != null && HexBuild.allowsBuilding(minecraft.level);
+        if (building) {
+            keys.add(new Key(x0 + WIDTH - 50, y0 + HOME_ROW, 44, 14, Component.translatable("showrunner.scarlet.raise"), RAISE_HOME, 0, true, () -> -1));
+        }
         HexSky.Time[] hours = HexSky.Time.values();
         for (int i = 0; i < hours.length; i++) {
             keys.add(new Key(x0 + 6 + i * 31, y0 + TIME_ROW, 29, 14, label("time", hours[i].getSerializedName()), ShowrunnerPayload.TIME, i, true,
@@ -120,6 +123,9 @@ public final class ShowrunnerScreen extends Screen {
         }
         HexBuild[] builds = HexBuild.values();
         for (int i = 0; i < builds.length; i++) {
+            if (!building && builds[i] != HexBuild.NOTHING) {
+                continue;
+            }
             keys.add(new Key(x0 + 6 + i * 39, y0 + BUILD_ROW, 37, 14, label("build", builds[i].getSerializedName()), ShowrunnerPayload.BUILD, i, false,
                     this::nextBuild));
         }
@@ -167,11 +173,13 @@ public final class ShowrunnerScreen extends Screen {
         graphics.pose().scale(0.625F);
         graphics.text(font, Component.translatable("showrunner.scarlet.episodes"), 0, 0, ARGB.color(open * 0.85F, LABEL), false);
         graphics.pose().popMatrix();
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x0 + 7.0F, y0 + HOME_ROW + 4.5F);
-        graphics.pose().scale(0.625F);
-        graphics.text(font, Component.translatable("showrunner.scarlet.home"), 0, 0, ARGB.color(open * 0.85F, LABEL), false);
-        graphics.pose().popMatrix();
+        if (minecraft.level != null && HexBuild.allowsBuilding(minecraft.level)) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(x0 + 7.0F, y0 + HOME_ROW + 4.5F);
+            graphics.pose().scale(0.625F);
+            graphics.text(font, Component.translatable("showrunner.scarlet.home"), 0, 0, ARGB.color(open * 0.85F, LABEL), false);
+            graphics.pose().popMatrix();
+        }
         label(graphics, x0, y0 + TIME_ROW - 9, "showrunner.scarlet.time", open);
         label(graphics, x0, y0 + WEATHER_ROW - 9, "showrunner.scarlet.weather", open);
         label(graphics, x0, y0 + BUILD_ROW - 9, "showrunner.scarlet.next", open);
@@ -376,7 +384,7 @@ public final class ShowrunnerScreen extends Screen {
 
     private int nextBuild() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player == null ? -1 : Services.PLAYER_DATA.get(player).hexBuild().ordinal();
+        return player == null ? -1 : Services.PLAYER_DATA.get(player).hexBuild().in(player.level()).ordinal();
     }
 
     private static @Nullable HexSnapshot own() {

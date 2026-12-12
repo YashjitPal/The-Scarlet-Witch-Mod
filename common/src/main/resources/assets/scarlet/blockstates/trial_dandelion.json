@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "scarlet:block/divination_blossom",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "scarlet:block/divination_blossom",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "scarlet:block/divination_blossom",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "scarlet:block/divination_blossom",
+      "y": 270
+    }
+  }
+}

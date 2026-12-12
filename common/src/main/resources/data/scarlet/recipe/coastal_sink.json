@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:cauldron",
+    "minecraft:quartz_slab",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "scarlet:coastal_sink",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "n n",
+    " I "
+  ],
+  "key": {
+    "n": "minecraft:iron_nugget",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "scarlet:steel_washbowl",
+    "count": 1
+  }
+}

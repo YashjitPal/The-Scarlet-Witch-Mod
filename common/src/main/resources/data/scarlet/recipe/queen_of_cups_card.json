@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gold_nugget",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "scarlet:queen_of_cups_card",
+    "count": 1
+  }
+}

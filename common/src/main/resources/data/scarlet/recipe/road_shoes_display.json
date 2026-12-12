@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:leather",
+    "minecraft:black_dye"
+  ],
+  "result": {
+    "id": "scarlet:road_shoes_display",
+    "count": 1
+  }
+}

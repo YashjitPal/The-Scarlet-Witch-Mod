@@ -64,8 +64,8 @@ public final class FabricClientPlatform implements ClientPlatform {
     }
 
     @Override
-    public void registerHud(Identifier id, HudLayer layer) {
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, id, layer::render);
+    public void registerHud(Identifier id, HudLayer layer, boolean aboveChat) {
+        HudElementRegistry.attachElementAfter(aboveChat ? VanillaHudElements.CHAT : VanillaHudElements.CROSSHAIR, id, layer::render);
     }
 
     @Override

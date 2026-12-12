@@ -10,7 +10,8 @@ import net.minecraft.world.phys.Vec3;
 public record WitchEffect(int caster, int target, Kind kind, Vec3 at, int ticks) implements CustomPacketPayload {
     public enum Kind {
         BLAST, MISS, SIPHON, ASH, RELEASE, THEFT, CHAINS, RUNE, SEAL, CURSE, DOUBLE, NIGHTMARE, FAMILIAR, SIGHT,
-        TRANSMUTE, RITUAL, WARD, DARK, GLAMOUR, RIM, COVEN_GATHER, COVEN_BEAM, COVEN_RUNE, COVEN_BURST
+        TRANSMUTE, RITUAL, WARD, DARK, GLAMOUR, RIM, COVEN_GATHER, COVEN_BEAM, COVEN_RUNE, COVEN_BURST,
+        COVEN_OATH, COVEN_SHIELD, COVEN_ROOTS
     }
     public static final Type<WitchEffect> TYPE = new Type<>(Scarlet.id("witch_effect"));
     public static final StreamCodec<RegistryFriendlyByteBuf, WitchEffect> STREAM_CODEC = StreamCodec.composite(

@@ -36,13 +36,10 @@ public final class WiccanFx {
                 }
             }
             case MagicEventPayload.HALO -> {
-                for (var arm : HumanoidArm.values()) ring(Hands.palm(p, arm), 0.27, 0.25, 10);
-                if (!ScarletFx.isFirstPersonViewOf(p)) {
-                    Vec3 look = p.getLookAngle(), brow = p.getEyePosition().add(look.scale(0.275));
-                    Vec3 side = look.cross(new Vec3(0,1,0)).normalize().scale(0.11);
-                    spark(brow.add(side), Vec3.ZERO, 4, Pixels.PINK);
-                    spark(brow.subtract(side), Vec3.ZERO, 4, Pixels.PINK);
-                }
+                if (p.isInvisible() || ScarletFx.isFirstPersonViewOf(p)) break;
+                HumanoidArm arm = ((mc.level.getGameTime() / 8) & 1) == 0 ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
+                Vec3 hand = Hands.palm(p, arm);
+                spark(hand, new Vec3(0, 0.016, 0), 7, Pixels.BRIGHT);
             }
             case MagicEventPayload.GATE -> {
                 for (int i = 0; i < 44; i++) {

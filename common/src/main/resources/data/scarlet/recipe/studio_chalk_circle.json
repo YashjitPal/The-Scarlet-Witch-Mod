@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:calcite",
+    "minecraft:bone_meal",
+    "minecraft:white_dye"
+  ],
+  "result": {
+    "id": "scarlet:studio_chalk_circle",
+    "count": 1
+  }
+}

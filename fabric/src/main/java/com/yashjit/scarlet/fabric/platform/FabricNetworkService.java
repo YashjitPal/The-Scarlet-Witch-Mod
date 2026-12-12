@@ -21,6 +21,11 @@ public final class FabricNetworkService implements NetworkService {
     }
 
     @Override
+    public boolean canSendToPlayer(ServerPlayer player, CustomPacketPayload.Type<?> type) {
+        return ServerPlayNetworking.canSend(player,type);
+    }
+
+    @Override
     public void sendToTrackingAndSelf(Entity entity, CustomPacketPayload payload) {
         for (ServerPlayer tracking : PlayerLookup.tracking(entity)) {
             if (tracking != entity) {

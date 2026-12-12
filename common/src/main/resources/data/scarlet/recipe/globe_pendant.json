@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:lantern",
+    "minecraft:white_stained_glass",
+    "minecraft:iron_chain"
+  ],
+  "result": {
+    "id": "scarlet:globe_pendant",
+    "count": 1
+  }
+}

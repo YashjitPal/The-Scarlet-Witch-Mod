@@ -34,6 +34,8 @@ abstract class MouseHandlerMixin {
         if (SpellWheel.isOpen()) {
             SpellWheel.mouseMoved(accumulatedDX, accumulatedDY);
             ci.cancel();
+        } else if (com.yashjit.scarlet.client.magic.VisionPanel.move(accumulatedDX, accumulatedDY)) {
+            ci.cancel();
         } else if (MindControlClient.held()) {
             ci.cancel();
         }
@@ -57,7 +59,7 @@ abstract class MouseHandlerMixin {
      */
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void scarlet$pullWhatYouHold(long window, double xOffset, double yOffset, CallbackInfo ci) {
-        if (Showcase.ignoresPlayerInput() || TelekinesisClient.scroll(yOffset) || HomePlacement.scroll(yOffset)) {
+        if (Showcase.ignoresPlayerInput() || com.yashjit.scarlet.client.magic.SpellWheel.scroll(yOffset) || TelekinesisClient.scroll(yOffset) || HomePlacement.scroll(yOffset)) {
             ci.cancel();
         }
     }

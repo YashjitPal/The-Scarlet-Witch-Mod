@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "scarlet:darkhold_temple",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 11,
+    "salt": 19540713
+  }
+}

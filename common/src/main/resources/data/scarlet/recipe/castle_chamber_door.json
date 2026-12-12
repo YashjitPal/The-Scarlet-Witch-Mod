@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dark_oak_door",
+    "minecraft:iron_ingot",
+    "minecraft:purple_dye"
+  ],
+  "result": {
+    "id": "scarlet:castle_chamber_door",
+    "count": 1
+  }
+}

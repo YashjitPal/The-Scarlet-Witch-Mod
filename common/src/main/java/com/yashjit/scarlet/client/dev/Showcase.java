@@ -2,6 +2,16 @@ package com.yashjit.scarlet.client.dev;
 
 import com.yashjit.scarlet.Scarlet;
 import com.yashjit.scarlet.client.ScarletKeyMappings;
+import com.yashjit.scarlet.client.costume.SpeedWardrobe;
+import com.yashjit.scarlet.client.costume.VisionWardrobe;
+import com.yashjit.scarlet.client.fx.MindspacePassage;
+import com.yashjit.scarlet.player.VisionAppearance;
+import com.yashjit.scarlet.player.VisionForm;
+import com.yashjit.scarlet.player.SpeedAppearance;
+import com.yashjit.scarlet.player.WiccanOutfit;
+import com.yashjit.scarlet.player.GlowingEyes;
+import net.minecraft.client.gui.components.Checkbox;
+import com.yashjit.scarlet.client.costume.WiccanWardrobe;
 import com.yashjit.scarlet.client.anim.Ease;
 import com.yashjit.scarlet.client.anim.FirstPersonGestures;
 import com.yashjit.scarlet.client.config.SettingsScreen;
@@ -11,6 +21,7 @@ import com.yashjit.scarlet.client.hex.ShowrunnerScreen;
 import com.yashjit.scarlet.client.magic.MindControlClient;
 import com.yashjit.scarlet.darkhold.Dreamwalk;
 import com.yashjit.scarlet.entity.DreamBody;
+import com.yashjit.scarlet.entity.StarkAI;
 import com.yashjit.scarlet.hex.HexSky;
 import com.yashjit.scarlet.network.DreamPayload;
 import com.yashjit.scarlet.hex.HexBuild;
@@ -24,6 +35,7 @@ import com.yashjit.scarlet.hex.Hexes;
 import com.yashjit.scarlet.hex.Residents;
 import com.yashjit.scarlet.hex.Sitcom;
 import com.yashjit.scarlet.magic.Magic;
+import com.yashjit.scarlet.magic.WiccanMagic;
 import com.yashjit.scarlet.magic.Mastery;
 import com.yashjit.scarlet.magic.Spell;
 import com.yashjit.scarlet.network.CastPayload;
@@ -350,7 +362,8 @@ public final class Showcase {
         }
         LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE,
                 new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
-        WorldOptions options = FILM_WORLD ? new WorldOptions(FILM_SEED, false, false) : WorldOptions.testWorldWithRandomSeed();
+        WorldOptions options = FILM_WORLD ? new WorldOptions(FILM_SEED, "wundagore".equals(SCENE) || "wundagore_guardians".equals(SCENE)
+                || "wundagore_guardian_throw".equals(SCENE) || "wundagore_throne_bow".equals(SCENE), false) : WorldOptions.testWorldWithRandomSeed();
         Function<HolderLookup.Provider, WorldDimensions> dimensions = FILM_WORLD ? WorldPresets::createNormalWorldDimensions
                 : WorldPresets::createTestWorldDimensions;
         minecraft.createWorldOpenFlows().createFreshLevel(WORLD, settings, options, dimensions, new TitleScreen());
@@ -408,6 +421,802 @@ public final class Showcase {
         }, 0);
         s.command("time set noon").command("weather clear").camera(CameraType.THIRD_PERSON_FRONT).hideHud(true);
         switch (name) {
+            case "morgue_workshop" -> s.serverCheck(MorgueWorkshop::setup).until(MorgueWorkshop::deliveryVisible,400)
+                    .serverCheck(MorgueWorkshop::inspect).camera(CameraType.THIRD_PERSON_FRONT).settle()
+                    .shot("morgue_gown",8).camera(CameraType.FIRST_PERSON)
+                    .serverCheck(MorgueWorkshop::faceCabinet).settle().shot("morgue_cabinet",8)
+                    .serverCheck(MorgueWorkshop::finish);
+            case "witches_road_earth_migration" -> s.serverCheck(WitchesRoadShowcase::loadDivinationLoft).film(32)
+                    .serverCheck(WitchesRoadShowcase::checkMigratedEarth).walk(true)
+                    .until(mc->mc.level!=null && mc.level.dimension()!=WiccanMagic.ROAD,240).walk(false)
+                    .serverCheck(WitchesRoadShowcase::checkEarthHome);
+            case "witches_road_earth", "witches_road_earth_coven", "witches_road_earth_departures" -> {
+                boolean mirrors=name.endsWith("_coven");
+                boolean departures=name.endsWith("_departures");
+                s.serverCheck(MorgueWorkshop::checkCatalog).camera(CameraType.FIRST_PERSON)
+                    .serverCheck(WitchesRoadShowcase::loadDivinationLoft).film(24)
+                    .serverCheck(WitchesRoadShowcase::reachEarthLanterns).film(170)
+                    .serverCheck(WitchesRoadShowcase::crossShoeLine).film(55)
+                    .serverCheck(WitchesRoadShowcase::inspectMorgue).settle().shot("earth_morgue",8)
+                    .serverCheck(p->WitchesRoadShowcase.wakeEarth(p,mirrors,departures));
+                if(mirrors) s.film(36).serverCheck(WitchesRoadShowcase::inspectReflections)
+                    .serverCheck(p->WitchesRoadShowcase.solveEarth(p,true));
+                else s.sneak(true).film(100).sneak(false);
+                if(departures) s.serverCheck(p->WitchesRoadShowcase.tryEarthDeparture(p,true));
+                s.serverCheck(WitchesRoadShowcase::plantEarth).film(47).shot("earth_dandelion",8)
+                    .film(120).serverCheck(WitchesRoadShowcase::leaveEarth)
+                    .walk(true).until(mc->mc.level!=null && mc.level.dimension()!=WiccanMagic.ROAD,240).walk(false)
+                    .serverCheck(WitchesRoadShowcase::checkEarthHome);
+            }
+            case "witches_road_castle_wardrobe" -> s.camera(CameraType.FIRST_PERSON)
+                    .serverCheck(WitchesRoadShowcase::craftStorybookCostumes).camera(CameraType.THIRD_PERSON_FRONT)
+                    .film(85).settle().shot("crafted_queen_overworld",8).camera(CameraType.FIRST_PERSON)
+                    .serverCheck(WitchesRoadShowcase::loadDivinationLoft).film(30)
+                    .serverCheck(WitchesRoadShowcase::prepareCastleCoven).film(12)
+                    .serverCheck(WitchesRoadShowcase::enterWithCastleCoven).settle()
+                    .serverCheck(WitchesRoadShowcase::checkCastleCoven).shot("castle_costumes",8)
+                    .serverCheck(WitchesRoadShowcase::standWithCastleCoven).camera(CameraType.THIRD_PERSON_FRONT).settle().shot("castle_maleficent",8)
+                    .serverCheck(WitchesRoadShowcase::enterForReading)
+                    .serverCheck(WitchesRoadShowcase::wrongTarot).film(52).serverCheck(WitchesRoadShowcase::solveTarot)
+                    .serverCheck(WitchesRoadShowcase::leaveCastleCoven).film(12).serverCheck(WitchesRoadShowcase::checkCastleExit);
+            case "witches_road_long_valley" -> s.camera(CameraType.FIRST_PERSON)
+                    .serverCheck(WitchesRoadShowcase::loadDivinationLoft).film(40)
+                    .serverCheck(WitchesRoadShowcase::lookDownGoldRoad).settle().shot("lilia_woodland_exit",10)
+                    .serverCheck(WitchesRoadShowcase::longValley).settle().shot("lilia_long_road",10)
+                    .serverCheck(WitchesRoadShowcase::castleApproach).settle().shot("lilia_castle_hill",10)
+                    .serverCheck(WitchesRoadShowcase::castleInterior).settle()
+                    .serverCheck(WitchesRoadShowcase::wrongTarot).film(52).serverCheck(WitchesRoadShowcase::solveTarot);
+            case "witches_road_cabin_exit" -> s.camera(CameraType.FIRST_PERSON)
+                    .serverCheck(WitchesRoadShowcase::loadDivinationLoft).film(25)
+                    .serverCheck(WitchesRoadShowcase::replayCabin).film(95).serverCheck(WitchesRoadShowcase::trueContact)
+                    .film(65).serverCheck(WitchesRoadShowcase::resumeSeance).film(70).serverCheck(WitchesRoadShowcase::resumeSeance)
+                    .film(75).serverCheck(WitchesRoadShowcase::revealMother).serverCheck(WitchesRoadShowcase::callAlice)
+                    .serverCheck(WitchesRoadShowcase::readFloor).film(150).serverCheck(WitchesRoadShowcase::closeSeance)
+                    .film(32).serverCheck(WitchesRoadShowcase::beginDescent).settle().shot("cabin_loft_exit",5)
+                    .walk(true).film(45).walk(false).serverCheck(WitchesRoadShowcase::checkDescent)
+                    .serverCheck(WitchesRoadShowcase::standOnGoldTrail).film(60).serverCheck(WitchesRoadShowcase::checkGoldTrail)
+                    .settle().shot("cabin_castle_approach",6);
+            case "witches_road_mire_billy" -> s.camera(CameraType.FIRST_PERSON)
+                    .serverCheck(WitchesRoadShowcase::loadDivinationLoft).film(35)
+                    .serverCheck(WitchesRoadShowcase::enterMireAsBilly).film(85)
+                    .serverCheck(WitchesRoadShowcase::checkMireAsBilly);
+            case "witches_road_mire" -> s.camera(CameraType.FIRST_PERSON)
+                    .serverCheck(WitchesRoadShowcase::loadDivinationLoft).film(35)
+                    .serverCheck(WitchesRoadShowcase::enterMire).film(85)
+                    .serverCheck(WitchesRoadShowcase::checkMire).settle().shot("mire_tunnel",8)
+                    .serverCheck(WitchesRoadShowcase::castleApproach);
+            case "witches_road_divination" -> s.camera(CameraType.FIRST_PERSON)
+                    .serverCheck(WitchesRoadShowcase::loadDivinationLoft).film(24)
+                    .serverCheck(WitchesRoadShowcase::castleApproach).settle().shot("divination_castle",10)
+                    .serverCheck(WitchesRoadShowcase::castleInterior).settle().shot("divination_chamber",10)
+                    .serverCheck(WitchesRoadShowcase::wrongTarot).film(52).serverCheck(WitchesRoadShowcase::solveTarot)
+                    .shot("divination_reading",4);
+            case "spell_orbs" -> {
+                s.command("gamemode creative @p").land().serverCheck(p -> {
+                    var floor = p.blockPosition().atY(64);
+                    for (var pos : BlockPos.betweenClosed(floor.offset(-10, 0, -5), floor.offset(12, 0, 23)))
+                        p.level().setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
+                    for (var pos : BlockPos.betweenClosed(floor.offset(-4, 1, 18), floor.offset(4, 5, 18)))
+                        p.level().setBlockAndUpdate(pos, Blocks.STONE_BRICKS.defaultBlockState());
+                    p.teleportTo(p.level(), floor.getX() + 0.5, 65, floor.getZ() + 0.5, java.util.Set.of(), 0, 0, false);
+                }).then(mc -> {}, 40).anchor()
+                        .command("item replace entity @p weapon.mainhand with air");
+                var spells = List.of(Spell.CHAOS_BOLT, Spell.STARFIRE, Spell.VIOLET_BLAST, Spell.GRAVE_LIGHT);
+                var heads = List.of("scarlet:witch_tiara", "scarlet:wiccan_crown", "air", "air");
+                var hands = List.of("air", "air", "scarlet:agatha_brooch", "scarlet:vidal_flower");
+                for (int i = 0; i < spells.size(); i++) {
+                    Spell spell = spells.get(i);
+                    s.command("item replace entity @p armor.head with " + heads.get(i))
+                            .command("item replace entity @p weapon.offhand with " + hands.get(i))
+                            .playerCamera().face(0, 0).hideHud(false).wheel(true).wheelCursor(0, -42)
+                            .shot("orb_wheel_" + spell.id(), 8).wheel(false)
+                            .serverCheck(p -> {
+                                if (Magic.state(p).selectedSpell() != spell) throw new IllegalStateException("Wheel slot one: " + spell);
+                            })
+                            .hideHud(true).view(8, 2.4, 5, 0, 1.35, 5)
+                            .then(mc -> com.yashjit.scarlet.client.magic.CastInput.tryCast(mc), 0)
+                            .shot("orb_flight_" + spell.id(), 4)
+                            .view(6, 2.2, 12, 0, 1.5, 18).shot("orb_impact_" + spell.id(), 3)
+                            .serverCheck(p -> {
+                                long ready = Magic.state(p).readyAt(spell);
+                                if (ready < p.level().getGameTime() - 25) throw new IllegalStateException("Missing cast: " + spell);
+                            })
+                            .then(mc -> {}, 48);
+                }
+            }
+            case "siphon_audio" -> {
+                var voices = new java.util.HashSet<net.minecraft.client.resources.sounds.SoundInstance>();
+                net.minecraft.client.sounds.SoundEventListener hear = (sound, event, range) -> {
+                    if (sound.getIdentifier().equals(Scarlet.id("agatha.siphon_stereo")) ||
+                            sound.getIdentifier().equals(Scarlet.id("agatha.siphon"))) voices.add(sound);
+                };
+                s.command("gamemode creative @p").command("difficulty normal").land().elsewhere().levelGround(8,8,8,8)
+                        .command("item replace entity @p armor.head with air")
+                        .then(mc -> mc.getSoundManager().addListener(hear),0)
+                        .serverCheck(SalemShowcase::siphon).then(mc -> {},12).then(mc -> {
+                            if (voices.size() != 1 || !mc.getSoundManager().isActive(voices.iterator().next()))
+                                throw new IllegalStateException("Expected one active drain sound for the seven attackers");
+                            var voice = voices.iterator().next();
+                            if (voice.isLooping() || voice.getPitch() != 1F || !voice.getIdentifier().equals(Scarlet.id("agatha.siphon_stereo")))
+                                throw new IllegalStateException("Expected the caster's original stereo recording at normal speed");
+                        },0)
+                        .serverCheck(p -> Magic.handleCast(p,false,Spell.SIPHON.ordinal())).then(mc -> {},6)
+                        .then(mc -> {
+                            var voice = voices.iterator().next();
+                            if (!mc.getSoundManager().isActive(voice) || voice.getVolume() <= 0.1F || voice.getVolume() >= 0.85F)
+                                throw new IllegalStateException("Expected the siphon to be fading audibly after release");
+                        },22)
+                        .then(mc -> {
+                            mc.getSoundManager().removeListener(hear);
+                            if (voices.stream().anyMatch(mc.getSoundManager()::isActive))
+                                throw new IllegalStateException("Siphon still audible after release");
+                            Scarlet.LOG.info("Verified one original recording for group siphon and silence after release");
+                        },0);
+            }
+            case "wundagore_throne_bow" -> s.camera(CameraType.FIRST_PERSON).command("gamemode spectator @p")
+                    .serverCheck(WundagoreShowcase::locate).serverCheck(WundagoreShowcase::takeThrone)
+                    .command("gamemode creative @p").command("item replace entity @p armor.head with air")
+                    .settle().serverCheck(p -> WundagoreShowcase.checkBow(p, false))
+                    .serverCheck(WundagoreShowcase::leaveThrone).command("item replace entity @p armor.head with scarlet:witch_tiara")
+                    .ensureUnsuited().suitUp().film(50).serverCheck(p -> WundagoreShowcase.checkBow(p, false))
+                    .serverCheck(WundagoreShowcase::takeThrone).look(15, 0, 3, -0.3)
+                    .film(35).serverCheck(p -> WundagoreShowcase.checkBow(p, true)).shot("wundagore_throne_bow", 2)
+                    .command("item replace entity @p armor.head with air").film(24).serverCheck(p -> WundagoreShowcase.checkBow(p, false))
+                    .command("item replace entity @p armor.head with scarlet:witch_tiara").film(30).serverCheck(p -> WundagoreShowcase.checkBow(p, true))
+                    .serverCheck(WundagoreShowcase::leaveThrone).film(24).serverCheck(p -> WundagoreShowcase.checkBow(p, false));
+            case "wundagore_guardians", "wundagore_guardian_throw" -> {
+                s.camera(CameraType.FIRST_PERSON).command("gamemode spectator @p")
+                    .command("difficulty normal").serverCheck(WundagoreShowcase::locate)
+                    .serverCheck(WundagoreShowcase::guardView).settle()
+                    .serverCheck(WundagoreShowcase::poseGuards).then(mc -> {}, 12).shot("wundagore_guardian", 8)
+                    .command("item replace entity @p armor.head with air")
+                    .command("effect give @p resistance 40 2 true")
+                    .serverCheck(WundagoreShowcase::intrude).then(mc -> {}, 46)
+                    .serverCheck(WundagoreShowcase::recognition).then(mc -> {}, 110)
+                    .serverCheck(WundagoreShowcase::verifyWatch);
+                if (name.equals("wundagore_guardian_throw")) s.roll("wundagore_guardian_throw");
+                s.serverCheck(WundagoreShowcase::rangedIntruder)
+                    .shot("wundagore_guardian_charge", 11).shot("wundagore_guardian_release", 4)
+                    .film(21).serverCheck(WundagoreShowcase::verifyChaosHit)
+                    .film(24).serverCheck(WundagoreShowcase::verifyChaosImmunity);
+                if (name.equals("wundagore_guardian_throw")) s.cut();
+            }
+            case "hex_costumes" -> {
+                s.command("gamemode creative @p").command("difficulty normal").land().dispelHexes().elsewhere()
+                        .levelGround(8,8,8,8).face(0,0).anchor()
+                        .command("execute at @p run fill ~-8 ~ ~-8 ~8 ~3 ~8 air replace short_grass")
+                        .command("execute at @p run fill ~-8 ~ ~-8 ~8 ~3 ~8 air replace tall_grass")
+                        .command("item replace entity @p armor.head with scarlet:witch_tiara")
+                        .command("execute as @p run scarlet hex build nothing")
+                        .serverCheck(p -> Hexes.cast(p, p.level().getGameTime()))
+                        .command("execute at @p run summon scarlet:salem_owl ~1.4 ~ ~ {Rotation:[0f,0f],NoAI:1b,PersistenceRequired:1b}")
+                        .command("item replace entity @p weapon.offhand with air")
+                        .command("item replace entity @p weapon.mainhand with air")
+                        .command("item replace entity @p inventory.0 with scarlet:speed_suit").then(mc -> {},100);
+                for (var era : com.yashjit.scarlet.hex.Era.values()) {
+                    String period = era.getSerializedName();
+                    // The single model also hosts the Hex. Restore its caster's crown between sittings.
+                    s.command("item replace entity @p armor.head with scarlet:witch_tiara")
+                            .command("execute as @p run scarlet hex era " + period).then(mc -> {},40)
+                            .command("item replace entity @p armor.head with scarlet:wiccan_crown")
+                            .serverCheck(p -> com.yashjit.scarlet.player.SuitUp.setSuited(p,true))
+                            .then(mc -> {},40).then(mc -> {
+                                if (com.yashjit.scarlet.client.hex.Outfits.wornEra(mc.player,1) != era)
+                                    throw new IllegalStateException("Expected wardrobe " + era);
+                            },0).view(-0.4,1.2,3.5,0.7,1.05,0).shot("billy_hex_" + period,4)
+                            .command("item replace entity @p armor.head with scarlet:speed_goggles")
+                            .serverCheck(p -> Services.PLAYER_DATA.set(p,Services.PLAYER_DATA.get(p)
+                                    .withGoggles(true,true,p.level().getGameTime())))
+                            .then(mc -> {},18).then(mc -> {
+                                if (!com.yashjit.scarlet.client.costume.SpeedLook.dressed(mc.player))
+                                    throw new IllegalStateException("Expected Tommy's suit");
+                            },0).shot("tommy_hex_" + period,4);
+                }
+                s.command("execute at @p run tp @p ~128 ~ ~").then(mc -> {},35).then(mc -> {
+                    if (com.yashjit.scarlet.client.hex.Outfits.wornEra(mc.player,1) != null)
+                        throw new IllegalStateException("Expected regular clothes outside the Hex");
+                },0);
+            }
+            case "wundagore" -> s.camera(CameraType.FIRST_PERSON).command("gamemode spectator @p")
+                    .then(mc -> mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF), 2)
+                    .serverCheck(WundagoreShowcase::locate).settle().shot("wundagore_summit", 5)
+                    .serverCheck(WundagoreShowcase::inspectExterior).then(mc -> {}, 40).shot("wundagore_rear", 5)
+                    .serverCheck(WundagoreShowcase::mountainRange).settle().shot("wundagore_range", 5)
+                    .serverCheck(WundagoreShowcase::throne).shot("wundagore_throne", 20)
+                    .serverCheck(WundagoreShowcase::tomb).shot("wundagore_tomb", 20)
+                    .command("gamemode creative @p").command("item replace entity @p armor.head with scarlet:witch_tiara")
+                    .then(mc -> {}, 22).serverCheck(WundagoreShowcase::leave)
+                    .until(mc -> mc.player != null && mc.player.onGround() && mc.player.getX() < 2 && mc.player.getX() > -2, 400)
+                    .then(mc -> {}, 10).serverCheck(WundagoreShowcase::verify);
+            case "vision_fx" -> {
+                s.command("gamemode survival @p").command("difficulty peaceful").land().levelGround(9, 9, 6, 13)
+                        .command("item replace entity @p armor.head with air").command("item replace entity @p weapon.mainhand with air")
+                        .command("item replace entity @p weapon.offhand with air").face(0, 0).anchor().hideHud(true)
+                        .command("execute at @p run fill ~-1 ~ ~7 ~1 ~3 ~7 minecraft:stone_bricks")
+                        .command("execute at @p run fill ~-4 ~ ~-3 ~4 ~2 ~6 minecraft:air replace minecraft:short_grass")
+                        .serverCheck(p -> VisualChecks.craftVision(p, VisionForm.MIND))
+                        .view(6.4, 2.0, 3.9, 0, 1.3, 3.0).then(mc -> {}, 12)
+                        .serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.BEAM))
+                        .shot("vision_fx_beam", 0).then(mc -> {}, 30)
+                        .playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false)
+                        .then(mc -> mc.gui.hud.getChat().clearMessages(false), 2)
+                        .serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.BEAM))
+                        .shot("vision_fx_first_person", 0).then(mc -> {}, 30)
+                        .serverCheck(p -> VisualChecks.craftVision(p, VisionForm.WHITE))
+                        .serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.BEAM))
+                        .shot("vision_fx_white_beam", 0).then(mc -> {}, 30)
+                        .serverCheck(p -> VisualChecks.craftVision(p, VisionForm.QUEST))
+                        .serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.BEAM))
+                        .shot("vision_fx_quest_beam", 0).then(mc -> {}, 30)
+                        .command("execute at @p run setblock ~ ~1 ~1 minecraft:stone_bricks")
+                        .serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.BEAM))
+                        .shot("vision_fx_close_beam", 0).then(mc -> {}, 30)
+                        .command("execute at @p run setblock ~ ~1 ~1 minecraft:air")
+                        .face(0, -89).serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.BEAM))
+                        .shot("vision_fx_sky_beam", 0).then(mc -> {}, 30)
+                        .face(0, 0).hideHud(true).view(6.4, 2.0, 3.9, 0, 1.3, 3.0)
+                        .serverCheck(p -> VisualChecks.craftVision(p, VisionForm.WHITE))
+                        .serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.BLAST))
+                        .shot("vision_fx_blast", 0).shot("vision_fx_impact", 0)
+                        .playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false).then(mc -> {}, 20)
+                        .serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.BLAST))
+                        .shot("vision_fx_white_palm", 0).hideHud(true).view(6.4, 2.0, 3.9, 0, 1.3, 3.0)
+                        .serverCheck(p -> VisualChecks.craftVision(p, VisionForm.QUEST))
+                        .serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.GUARD))
+                        .shot("vision_fx_guard", 1).then(mc -> {}, 60)
+                        .look(3.5, 23, 3, 1.03)
+                        .suitUp()
+                        .shot("vision_fx_form", 0).then(mc -> {}, 14)
+                        .serverCheck(VisionPowerChecks::toggleFlight)
+                        .shot("vision_fx_lift", 1).then(mc -> {}, 12)
+                        .serverCheck(VisionPowerChecks::toggleFlight)
+                        .shot("vision_fx_land", 0);
+            }
+            case "vision_body_fx" -> {
+                s.command("gamemode survival @p").command("difficulty peaceful").command("time set noon")
+                        .land().levelGround(8, 8, 6, 12).face(0,0).anchor()
+                        .command("execute at @p run fill ~-5 ~ ~-3 ~5 ~4 ~7 minecraft:air")
+                        .command("execute at @p run fill ~-1 ~ ~2 ~1 ~2 ~2 minecraft:stone_bricks")
+                        .command("item replace entity @p armor.head with air").command("item replace entity @p weapon.mainhand with air")
+                        .command("item replace entity @p weapon.offhand with air")
+                        .serverCheck(p -> VisualChecks.craftVision(p, VisionForm.MIND)).hideHud(true)
+                        .view(4.3,1.65,1.5,0,0.9,1.5).then(mc -> {}, 12)
+                        .serverCheck(p -> VisionPowerChecks.cast(p, com.yashjit.scarlet.player.VisionPower.GUARD))
+                        .shot("vision_body_guard", 4).shot("vision_body_guard_late", 12).then(mc -> {}, 60)
+                        .command("execute at @p run fill ~-2 ~ ~-3 ~2 ~3 ~-1 minecraft:air")
+                        .serverCheck(p -> VisualChecks.craftVision(p, VisionForm.WHITE)).look(2.8, 30, 9, 1.05)
+                        .suitUp()
+                        .shot("vision_body_human", 2).shot("vision_body_human_late", 3).then(mc -> {}, 20)
+                        .suitUp()
+                        .shot("vision_body_synthetic", 3).then(mc -> {}, 20)
+                        .serverCheck(VisionPowerChecks::bodyTarget).look(5.5, 85, 4, 1.15).then(mc -> {}, 18)
+                        .serverCheck(VisionPowerChecks::bodyPunch).shot("vision_body_strength", 0).then(mc -> {}, 12)
+                        .serverCheck(VisionPowerChecks::removeTarget)
+                        .serverCheck(p -> VisualChecks.craftVision(p, VisionForm.QUEST)).look(2.8, 30, 9, 1.05)
+                        .serverCheck(p -> { p.getFoodData().setFoodLevel(8); p.setHealth(8); })
+                        .until(mc -> com.yashjit.scarlet.client.fx.VisionFx.visiblePulse(mc.player,
+                                com.yashjit.scarlet.network.VisionPulsePayload.Kind.REPAIR), 48)
+                        .shot("vision_body_repair", 3).then(mc -> {}, 18)
+                        .command("execute at @p run tp @p ~ ~6 ~")
+                        .serverCheck(VisionPowerChecks::toggleFlight)
+                        .look(3.2, 30, 4, 0.75).shot("vision_body_lift", 0)
+                        .until(mc -> mc.player.getAbilities().flying && com.yashjit.scarlet.client.fx.VisionFx.visiblePulse(mc.player,
+                                com.yashjit.scarlet.network.VisionPulsePayload.Kind.HOVER), 32)
+                        .shot("vision_body_hover", 4)
+                        .serverCheck(VisionPowerChecks::toggleFlight)
+                        .shot("vision_body_release", 1)
+                        .playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false)
+                        .command("time set midnight").then(mc -> mc.gui.hud.getChat().clearMessages(false), 35)
+                        .shot("vision_body_optics", 1).command("time set noon");
+            }
+            case "mindspace_storm" -> {
+                s.command("gamemode survival @p").land().playerCamera().camera(CameraType.FIRST_PERSON).hideHud(true)
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.MIND))
+                        .serverCheck(MindspaceChecks::enterStormTower)
+                        .until(mc -> mc.level.dimension()==com.yashjit.scarlet.player.Mindspace.LEVEL && !MindspacePassage.active(),1800)
+                        .serverCheck(p -> {
+                            com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.CREATIVE);
+                            MindspaceChecks.markTower(p);
+                            MindspaceChecks.castPortrait(p,StarkAI.Identity.JARVIS);
+                        }).settle().shot("mindspace_storm_before",2)
+                        .serverCheck(p -> MindspaceChecks.strikePhysicalBody(p,false))
+                        .until(mc -> com.yashjit.scarlet.client.fx.MindspaceStorm.strength()>0,60).shot("mindspace_storm_hit",2)
+                        .until(mc -> com.yashjit.scarlet.client.fx.MindspaceStorm.strength()==0,180)
+                        .serverCheck(p -> MindspaceChecks.endPortrait(p,StarkAI.Identity.JARVIS))
+                        .serverCheck(p -> {
+                            p.getAbilities().flying=true;
+                            p.onUpdateAbilities();
+                            MindspaceChecks.viewRoom(p,-44,100,46,7,89,0);
+                        }).settle().shot("mindspace_sky_calm",3)
+                        .serverCheck(p -> MindspaceChecks.strikePhysicalBody(p,false))
+                        .until(mc -> com.yashjit.scarlet.client.fx.MindspaceStorm.strength()>0,60)
+                        .shot("mindspace_sky_signal",12)
+                        .until(mc -> com.yashjit.scarlet.client.fx.MindspaceStorm.strength()==0,180)
+                        .serverCheck(p -> MindspaceChecks.strikePhysicalBody(p,true))
+                        .until(mc -> mc.player.isAlive() && mc.level.dimension()!=com.yashjit.scarlet.player.Mindspace.LEVEL && mc.gui.screen()==null,360)
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.WHITE))
+                        .serverCheck(p -> com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.TOWER))
+                        .until(mc -> mc.level.dimension()==com.yashjit.scarlet.player.Mindspace.LEVEL && !MindspacePassage.active(),1800)
+                        .serverCheck(MindspaceChecks::verifyTowerAfterDeath);
+            }
+            case "mindspace_boundary" -> {
+                s.command("gamemode survival @p").land().playerCamera()
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.MIND))
+                        .serverCheck(MindspaceChecks::enterTower)
+                        .until(mc -> mc.level.dimension()==com.yashjit.scarlet.player.Mindspace.LEVEL && !MindspacePassage.active(),1800)
+                        .serverCheck(MindspaceChecks::towerReady)
+                        .serverCheck(MindspaceChecks::blank).settle()
+                        .serverCheck(MindspaceChecks::testBoundary)
+                        .serverCheck(MindspaceChecks::roundTrip);
+            }
+            case "mindspace_wall" -> {
+                s.playerCamera().camera(CameraType.FIRST_PERSON).hideHud(true)
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.MIND))
+                        .then(mc -> MindspaceChecks.timing("perimeter study"),0)
+                        .serverCheck(p -> com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.TOWER))
+                        .until(mc -> mc.level.dimension()==com.yashjit.scarlet.player.Mindspace.LEVEL && !MindspacePassage.active(),1800)
+                        .then(MindspaceChecks::arrived,0).serverCheck(p -> {
+                            com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.CREATIVE);
+                            p.getAbilities().flying=true;
+                            p.onUpdateAbilities();
+                            MindspaceChecks.viewRoom(p,-44,100,46,7,84,0);
+                        }).settle().shot("mindspace_wall_tower",10)
+                        .serverCheck(p -> MindspaceChecks.viewRoom(p,60,82,32,59,86,82)).settle();
+                for (int i=0;i<20;i++) s.shot("mindspace_wall_detail_"+i,0);
+                s.serverCheck(p -> com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.RETURN));
+            }
+            case "mindspace_household" -> {
+                s.playerCamera().camera(CameraType.FIRST_PERSON).hideHud(true)
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.MIND))
+                        .serverCheck(p -> com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.TOWER))
+                        .until(mc -> mc.level.dimension()==com.yashjit.scarlet.player.Mindspace.LEVEL && !MindspacePassage.active(),1800)
+                        .serverCheck(p -> MindspaceChecks.viewRoom(p,2.5,68,10,2.5,69,7)).settle()
+                        .serverCheck(MindspaceChecks::castCheck).then(mc -> {},6).serverCheck(MindspaceChecks::loftCheck);
+                for (var id : com.yashjit.scarlet.entity.StarkAI.Identity.values()) {
+                    s.serverCheck(p -> MindspaceChecks.castPortrait(p,id)).shot("mindspace_cast_"+id.id,22)
+                            .serverCheck(p -> MindspaceChecks.endPortrait(p,id));
+                }
+                s.serverCheck(p -> MindspaceChecks.viewRoom(p,-4.7,98,.4,-5.5,99,-4.5)).shot("mindspace_loft_lock",12)
+                        .serverCheck(p -> com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.BLANK))
+                        .settle().serverCheck(MindspaceChecks::emptyHousehold)
+                        .serverCheck(p -> com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.TOWER))
+                        .serverCheck(p -> MindspaceChecks.viewRoom(p,2.5,68,10,2.5,69,7)).settle()
+                        .serverCheck(MindspaceChecks::castCheck).then(mc -> {},6).serverCheck(MindspaceChecks::loftCheck)
+                        .serverCheck(p -> {
+                            com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.RETURN);
+                            Scarlet.LOG.info("Mindspace household, loft and repeat visit passed");
+                        });
+            }
+            case "mindspace_furniture_saved" -> {
+                s.playerCamera().camera(CameraType.FIRST_PERSON).hideHud(true)
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.MIND))
+                        .serverCheck(p -> com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.TOWER))
+                        .until(mc -> mc.level.dimension()==com.yashjit.scarlet.player.Mindspace.LEVEL && !MindspacePassage.active(),1200)
+                        .serverCheck(p -> MindspaceChecks.viewRoom(p,-10,68,-11,-15.6,71.6,-16))
+                        .settle().serverCheck(MindspaceChecks::fixtures).shot("mindspace_engine",8)
+                        .serverCheck(p -> MindspaceChecks.viewRoom(p,-16,68,8,-11.8,68.8,2.5))
+                        .shot("mindspace_parlour",12)
+                        .serverCheck(p -> MindspaceChecks.viewRoom(p,-3.4,68,9,-3,71,2))
+                        .shot("mindspace_banister",12);
+            }
+            case "mindspace" -> {
+                s.command("gamemode survival @p").land().face(0,0).command("time set noon")
+                        .playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false)
+                        .command("item replace entity @p armor.head with air")
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.MIND))
+                        .serverCheck(MindspaceChecks::enterTower)
+                        .until(mc -> MindspacePassage.elapsed() > 0.55, 180)
+                        .then(MindspaceChecks::portrait, 0).shot("mindspace_depart",0)
+                        .until(mc -> MindspacePassage.elapsed() > 2.27, 100).shot("mindspace_socket",0)
+                        .until(mc -> MindspacePassage.elapsed() > 3.9, 180).shot("mindspace_transit",0)
+                        .until(mc -> MindspacePassage.revealTime() > 0.79,1600).shot("mindspace_reveal",0)
+                        .until(mc -> !MindspacePassage.active(),180)
+                        .then(MindspaceChecks::arrived,0)
+                        .serverCheck(MindspaceChecks::towerReady)
+                        .playerCamera().camera(CameraType.FIRST_PERSON).hideHud(true).settle()
+                        .shot("mindspace_tower",10)
+                        .then(mc -> com.yashjit.scarlet.client.magic.MindspaceScreen.open(mc),5).shot("mindspace_control",1)
+                        .then(mc -> mc.gui.setScreen(null),2).serverCheck(MindspaceChecks::towerFloor).settle().shot("mindspace_floor",5)
+                        .serverCheck(MindspaceChecks::callLift).until(mc -> MindspaceChecks.docked(mc,2),300)
+                        .face(180,0).shot("mindspace_lift_landing",3)
+                        .serverCheck(MindspaceChecks::board).settle().shot("mindspace_cabin",2)
+                        .serverCheck(MindspaceChecks::selectLobby).film(60).serverCheck(MindspaceChecks::clearDoor)
+                        .until(MindspaceChecks::riding,180).serverCheck(MindspaceChecks::checkRide)
+                        .shot("mindspace_lift_travel",0)
+                        .until(mc -> MindspaceChecks.docked(mc,0),200).serverCheck(MindspaceChecks::furniture)
+                        .until(mc -> MindspaceChecks.docked(mc,1),200).serverCheck(MindspaceChecks::queuedArrival)
+                        .serverCheck(p -> com.yashjit.scarlet.player.Mindspace.act(p,com.yashjit.scarlet.player.Mindspace.Action.CREATIVE))
+                        .serverCheck(MindspaceChecks::fixtures)
+                        .serverCheck(p -> MindspaceChecks.viewRoom(p,-10,68,-11,-15.6,71.6,-16))
+                        .shot("mindspace_engine",12)
+                        .serverCheck(p -> MindspaceChecks.viewRoom(p,-16,68,8,-11.8,68.8,2.5))
+                        .shot("mindspace_parlour",12)
+                        .serverCheck(p -> MindspaceChecks.viewRoom(p,-3.4,68,9,-3,71,2))
+                        .shot("mindspace_banister",12)
+                        .serverCheck(MindspaceChecks::blank).settle().shot("mindspace_blank",4)
+                        .serverCheck(MindspaceChecks::roundTrip)
+                        .until(mc -> mc.level.dimension() != com.yashjit.scarlet.player.Mindspace.LEVEL && mc.gui.screen()==null,300)
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.QUEST)).face(0,0)
+                        .then(mc -> MindspaceChecks.timing("saved blank"),0)
+                        .then(mc -> Services.NETWORK.sendToServer(new com.yashjit.scarlet.network.MindspacePayload(
+                                com.yashjit.scarlet.player.Mindspace.Action.BLANK)),0)
+                        .until(mc -> MindspacePassage.elapsed() > 2.36,180).then(MindspaceChecks::portrait,0)
+                        .shot("mindspace_source_code",0)
+                        .until(mc -> MindspacePassage.revealTime() > 0,600)
+                        .until(mc -> !MindspacePassage.active(),180).then(MindspaceChecks::arrived,0)
+                        .serverCheck(MindspaceChecks::warmBlank)
+                        .until(mc -> mc.level.dimension() != com.yashjit.scarlet.player.Mindspace.LEVEL && mc.gui.screen()==null,300)
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.WHITE)).face(0,0);
+                boolean recordEntry = System.getProperty("scarlet.showcase.films") != null;
+                if (recordEntry) s.roll("vision-mindspace");
+                s.then(mc -> MindspaceChecks.timing("saved tower"),0);
+                s.then(mc -> Services.NETWORK.sendToServer(new com.yashjit.scarlet.network.MindspacePayload(
+                                com.yashjit.scarlet.player.Mindspace.Action.TOWER)),0)
+                        .until(mc -> MindspacePassage.elapsed() > 2.3, 180).shot("mindspace_white_lens",0)
+                        .until(mc -> MindspacePassage.revealTime() > 0,600)
+                        .until(mc -> !MindspacePassage.active(),180).then(MindspaceChecks::arrived,8);
+                if (recordEntry) s.cut();
+                s.serverCheck(MindspaceChecks::warmTower);
+            }
+            case "vision_phase_walk" -> {
+                s.command("gamemode survival @p").command("difficulty peaceful").land().levelGround(8,8,6,12)
+                        .command("execute at @p run fill ~-4 ~ ~-2 ~4 ~3 ~7 air")
+                        .command("execute at @p run fill ~-2 ~ ~2 ~2 ~2 ~2 minecraft:stone_bricks")
+                        .command("clear @p").face(0,0).anchor().hideHud(true)
+                        .serverCheck(p -> VisualChecks.craftVision(p,VisionForm.WHITE)).then(mc -> {},10)
+                        .view(4.5,2.2,-2.5,0,1.1,1)
+                        .serverCheck(VisionPowerChecks::startWalk).playerCamera().camera(CameraType.FIRST_PERSON).face(0,0).walk(true)
+                        .until(mc -> com.yashjit.scarlet.player.VisionPhase.active(mc.player),30)
+                        .then(mc -> {
+                            if (!com.yashjit.scarlet.player.VisionPhase.active(mc.player))
+                                throw new IllegalStateException("Walk did not open a personal passage");
+                        },0)
+                        .shot("vision_translucent",1)
+                        .until(mc -> !com.yashjit.scarlet.player.VisionPhase.active(mc.player),45).walk(false)
+                        .serverCheck(VisionPowerChecks::finishWalk).look(6,30,12,.6)
+                        .serverCheck(p -> VisionPowerChecks.cast(p,com.yashjit.scarlet.player.VisionPower.DENSITY))
+                        .shot("vision_density_pulse",3).playerCamera().hideHud(false);
+            }
+            case "vision_assembly" -> {
+                s.command("gamemode survival @p").command("difficulty peaceful").command("time set day")
+                        .command("weather clear").land().levelGround(8,8,8,8)
+                        .command("execute at @p run fill ~-6 ~ ~-5 ~6 ~4 ~6 air").command("clear @p")
+                        .face(0,0).serverCheck(p -> VisualChecks.craftVision(p,VisionForm.MIND))
+                        .look(2.65,16,3,1).hideHud(true).film(12);
+                for (String shot : new String[]{"down","up","wrist"}) {
+                    if (shot.equals("wrist")) s.playerCamera().camera(CameraType.FIRST_PERSON).face(0,13).hideHud(false)
+                            .then(mc -> mc.gui.hud.getChat().clearMessages(false),4);
+                    s.then(mc -> KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey()),0);
+                    for (int frame=0;frame<=22;frame++) {
+                        String file="vision_assembly_"+shot+"_"+String.format(java.util.Locale.ROOT,"%02d",frame)+".png";
+                        s.then(mc -> Screenshot.grab(mc.gameDirectory,file,mc.gameRenderer.mainRenderTarget(),1,
+                                message -> Scarlet.LOG.debug("{}",message.getString())),0);
+                    }
+                    s.serverCheck(p -> {
+                        if (com.yashjit.scarlet.player.VisionPower.human(p) == shot.equals("up"))
+                            throw new IllegalStateException("Vision assembly did not finish: "+shot);
+                    }).film(6);
+                }
+            }
+            case "vision_powers" -> {
+                s.command("gamemode survival @p").command("difficulty peaceful")
+                        .command("time set day").command("weather clear")
+                        .command("item replace entity @p armor.head with air")
+                        .command("item replace entity @p weapon.mainhand with air")
+                        .command("item replace entity @p weapon.offhand with air")
+                        .command("effect clear @p").land().levelGround(6, 6, 6, 12)
+                        .command("execute at @p run fill ~-5 ~ ~-1 ~5 ~4 ~9 air")
+                        .command("execute at @p run kill @e[type=item,distance=..24]").command("clear @p")
+                        .serverCheck(p -> VisualChecks.craftVision(p, VisionForm.MIND))
+                        .then(mc -> mc.gui.hud.getChat().clearMessages(false), 10).face(0, 0).hideHud(false)
+                        .wheel(true).then(mc -> com.yashjit.scarlet.client.magic.VisionPanel.move(
+                                52 * mc.getWindow().getGuiScale(), -30 * mc.getWindow().getGuiScale()), 2)
+                        .shot("vision_systems_panel", 5).wheel(false)
+                        .serverCheck(VisionPowerChecks::armedBlast)
+                        .hold(true).then(mc -> {}, 5).hold(false).then(mc -> {}, 5)
+                        .serverCheck(VisionPowerChecks::blastHit).then(mc -> {}, 18)
+                        .serverCheck(VisionPowerChecks::beamAndPhase)
+                        .command("difficulty normal").serverCheck(VisionPowerChecks::flight)
+                        .serverCheck(VisionPowerChecks::sprint).look(3.8,16,5,1.05).hideHud(true)
+                        .serverCheck(VisionPowerChecks::guard).shot("vision_prism_guard",7).film(62)
+                        .look(4.8,5,8,.92).serverCheck(VisionPowerChecks::stasis).shot("vision_stasis_lattice",10)
+                        .serverCheck(VisionPowerChecks::removeTarget).command("difficulty peaceful").film(55)
+                        .look(2.65,16,3,1.0)
+                        .then(mc -> KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey()),1)
+                        .shot("vision_suit_down",5).film(14)
+                        .serverCheck(VisionPowerChecks::human).shot("vision_human_form",2)
+                        .then(mc -> KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey()),1)
+                        .shot("vision_suit_up",7).film(16)
+                        .serverCheck(p -> {
+                            if (com.yashjit.scarlet.player.VisionPower.human(p)) throw new IllegalStateException("Suit did not assemble");
+                        })
+                        .suitUp().film(22).serverCheck(VisionPowerChecks::human).serverCheck(VisionPowerChecks::siphon)
+                        .serverCheck(VisionPowerChecks::forms).then(mc -> {}, 36)
+                        .serverCheck(VisionPowerChecks::removed);
+                for (var form : new VisionForm[]{VisionForm.WHITE, VisionForm.QUEST}) {
+                    s.serverCheck(p -> VisualChecks.craftVision(p, form)).playerCamera().camera(CameraType.FIRST_PERSON)
+                            .hideHud(false).face(0,0).then(mc -> {}, 8).wheel(true)
+                            .then(mc -> com.yashjit.scarlet.client.magic.VisionPanel.move(
+                                    -52 * mc.getWindow().getGuiScale(), -30 * mc.getWindow().getGuiScale()), 2)
+                            .shot("vision_wheel_" + form.name().toLowerCase(java.util.Locale.ROOT), 6)
+                            .then(mc -> com.yashjit.scarlet.client.magic.VisionPanel.move(
+                                    52 * mc.getWindow().getGuiScale(), 30 * mc.getWindow().getGuiScale()), 2)
+                            .wheel(false).then(mc -> {}, 8)
+                            .then(mc -> {
+                                if (MindspacePassage.active())
+                                    throw new IllegalStateException("Neutral wheel release triggered Mindspace");
+                            }, 0);
+                }
+            }
+            case "vision_suits" -> {
+                s.command("gamemode creative @p").command("difficulty peaceful").land().levelGround(5,5,5,5)
+                        .command("execute at @p run fill ~-4 ~ ~-4 ~4 ~2 ~4 air replace short_grass")
+                        .command("execute at @p run fill ~-4 ~ ~-4 ~4 ~2 ~4 air replace tall_grass")
+                        .command("item replace entity @p armor.head with air")
+                        .command("item replace entity @p weapon.mainhand with air")
+                        .command("item replace entity @p weapon.offhand with air").face(0,0);
+                for (var form : VisionForm.values()) {
+                    s.serverCheck(p -> VisualChecks.craftVision(p, form))
+                            .look(2.36, 16, 3, 1.00).shot(form.id, 10)
+                            .look(1.28, 25, 2, 1.57).shot(form.id + "_portrait", 5)
+                            .look(1.48, 70, 2, 1.50).shot(form.id + "_profile", 5)
+                            .look(2.36, 155, 4, 1.00).shot(form.id + "_back", 5);
+                    s.then(mc -> {
+                        mc.options.keyShift.setDown(true);
+                        KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey());
+                    }, 3).then(mc -> {
+                        mc.options.keyShift.setDown(false);
+                        if (!(mc.gui.screen() instanceof VisionWardrobe)) throw new IllegalStateException("Vision wardrobe shortcut");
+                    }, 2);
+                    var chosen = form.outfits.getLast();
+                    if (form == VisionForm.MIND) {
+                        s.clickAt(sc -> sc.width / 2 + 50, sc -> sc.height / 2 - 26);
+                    }
+                    int maskY = -48 + 22 * form.outfits.size();
+                    s.shot(form.id + "_wardrobe", 4)
+                            .clickAt(sc -> sc.width / 2, sc -> sc.height / 2 + maskY)
+                            .clickAt(sc -> sc.width / 2 + 50, sc -> sc.height / 2 + maskY + 26)
+                            .serverCheck(p -> {
+                                if (!VisionAppearance.of(p, form).equals(new VisionAppearance(chosen, false))) {
+                                    throw new IllegalStateException("Unmasked " + form.id);
+                                }
+                            }).look(1.28, 25, 2, 1.57).shot(form.id + "_unmasked", 6)
+                            .then(mc -> mc.gui.setScreen(new VisionWardrobe(mc.player, form)), 3)
+                            .clickAt(sc -> sc.width / 2, sc -> sc.height / 2 + maskY)
+                            .clickAt(sc -> sc.width / 2 + 50, sc -> sc.height / 2 + maskY + 26)
+                            .serverCheck(p -> {
+                                if (!VisionAppearance.of(p, form).equals(new VisionAppearance(chosen, true))) {
+                                    throw new IllegalStateException("Restored mask " + form.id);
+                                }
+                            });
+                    if (form == VisionForm.MIND) s.shot("synthezoid_portrait", 6);
+                }
+                s.playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false).shot("vision_first_person",10)
+                        .hideHud(true).command("time set midnight").look(2.0, 13, 4, 1.22).shot("vision_night",10)
+                        .command("time set noon").command("item replace entity @p armor.chest with air");
+            }
+            case "crown_and_blade" -> s.command("gamemode survival @p").command("difficulty peaceful").land()
+                    .command("item replace entity @p weapon.offhand with air")
+                    .command("item replace entity @p weapon.mainhand with air")
+                    .command("item replace entity @p armor.head with scarlet:witch_tiara")
+                    .serverCheck(p -> com.yashjit.scarlet.player.SuitUp.setSuited(p,false))
+                    .then(mc -> {},40).look(1.8,10,3,1.55).shot("wanda_tiara_unsuited",5)
+                    .then(mc -> VisualChecks.crown(mc,true),0)
+                    .command("item replace entity @p armor.head with scarlet:wiccan_crown")
+                    .then(mc -> {},10).then(mc -> VisualChecks.crown(mc,true),0)
+                    .command("item replace entity @p armor.head with air")
+                    .command("item replace entity @p weapon.offhand with scarlet:vidal_flower[scarlet:rio_form=\"veiled\"]")
+                    .then(mc -> {},10).then(mc -> VisualChecks.crown(mc,false),0)
+                    .then(mc -> VisualChecks.bladeHand(mc,false),0)
+                    .serverCheck(RoadShowcase::craftBlade).then(mc -> {},12)
+                    .then(mc -> VisualChecks.bladeHand(mc,true),0).serverCheck(RoadShowcase::strikeWithBlade)
+                    .look(2.7,42,3,1.05).shot("rio_equipped_blade",6)
+                    .command("item replace entity @p weapon.mainhand with air")
+                    .then(mc -> {},12).then(mc -> VisualChecks.bladeHand(mc,false),0);
+            case "billy_and_road_costumes" -> {
+                s.command("gamemode survival @p").command("difficulty peaceful").land().levelGround(6,6,6,6)
+                        .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~2 ~6 air replace short_grass")
+                        .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~2 ~6 air replace tall_grass")
+                        .command("item replace entity @p weapon.mainhand with air")
+                        .command("item replace entity @p weapon.offhand with air")
+                        .command("item replace entity @p armor.head with air")
+                        .serverCheck(p -> com.yashjit.scarlet.player.SuitUp.setSuited(p,false))
+                        .then(mc -> {},35).look(3,10,3,1.05).shot("costume_player_base",4)
+                        .command("item replace entity @p armor.head with scarlet:wiccan_crown")
+                        .shot("costume_billy_crown",10).serverCheck(RoadShowcase::checkDemiurge);
+                for (var focus : java.util.List.of("wu_amulet","kale_vial","calderu_deck","vidal_flower")) {
+                    s.command("item replace entity @p weapon.offhand with scarlet:"+focus)
+                            .look(3,10,3,1.05).shot("costume_"+focus,8);
+                }
+                s.command("item replace entity @p weapon.offhand with scarlet:calderu_deck")
+                        .playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false).shot("costume_lilia_hand",10);
+            }
+            case "salem_seven" -> s.command("gamemode creative @p").command("difficulty normal")
+                    .command("time set midnight").command("weather clear").land().levelGround(12,12,12,14).anchor()
+                    .serverCheck(SalemShowcase::eggs).serverCheck(SalemShowcase::encounter)
+                    .then(mc -> {}, 105).serverCheck(SalemShowcase::verifyRegroup)
+                    .command("execute at @p run fill ~-11 ~ ~-10 ~11 ~2 ~12 air replace short_grass")
+                    .command("execute at @p run fill ~-11 ~ ~-10 ~11 ~2 ~12 air replace tall_grass")
+                    .command("time set 8000").view(0.25,1.25,0.45,0,1.0,6).hideHud(true).shot("salem_seven",12)
+                    .view(0.38,1.75,4.65,0,1.61,6).shot("salem_veil",6)
+                    .view(0.68,1.38,8.75,0,1.06,6).shot("salem_back",6)
+                    .view(2.8,1.28,0.9,0,1.0,4.5).serverCheck(SalemShowcase::release).shot("salem_hunt",16)
+                    .then(mc -> {},49).serverCheck(SalemShowcase::verifyHunt)
+                    .face(0,0).anchor().serverCheck(SalemShowcase::siphon).view(6,6.3,-7,0,0.9,0)
+                    .shot("salem_siphon",25).then(mc -> {},94).serverCheck(SalemShowcase::verifySiphon)
+                    .serverCheck(p -> {
+                        p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, com.yashjit.scarlet.registry.ScarletItems.VIDAL_FLOWER.get().getDefaultInstance());
+                        RoadShowcase.checkDeath(p);
+                    });
+            case "road_wardrobes" -> {
+                s.command("gamemode creative @p").land().levelGround(6,6,6,8).anchor()
+                        .command("item replace entity @p armor.head with air").command("time set noon").command("weather clear");
+                for (var witch : com.yashjit.scarlet.magic.RoadWitch.values()) {
+                    String item = switch (witch) {
+                        case ALICE -> "wu_amulet";
+                        case JEN -> "kale_vial";
+                        case LILIA -> "calderu_deck";
+                        case RIO -> "vidal_flower[scarlet:rio_form=\"veiled\"]";
+                    };
+                    boolean rio = witch == com.yashjit.scarlet.magic.RoadWitch.RIO;
+                    s.command("item replace entity @p weapon.offhand with scarlet:" + item)
+                            .then(mc -> KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey()), 8)
+                            .serverCheck(p -> {
+                                if (com.yashjit.scarlet.player.RoadAppearance.worn(p) != null) throw new IllegalStateException("G did not dismiss " + witch);
+                            })
+                            .then(mc -> {
+                                mc.options.keyShift.setDown(true);
+                                KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey());
+                            }, 3).then(mc -> {
+                                mc.options.keyShift.setDown(false);
+                                var screen = mc.gui.screen();
+                                if (!(screen instanceof com.yashjit.scarlet.client.costume.RoadWardrobe))
+                                    throw new IllegalStateException("Expected " + witch + " wardrobe, got " + screen);
+                            }, 2);
+                    var looks = com.yashjit.scarlet.player.RoadAppearance.Outfit.choices(witch);
+                    for (var look : looks) {
+                        s.then(mc -> EyeAlignmentChecks.click(mc, "road.scarlet." + witch.id + ".outfit." + look.getSerializedName()), 6)
+                                .serverCheck(p -> {
+                                    var saved = com.yashjit.scarlet.player.RoadAppearance.of(p.getOffhandItem(), witch);
+                                    if (saved.outfit() != look || saved.skull() != rio || com.yashjit.scarlet.player.RoadAppearance.worn(p) != null)
+                                        throw new IllegalStateException("Wardrobe choice " + look + ": " + saved);
+                                }).shot("wardrobe_road_" + look.getSerializedName(), 3);
+                    }
+                    if (rio) s.then(mc -> EyeAlignmentChecks.click(mc, "road.scarlet.rio.skull"), 5).shot("wardrobe_road_tailcoat_open", 3);
+                    s.then(mc -> mc.gui.screen().onClose(), 2).then(mc -> KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey()), 8)
+                            .serverCheck(p -> {
+                                var expected = new com.yashjit.scarlet.player.RoadAppearance(looks.getLast(), false);
+                                if (!expected.equals(com.yashjit.scarlet.player.RoadAppearance.worn(p)))
+                                    throw new IllegalStateException("G did not restore " + expected);
+                            }).hideHud(true).face(0,0).look(3.2,8,2,0.95).shot("road_worn_" + witch.id, 5).hideHud(false);
+                }
+            }
+            case "road_witches" -> {
+                s.command("gamemode creative @p").command("difficulty normal").command("gamerule minecraft:pvp true").land().levelGround(8,8,8,14).anchor()
+                        .command("execute at @p run fill ~-8 ~ ~-8 ~8 ~ ~14 air replace short_grass")
+                        .command("kill @e[tag=scarlet_road_study]").command("item replace entity @p armor.head with air");
+                for (var witch : com.yashjit.scarlet.magic.RoadWitch.values()) {
+                    s.serverCheck(p -> RoadShowcase.check(p,witch)).then(mc -> {},42).hideHud(true)
+                            .view(2.1,1.53,1.35,0,1.02,4.6).shot("road_"+witch.id+"_look",5)
+                            .playerCamera().hideHud(false).wheel(true).wheelCursor(0,-38).shot("road_"+witch.id+"_wheel",5).wheel(false)
+                            .hideHud(true).view(2.4,1.55,0.85,0,0.95,4.8)
+                            .serverCheck(p -> RoadShowcase.visual(p,witch))
+                            .shot("road_"+witch.id+"_spell",witch==com.yashjit.scarlet.magic.RoadWitch.JEN ? 14 : 3)
+                            .serverCheck(RoadShowcase::engage).then(mc -> {},42).serverCheck(p -> RoadShowcase.verifyCombat(p,witch));
+                    if (witch == com.yashjit.scarlet.magic.RoadWitch.RIO) {
+                        s.view(2.1,1.53,1.35,0,1.02,4.6).serverCheck(RoadShowcase::harvest)
+                                .shot("road_rio_harvest",3);
+                        for (var form : java.util.List.of("crowned","veiled")) {
+                            s.serverCheck(p -> {
+                                var outfit = form.equals("crowned") ? com.yashjit.scarlet.player.RoadAppearance.Outfit.CROWNED
+                                        : com.yashjit.scarlet.player.RoadAppearance.Outfit.VEILED;
+                                var look = new com.yashjit.scarlet.player.RoadAppearance(outfit, form.equals("veiled"));
+                                new com.yashjit.scarlet.network.RoadOutfitPayload(look).apply(p);
+                                if (!look.equals(com.yashjit.scarlet.player.RoadAppearance.worn(p))) throw new IllegalStateException("Rio wardrobe "+form);
+                            }).look(3.2,12,3,1.05).shot("road_rio_"+form,9)
+                                    .look(3.2,156,5,1.05).shot("road_rio_"+form+"_back",6);
+                        }
+                        s.playerCamera().hideHud(false).shot("road_rio_props",10);
+                    }
+                }
+                s.command("kill @e[tag=scarlet_road_study]").serverCheck(RoadShowcase::checkDeath);
+                s.hideHud(true).then(mc -> {},28).anchor()
+                        .command("time set 8500")
+                        .command("execute at @p run place feature minecraft:oak ~-6 ~ ~10")
+                        .command("execute at @p run place feature minecraft:oak ~6 ~ ~11")
+                        .command("execute at @p run place feature minecraft:oak ~ ~ ~13")
+                        .command("execute at @p run fill ~-5 ~-1 ~2 ~5 ~-1 ~9 moss_block");
+                for (var form : java.util.List.of("crowned","veiled")) {
+                    s.command("execute at @p run summon scarlet:wandering_witch ~ ~ ~4 {RoadWitch:\"rio\",RioForm:\""+form+"\",NoAI:1b,Rotation:[180f,0f],Tags:[\"scarlet_road_study\"]}")
+                            .serverCheck(p -> RoadShowcase.portrait(p,form))
+                            .view(1,1.24,1.2,0,1.04,4).shot("road_death_npc_"+form,10)
+                            .view(1.5,1.4,6.7,0,1.04,4).shot("road_death_npc_"+form+"_back",6)
+                            .serverCheck(p -> RoadShowcase.actorForPortrait(p).discard());
+                }
+            }
+            case "demiurge_cloth" -> s.command("gamemode creative @p").land()
+                    .scout("plains", 8450, 4100).anchor()
+                    .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~1 ~7 air replace short_grass")
+                    .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~2 ~7 air replace tall_grass")
+                    .command("execute at @p run kill @e[type=minecraft:item,distance=..25]")
+                    .command("time set 10500").command("weather clear")
+                    .command("item replace entity @p weapon.offhand with air")
+                    .command("item replace entity @p weapon.mainhand with air")
+                    .command("item replace entity @p armor.head with scarlet:wiccan_crown[scarlet:mastery=10000]")
+                    .serverCheck(p -> Services.PLAYER_DATA.setMagic(p, com.yashjit.scarlet.magic.MagicState.DEFAULT))
+                    .suited().face(0, 0).look(2.5, 136, 6, 1.02)
+                    .then(mc -> Services.NETWORK.sendToServer(new CastPayload(true, Spell.DEMIURGE.ordinal())), 56)
+                    .roll("demiurge_cloak").film(121)
+                    .orbit(2.5, 136, 52, 6, 1.02, 68).walk(true).film(16).walk(false).film(54)
+                    .cut().look(2.15, 155, 4, 1.03).shot("demiurge_cloak_detail", 4)
+                    .look(2.4, -22, 5, 1.13).shot("demiurge_regalia", 5);
+            case "visual_regressions" -> s.command("gamemode creative @p").land()
+                    .command("item replace entity @p armor.head with minecraft:iron_helmet")
+                    .command("item replace entity @p armor.chest with minecraft:iron_chestplate")
+                    .command("item replace entity @p armor.legs with minecraft:iron_leggings")
+                    .command("item replace entity @p armor.feet with minecraft:iron_boots")
+                    .command("item replace entity @p weapon.offhand with scarlet:agatha_brooch[scarlet:agatha_form=finale]")
+                    .face(0,0).look(2.8,18,4,1.02).shot("audit_agatha_armored",12)
+                    .then(mc -> VisualChecks.equipment(mc,true,false),0).then(VisualChecks::spellDepth,0)
+                    .then(VisualChecks::replacement,0)
+                    .command("item replace entity @p armor.chest with minecraft:elytra")
+                    .look(2.8,145,4,1.02).shot("audit_agatha_elytra",8).then(mc -> VisualChecks.equipment(mc,true,true),0)
+                    .command("item replace entity @p armor.chest with minecraft:iron_chestplate")
+                    .command("item replace entity @p weapon.offhand with air")
+                    .look(2.8,18,4,1.02).shot("audit_restored_armor",8).then(mc -> VisualChecks.equipment(mc,false,false),0)
+                    .command("item replace entity @p weapon.offhand with scarlet:kale_vial").then(mc -> {},12)
+                    .then(VisualChecks::hand,0).playerCamera()
+                    .then(VisualChecks::startPortalCast,0)
+                    .command("execute in minecraft:the_nether run tp @p 0 120 0")
+                    .until(mc -> mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.NETHER,200)
+                    .then(VisualChecks::finishPortalCast,0)
+                    .command("execute in minecraft:overworld run tp @p 0 8 0")
+                    .until(mc -> mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD,200)
+                    .then(VisualChecks::spellDepth,0)
+                    .command("item replace entity @p weapon.offhand with air")
+                    .command("item replace entity @p armor.head with scarlet:wiccan_crown")
+                    .serverCheck(p -> Services.PLAYER_DATA.setMagic(p, com.yashjit.scarlet.magic.MagicState.DEFAULT))
+                    .ensureUnsuited().then(mc -> {},40).look(2.8,18,4,1.02)
+                    .shot("audit_wiccan_base",6).then(mc -> VisualChecks.crown(mc,true),0)
+                    .suited().then(mc -> {},40).shot("audit_wiccan_suited",6).then(mc -> VisualChecks.crown(mc,true),0);
+            case "visual_overhaul" -> s.command("gamemode creative @p").land()
+                    .command("tp @p 620.5 105 380.5").then(mc -> {}, 32)
+                    .command("execute at @p positioned over motion_blocking_no_leaves run tp @p ~ ~ ~")
+                    .levelGround(8, 8, 8, 10).anchor()
+                    .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~ ~7 air replace short_grass")
+                    .command("gamerule spawn_mobs false").command("execute at @p run kill @e[type=!minecraft:player,distance=..12]")
+                    .command("item replace entity @p weapon.offhand with air")
+                    .command("item replace entity @p weapon.mainhand with air")
+                    .command("time set 10500").command("weather clear")
+                    .command("item replace entity @p armor.head with scarlet:witch_tiara[scarlet:mastery=10000]")
+                    .serverCheck(p -> Services.PLAYER_DATA.setMagic(p, com.yashjit.scarlet.magic.MagicState.DEFAULT))
+                    .ensureUnsuited().face(0, 0).look(2.15, 165, 7, 1.04).shot("overhaul_base_cape", 6)
+                    .look(2.35, 12, 3, 1.05).suitUp().shot("overhaul_wanda_reveal", 13).then(mc -> {}, 28)
+                    .look(2.65, 58, 5, 1.10).select(Spell.CHAOS_BOLT).hold(true).shot("overhaul_wanda_rings", 9).hold(false)
+                    .look(2.65, -17, 4, 1.06).face(0, 18).select(Spell.RUNE_TRAP)
+                    .then(mc -> Services.NETWORK.sendToServer(new CastPayload(true, Spell.RUNE_TRAP.ordinal())), 0)
+                    .shot("overhaul_hex_rings", 7).face(0, 0)
+                    .command("item replace entity @p armor.head with scarlet:wiccan_crown[scarlet:mastery=10000]")
+                    .serverCheck(p -> Services.PLAYER_DATA.setMagic(p, com.yashjit.scarlet.magic.MagicState.DEFAULT))
+                    .then(mc -> Services.NETWORK.sendToServer(new CastPayload(true, Spell.DEMIURGE.ordinal())), 0)
+                    .shot("overhaul_billy_reveal", 15).then(mc -> {}, 48)
+                    .look(2.10, 155, 4, 1.03).shot("overhaul_star_cloak", 8)
+                    .look(2.50, -39, 6, 1.02).shot("overhaul_demiurge_suit", 5)
+                    .select(Spell.ARC_BEAM).hold(true).shot("overhaul_demiurge", 11)
+                    .playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false)
+                    .then(mc -> mc.gui.hud.getChat().clearMessages(false), 1).shot("overhaul_cuff", 4).hold(false)
+                    .hideHud(true).face(0, 0).anchor()
+                    .command("execute at @p run summon scarlet:wandering_witch ~ ~ ~6 {NoAI:1b,Silent:1b,Tags:[\"overhaul_beam\"]}")
+                    .aimAtNearest("scarlet:wandering_witch").view(5.7, 2, 3, 0, 1.4, 3)
+                    .then(mc -> {}, 24).hold(true).then(mc -> {}, 6)
+                    .then(mc -> {
+                        var p = mc.player;
+                        var witches = mc.level.getEntitiesOfClass(com.yashjit.scarlet.entity.WanderingWitch.class,
+                                p.getBoundingBox().inflate(10), w -> w.position().distanceToSqr(p.position().add(0, 0, 6)) < 2);
+                        if (!witches.isEmpty()) com.yashjit.scarlet.client.fx.AgathaFx.receive(new com.yashjit.scarlet.network.WitchEffect(
+                                witches.getFirst().getId(), p.getId(), com.yashjit.scarlet.network.WitchEffect.Kind.COVEN_BEAM,
+                                p.getEyePosition().add(0, -0.16, 0), 16));
+                    }, 0).shot("overhaul_beam_clash", 4).hold(false).command("kill @e[tag=overhaul_beam]");
             case "crown" -> s
                     .command("item replace entity @a armor.head with scarlet:witch_tiara").face(0, 0)
                     .look(3.4, 0, 8, 1.0).shot("witch_full", 30)
@@ -440,6 +1249,29 @@ public final class Showcase {
                     .look(1.1, 0, 0, 1.72).shot("warlock_front", 10)
                     .look(1.2, 35, 8, 1.75).shot("warlock_three_quarter", 6)
                     .look(1.2, 80, 5, 1.75).shot("warlock_side", 6);
+            case "coven_effects" -> s.command("gamemode creative @p").land().anchor().hideHud(true)
+                    .command("time set noon").command("weather clear")
+                    .command("execute at @p run fill ~-4 ~-1 ~2 ~4 ~-1 ~8 grass_block")
+                    .command("execute at @p run fill ~-4 ~ ~2 ~4 ~3 ~8 air")
+                    .command("kill @e[tag=scarlet_effect_study]")
+                    .serverCheck(CovenShowcase::stageEffects)
+                    .view(2.8,2.55,0.75,0,0.78,5)
+                    .serverCheck(CovenShowcase::showOath).shot("coven_oath_thread",8).shot("coven_oath_clasp",9)
+                    .then(mc -> {},24).view(1.2,1.65,1.6,0.35,1,5.1)
+                    .serverCheck(CovenShowcase::showShield).shot("coven_shield_contact",1).shot("coven_shield_break",3)
+                    .then(mc -> {},16).serverCheck(CovenShowcase::showRoots)
+                    .shot("coven_root_growth",1).shot("coven_root_bind",10).shot("coven_root_release",11)
+                    .view(5,2.5,1,0,1.6,6).serverCheck(CovenShowcase::showBolts).shot("coven_bolt_trails",3)
+                    .serverCheck(CovenShowcase::wakeWitches).then(mc -> {},25)
+                    .command("kill @e[tag=scarlet_effect_study]");
+            case "coven_oath" -> s.command("gamemode creative @p").command("difficulty normal").land()
+                    .levelGround(12,12,12,16).anchor().command("kill @e[tag=scarlet_oath_test]")
+                    .command("item replace entity @p weapon.offhand with scarlet:agatha_brooch")
+                    .command("item replace entity @p armor.head with air")
+                    .serverCheck(CovenShowcase::recruit)
+                    .then(mc -> {},30).serverCheck(CovenShowcase::combat)
+                    .then(mc -> {},18).serverCheck(CovenShowcase::verify)
+                    .command("kill @e[tag=scarlet_oath_test]");
             case "wandering_coven" -> s
                     .command("gamemode creative @p").command("difficulty normal").land().levelGround(9,9,9,16).anchor()
                     .command("kill @e[type=scarlet:wandering_witch]").command("execute at @p run fill ~-9 ~ ~-9 ~9 ~1 ~16 air replace short_grass")
@@ -496,6 +1328,234 @@ public final class Showcase {
                         }
                         Scarlet.LOG.info("Coven library books in 40 rolls={}",books);
                     }).command("execute at @p run setblock ~2 ~ ~ air").command("kill @e[type=scarlet:wandering_witch]");
+            case "align_eyes" -> {
+                var shifted = new com.yashjit.scarlet.config.EyeAlignment(0, 3, 6, 5, false);
+                s.command("gamemode creative @p").land().levelGround(6, 6, 6, 8).anchor()
+                        .command("time set 2000").command("weather clear").hideHud(true);
+                for (String character : List.of("agatha", "wanda", "billy")) {
+                    boolean agatha = character.equals("agatha"), wanda = character.equals("wanda");
+                    s.command("item replace entity @p armor.head with " + (agatha ? "air" : (wanda
+                            ? "scarlet:witch_tiara" : "scarlet:wiccan_crown") + "[scarlet:glowing_eyes=true]"))
+                            .command("item replace entity @p weapon.offhand with " + (agatha ? "scarlet:agatha_brooch[scarlet:glowing_eyes=true]" : "air"))
+                            .face(0,0).look(1.4,4,0,1.57).then(mc -> {
+                                mc.options.keyShift.setDown(true);
+                                KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey());
+                            }, 3).then(mc -> {
+                                mc.options.keyShift.setDown(false);
+                                EyeAlignmentChecks.click(mc, "wardrobe.scarlet.align");
+                            }, 2);
+                    if (agatha) s.shot("align_editor", 3)
+                            .then(mc -> EyeAlignmentChecks.drag(mc, true, -16, -16), 2)
+                            .then(mc -> EyeAlignmentChecks.holdPreview(mc, true), 1).shot("align_preview", 3)
+                            .then(mc -> {
+                                EyeAlignmentChecks.holdPreview(mc, false);
+                                EyeAlignmentChecks.click(mc, "wardrobe.scarlet.mirror");
+                                EyeAlignmentChecks.drag(mc, false, 0, 32);
+                                EyeAlignmentChecks.click(mc, "gui.done");
+                                EyeAlignmentChecks.saved(mc, shifted);
+                            }, 4);
+                    else s.then(mc -> {
+                        EyeAlignmentChecks.click(mc, "wardrobe.scarlet.reset_eyes");
+                        mc.gui.screen().onClose();
+                        EyeAlignmentChecks.saved(mc, shifted);
+                    }, 4);
+                    s.then(mc -> mc.gui.screen().onClose(), 3).face(0,0).look(1.4,4,0,1.57).shot("align_world_" + character, 8);
+                }
+                s.then(mc -> {
+                    mc.gui.setScreen(new WiccanWardrobe(mc.player));
+                    EyeAlignmentChecks.click(mc, "wardrobe.scarlet.align");
+                    EyeAlignmentChecks.click(mc, "wardrobe.scarlet.mirror");
+                    EyeAlignmentChecks.click(mc, "wardrobe.scarlet.reset_eyes");
+                    EyeAlignmentChecks.click(mc, "gui.done");
+                    EyeAlignmentChecks.saved(mc, com.yashjit.scarlet.config.EyeAlignment.DEFAULT);
+                    mc.gui.screen().onClose();
+                }, 4);
+            }
+            case "wardrobe_eyes" -> {
+                s.command("gamemode creative @p").land().levelGround(6, 6, 6, 8).anchor()
+                        .command("time set 2000").command("weather clear")
+                        .command("item replace entity @p weapon.mainhand with air").hideHud(true);
+                for (String character : List.of("agatha", "wanda", "billy")) {
+                    boolean agatha = character.equals("agatha"), billy = character.equals("billy");
+                    s.command("item replace entity @p armor.head with " + (agatha ? "air" : billy
+                            ? "scarlet:wiccan_crown[scarlet:wiccan_outfit=starfield]" : "scarlet:witch_tiara"))
+                            .command("item replace entity @p weapon.offhand with " + (agatha
+                                    ? "scarlet:agatha_brooch[scarlet:agatha_hair=true]" : "air"))
+                            .ensureUnsuited().face(0, 0).look(1.4, 4, 0, 1.57);
+                    if (!agatha) s.suitUp().then(mc -> {}, 36);
+                    if (billy) s.then(mc -> Services.NETWORK.sendToServer(new CastPayload(true, Spell.DEMIURGE.ordinal())), 40);
+                    for (boolean enable : List.of(true, false)) {
+                        s.then(mc -> {
+                            mc.options.keyShift.setDown(true);
+                            KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey());
+                        }, 3).then(mc -> {
+                            mc.options.keyShift.setDown(false);
+                            var box = mc.gui.screen().children().stream().filter(Checkbox.class::isInstance).map(Checkbox.class::cast)
+                                    .filter(c -> c.getMessage().equals(Component.translatable("wardrobe.scarlet.glowing_eyes")))
+                                    .findFirst().orElseThrow();
+                            if (box.selected() == enable) throw new IllegalStateException("Wrong saved eye setting for " + character);
+                            box.onPress(new KeyEvent(32, 0, 0));
+                        }, 7).serverCheck(p -> {
+                            var focus = GlowingEyes.focus(p);
+                            if (focus.isEmpty() || GlowingEyes.enabled(focus) != enable)
+                                throw new IllegalStateException("Eye setting on " + character);
+                            if (agatha && !com.yashjit.scarlet.player.AgathaForm.styledHair(p))
+                                throw new IllegalStateException("Changing eyes cleared Agatha's hair");
+                            if (billy && (!com.yashjit.scarlet.magic.WiccanSpells.ascended(p) || WiccanOutfit.of(p) != WiccanOutfit.STARFIELD))
+                                throw new IllegalStateException("Changing eyes altered Billy's form");
+                        }).shot("eyes_menu_" + character + (enable ? "_on" : "_off"), 2)
+                                .then(mc -> mc.gui.setScreen(null), 2)
+                                .face(0, 0).look(1.4, 4, 0, 1.57).shot("eyes_" + character + (enable ? "_on" : "_off"), 8);
+                    }
+                }
+            }
+            case "wiccan_wardrobe" -> {
+                s.command("gamemode creative @p").land().levelGround(6, 6, 6, 8).anchor()
+                        .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~2 ~8 air replace short_grass")
+                        .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~2 ~8 air replace tall_grass")
+                        .command("time set 2000").command("weather clear")
+                        .command("item replace entity @p armor.head with scarlet:wiccan_crown")
+                        .command("item replace entity @p weapon.mainhand with air").command("item replace entity @p weapon.offhand with air")
+                        .serverCheck(p -> Services.PLAYER_DATA.setMagic(p, com.yashjit.scarlet.magic.MagicState.DEFAULT))
+                        .ensureUnsuited().hideHud(true);
+                for (var outfit : WiccanOutfit.values()) {
+                    s.then(mc -> {
+                        mc.options.keyShift.setDown(true);
+                        KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey());
+                    }, 3).then(mc -> {
+                        mc.options.keyShift.setDown(false);
+                        if (!(mc.gui.screen() instanceof WiccanWardrobe)) throw new IllegalStateException("Billy's wardrobe shortcut");
+                    }, 2).clickAt(sc -> sc.width / 2 + 48, sc -> sc.height / 2 - 48 + 22 * outfit.ordinal());
+                    if (outfit == WiccanOutfit.DEMIURGE) s.shot("billy_final_preview", 5);
+                    s.clickAt(sc -> sc.width / 2 + 48, sc -> sc.height / 2 + 88).serverCheck(p -> {
+                        var expected = outfit == WiccanOutfit.DEMIURGE ? WiccanOutfit.STARFIELD : outfit;
+                        if (WiccanOutfit.of(p) != expected || com.yashjit.scarlet.magic.WiccanSpells.ascended(p))
+                            throw new IllegalStateException("Billy's crown after previewing " + outfit);
+                    });
+                    if (outfit == WiccanOutfit.CLASSIC) s.suitUp();
+                    if (outfit == WiccanOutfit.DEMIURGE)
+                        s.then(mc -> Services.NETWORK.sendToServer(new CastPayload(true, Spell.DEMIURGE.ordinal())), 4)
+                                .serverCheck(p -> {
+                                    if (!com.yashjit.scarlet.magic.WiccanSpells.ascended(p)) throw new IllegalStateException("Demiurge cast");
+                                });
+                    s.face(0, 0).look(2.6, 14, 3, 1).shot("billy_kit_" + outfit.getSerializedName(), 44);
+                    if (outfit == WiccanOutfit.STARFIELD) s.look(2.6, 151, 4, 1).walk(true).shot("billy_starfield_cloak", 6).walk(false)
+                            .playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false).shot("billy_starfield_sleeve", 5).hideHud(true);
+                }
+                s.then(mc -> Services.NETWORK.sendToServer(new CastPayload(true, Spell.DEMIURGE.ordinal())), 6)
+                        .serverCheck(p -> {
+                            if (com.yashjit.scarlet.magic.WiccanSpells.ascended(p) || WiccanOutfit.of(p) != WiccanOutfit.STARFIELD)
+                                throw new IllegalStateException("Billy's saved look after dismissal");
+                        }).shot("billy_return_to_starfield", 10);
+            }
+            case "speed_wardrobe" -> {
+                s.command("gamemode creative @p").land().levelGround(6, 6, 6, 8).anchor()
+                        .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~2 ~8 air replace short_grass")
+                        .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~2 ~8 air replace tall_grass")
+                        .command("time set 2000").command("weather clear")
+                        .command("item replace entity @p armor.head with air").command("clear @p scarlet:speed_suit")
+                        .command("item replace entity @p weapon.offhand with air").command("item replace entity @p weapon.mainhand with air")
+                        .command("item replace entity @p armor.head with scarlet:speed_goggles")
+                        .face(0, 0).look(2.55, 17, 3, 1).hideHud(true);
+                for (var outfit : SpeedAppearance.Outfit.values()) {
+                    s.then(mc -> {
+                        mc.options.keyShift.setDown(true);
+                        KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey());
+                    }, 3).then(mc -> {
+                        mc.options.keyShift.setDown(false);
+                        if (!(mc.gui.screen() instanceof SpeedWardrobe)) throw new IllegalStateException("Speed wardrobe shortcut");
+                    }, 2).clickAt(sc -> sc.width / 2 + 50, sc -> sc.height / 2 - 48 + outfit.ordinal() * 22);
+                    if (outfit == SpeedAppearance.Outfit.RELAY) {
+                        s.clickAt(sc -> sc.width / 2, sc -> sc.height / 2 + 39).shot("speed_wardrobe", 3);
+                    }
+                    s.clickAt(sc -> sc.width / 2 + 50, sc -> sc.height / 2 + 66)
+                            .serverCheck(p -> {
+                                var look = SpeedAppearance.of(p);
+                                if (look.outfit() != outfit || look.hair() != (outfit == SpeedAppearance.Outfit.CLASSIC))
+                                    throw new IllegalStateException("Speed appearance " + look);
+                            });
+                    if (outfit == SpeedAppearance.Outfit.CLASSIC) {
+                        s.suitUp().then(mc -> {}, 16).serverCheck(p -> {
+                            var data = Services.PLAYER_DATA.get(p);
+                            if (!data.gogglesDown() || data.speedSuit()) throw new IllegalStateException("Speed suit inventory gate");
+                        }).suitUp().command("item replace entity @p inventory.0 with scarlet:speed_suit")
+                                .then(mc -> {}, 16).suitUp();
+                    }
+                    s.face(0, 0).look(2.55, 17, 3, 1).shot("speed_kit_" + outfit.getSerializedName(), 16);
+                }
+                s.look(2.55, 150, 4, 1).shot("speed_kit_bag", 5)
+                        .then(mc -> mc.gui.setScreen(new SpeedWardrobe(mc.player)), 3)
+                        .clickAt(sc -> sc.width / 2, sc -> sc.height / 2 + 39)
+                        .clickAt(sc -> sc.width / 2 + 50, sc -> sc.height / 2 + 66)
+                        .face(0, 0).look(2.55, 17, 3, 1).shot("speed_kit_hair", 6)
+                        .serverCheck(p -> {
+                            if (!Services.PLAYER_DATA.get(p).speedSuit()
+                                    || !SpeedAppearance.of(p).equals(new SpeedAppearance(SpeedAppearance.Outfit.COURIER, true)))
+                                throw new IllegalStateException("Speed hair toggle changed outfit or suit state");
+                        }).playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false).shot("speed_kit_sleeve", 6);
+            }
+            case "wanda_wardrobe" -> {
+                s.command("gamemode creative @p").land().levelGround(6, 6, 6, 8).anchor()
+                        .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~2 ~8 air replace short_grass")
+                        .command("execute at @p run fill ~-6 ~ ~-6 ~6 ~2 ~8 air replace tall_grass")
+                        .command("time set 2000").command("weather clear")
+                        .command("item replace entity @p armor.head with scarlet:witch_tiara")
+                        .command("item replace entity @p weapon.mainhand with air")
+                        .command("item replace entity @p weapon.offhand with air")
+                        .ensureUnsuited().face(0, 0).look(2.65, 12, 4, 1.0).hideHud(true);
+                for (var outfit : com.yashjit.scarlet.player.WandaAppearance.Outfit.values()) {
+                    s.then(mc -> {
+                        mc.options.keyShift.setDown(true);
+                        KeyMapping.click(ScarletKeyMappings.SUIT_UP.getDefaultKey());
+                    }, 3).then(mc -> {
+                        mc.options.keyShift.setDown(false);
+                        if (!(mc.gui.screen() instanceof com.yashjit.scarlet.client.costume.WandaWardrobe))
+                            throw new IllegalStateException("Wanda wardrobe shortcut");
+                    }, 2).clickAt(screen -> screen.width/2 + 50, screen -> screen.height/2 - 48 + outfit.ordinal()*22);
+                    if (outfit == com.yashjit.scarlet.player.WandaAppearance.Outfit.SCARLET) {
+                        s.clickAt(screen -> screen.width/2, screen -> screen.height/2 + 39).shot("wanda_preview_unsuited", 4);
+                    }
+                    s.clickAt(screen -> screen.width/2 + 50, screen -> screen.height/2 + 88)
+                            .serverCheck(p -> {
+                                var selected = com.yashjit.scarlet.player.WandaAppearance.of(p);
+                                if (selected.outfit() != outfit || !selected.hair()) throw new IllegalStateException("Wanda selection " + selected);
+                            });
+                    if (outfit.ordinal() == 0) s.suitUp();
+                    s.face(0, 0).look(2.55, 14, 3, 1.0).shot("wanda_" + outfit.getSerializedName(), 50);
+                }
+                s.look(2.6, 148, 2, 1.0).shot("wanda_train", 8)
+                        .playerCamera().camera(CameraType.FIRST_PERSON).hideHud(false).shot("wanda_sleeve", 8)
+                        .look(2.65, 12, 4, 1.0).hideHud(true)
+                        .then(mc -> mc.gui.setScreen(new com.yashjit.scarlet.client.costume.WandaWardrobe(mc.player)), 3)
+                        .shot("wanda_wardrobe", 5).clickAt(screen -> screen.width/2, screen -> screen.height/2 + 39)
+                        .clickAt(screen -> screen.width/2 + 50, screen -> screen.height/2 + 88)
+                        .serverCheck(p -> {
+                            var selected = com.yashjit.scarlet.player.WandaAppearance.of(p);
+                            if (selected.hair() || selected.outfit() != com.yashjit.scarlet.player.WandaAppearance.Outfit.WUNDAGORE)
+                                throw new IllegalStateException("Wanda hair toggle changed outfit");
+                        }).face(0, 0).look(2.55, 14, 3, 1.0).shot("wanda_skin_hair", 9);
+            }
+            case "agatha_atelier" -> s.command("gamemode creative @p").land()
+                    .command("difficulty normal").command("time set 10000").command("weather clear")
+                    .scout("plains", 8450, 4100).levelGround(6, 7, 6, 10).anchor()
+                    .command("execute at @p run fill ~-5 ~ ~-4 ~5 ~1 ~8 air replace short_grass")
+                    .command("execute at @p run kill @e[type=item,distance=..12]")
+                    .command("item replace entity @p armor.head with air").command("item replace entity @p weapon.mainhand with air")
+                    .command("item replace entity @p weapon.offhand with scarlet:agatha_brooch[scarlet:agatha_hair=true,scarlet:mastery=10000]")
+                    .serverCheck(p -> Services.PLAYER_DATA.setMagic(p, com.yashjit.scarlet.magic.MagicState.DEFAULT))
+                    .hideHud(true).face(0,0).look(2.55, 15, 4, 1.02).shot("atelier_travel", 15)
+                    .roll("agatha_witchcraft").film(12)
+                    .command("item replace entity @p weapon.offhand with scarlet:agatha_brooch[scarlet:agatha_form=agnes,scarlet:agatha_hair=true,scarlet:mastery=10000]")
+                    .film(30).shot("atelier_agnes", 1)
+                    .command("item replace entity @p weapon.offhand with scarlet:agatha_brooch[scarlet:agatha_form=finale,scarlet:agatha_hair=true,scarlet:mastery=10000,scarlet:siphon_charge=100]")
+                    .film(31).shot("atelier_finale", 1).orbit(2.55, 15, 155, 4, 1.02, 32).film(34).shot("atelier_train", 1)
+                    .holdFilm().command("execute at @p run summon witch ~ ~ ~5 {NoAI:1b,Tags:[\"agatha_atelier\"]}")
+                    .aimAtNearest("minecraft:witch").view(4.8,1.65,2.6,0,1.02,2.5)
+                    .select(Spell.VIOLET_BLAST).resumeFilm().hold(true).film(4).hold(false).film(15)
+                    .view(2.2,1.65,6.7,0,1.00,5).select(Spell.BINDING).tap().film(10).shot("atelier_binding", 1).film(10)
+                    .view(4.8,1.8,2.6,0,1.05,2.5).select(Spell.SIPHON).hold(true).film(25)
+                    .shot("atelier_siphon", 1).film(22).hold(false).film(8).cut()
+                    .command("kill @e[tag=agatha_atelier]");
             case "agatha_ward" -> s
                     .command("gamemode creative @p").command("difficulty normal").land().levelGround(9,9,9,14).anchor()
                     .command("execute at @p run fill ~-9 ~ ~-9 ~9 ~1 ~14 air replace short_grass")
@@ -647,6 +1707,152 @@ public final class Showcase {
                     .then(mc -> Services.NETWORK.sendToServer(new CastPayload(true, Spell.SHOCKWAVE.ordinal())), 0)
                     .shot("billy_wave_gather", 3).shot("billy_wave_front", 4)
                     .shot("billy_wave_echo", 4).command("kill @e[tag=wiccan_focus]");
+            case "witches_road_collision", "witches_road_hatch", "witches_road_summon", "witches_road_water", "witches_road_flood", "witches_road_coast_upgrade", "witches_road_protection", "witches_road_studio_upgrade", "witches_road_curse", "witches_road_spirit" -> {
+                s.serverCheck(p -> {
+                        if (com.yashjit.scarlet.magic.WitchesRoad.contains(p)) com.yashjit.scarlet.magic.WiccanMagic.leaveRoad(p);
+                    }).command("gamemode creative @p").land()
+                    .serverCheck(name.equals("witches_road_collision") || name.equals("witches_road_flood") || name.equals("witches_road_hatch") || name.equals("witches_road_spirit") ? WitchesRoadShowcase::floodTestGround : WitchesRoadShowcase::findGround)
+                    .command("item replace entity @p armor.head with scarlet:wiccan_crown")
+                    .command("item replace entity @p weapon.offhand with air").command("item replace entity @p weapon.mainhand with air")
+                    .ensureUnsuited().suitUp().film(45)
+                    .serverCheck(p -> {
+                        Services.PLAYER_DATA.setMagic(p, com.yashjit.scarlet.magic.MagicState.DEFAULT);
+                        {
+                            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
+                            p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,net.minecraft.world.item.ItemStack.EMPTY);
+                            p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,p.getBoundingBox().inflate(9))
+                                    .forEach(net.minecraft.world.entity.Entity::discard);
+                        }
+                        var refusal = Magic.check(p, Spell.DEMIURGE, p.level().getGameTime());
+                        if (refusal != Magic.Refusal.NONE) throw new IllegalStateException("Demiurge setup refused: " + refusal);
+                        Magic.handleCast(p, true, Spell.DEMIURGE.ordinal());
+                    }).film(12).anchor().view(4,8,6,0,0,0);
+                if (name.equals("witches_road_summon")) s.command("weather clear").command("time set noon")
+                    .serverCheck(WitchesRoadShowcase::placeLedge).shot("road_ledge_before",15);
+                s.serverCheck(WitchesRoadShowcase::cast);
+                if (name.equals("witches_road_collision")) {
+                    s.film(50).serverCheck(WitchesRoadShowcase::open).serverCheck(WitchesRoadShowcase::changeTread)
+                            .until(WitchesRoadShowcase::seesTread,400).serverCheck(WitchesRoadShowcase::restoreTread)
+                            .until(WitchesRoadShowcase::seesRestoredTread,100).film(16)
+                            .serverCheck(WitchesRoadShowcase::prepareMiningProbe).film(5)
+                            .then(WitchesRoadShowcase::mineProbe,0).film(8).serverCheck(WitchesRoadShowcase::checkMiningProbe)
+                            .playerCamera().walk(true).until(WitchesRoadShowcase::atFirstTread,250).walk(false)
+                            .serverCheck(WitchesRoadShowcase::verifyArrival).film(30)
+                            .walk(true).until(WitchesRoadShowcase::climbBack,250).walk(false)
+                            .serverCheck(WitchesRoadShowcase::prepareMiningProbe).film(5)
+                            .then(WitchesRoadShowcase::mineProbe,0).film(8).serverCheck(WitchesRoadShowcase::checkMiningProbe);
+                    break;
+                }
+                if (name.equals("witches_road_flood")) s.serverCheck(WitchesRoadShowcase::setFloodBed);
+                if (name.equals("witches_road_summon")) s.until(mc -> WitchesRoadShowcase.summonFrame(mc,false),80)
+                    .shot("road_granite_dissolve",0);
+                if (name.equals("witches_road_spirit"))
+                    s.until(mc -> WitchesRoadShowcase.summonFrame(mc,true),100).film(32)
+                        .serverCheck(WitchesRoadShowcase::open).film(30).serverCheck(WitchesRoadShowcase::beginTrialRoute);
+                else s.until(mc -> WitchesRoadShowcase.summonFrame(mc,true),100).shot("road_hatch_blue",0)
+                    .shot("road_hatch_closed",32)
+                    .serverCheck(WitchesRoadShowcase::open).view(5,7,4,0,0,0).shot("road_hatch_open",20)
+                    .view(4,5,-3,0,0,0).shot("road_hatch_open_side",5)
+                    .serverCheck(WitchesRoadShowcase::changeTread).until(WitchesRoadShowcase::seesTread,400)
+                    .then(mc -> { if (!WitchesRoadShowcase.seesTread(mc)) throw new IllegalStateException("Live Road tread did not update"); },0)
+                    .shot("road_live_tread",8).serverCheck(WitchesRoadShowcase::restoreTread).until(WitchesRoadShowcase::seesRestoredTread,160)
+                    .then(mc -> { if (!WitchesRoadShowcase.seesRestoredTread(mc)) throw new IllegalStateException("Remote tread did not restore"); },0)
+                    .walk(true).until(WitchesRoadShowcase::atFirstTread,100).walk(false)
+                    .shot("road_rim_walking",8).playerCamera().camera(CameraType.FIRST_PERSON);
+                if (name.equals("witches_road_hatch")) s.serverCheck(WitchesRoadShowcase::pauseOnLanding)
+                    .face(0,16).shot("road_lid_from_landing",32).serverCheck(WitchesRoadShowcase::resumeFromLanding);
+                if (!name.equals("witches_road_spirit")) s.face(0,52).walk(true).until(WitchesRoadShowcase::halfway,380).walk(false)
+                    .then(WitchesRoadShowcase::lookAtHatch,2).shot("road_hatch_from_below",8)
+                    .face(0,52).walk(true).until(WitchesRoadShowcase::descend,1200).walk(false)
+                    .shot("road_walk_arrival",0).serverCheck(name.equals("witches_road_flood") || name.equals("witches_road_spirit")
+                            ? WitchesRoadShowcase::verifyArrival : WitchesRoadShowcase::verifyCrossing);
+                if (name.equals("witches_road_studio_upgrade")) s.serverCheck(WitchesRoadShowcase::markOldStudio);
+                s.serverCheck(WitchesRoadShowcase::stairView).settle().shot("road_spiral",12)
+                    .serverCheck(WitchesRoadShowcase::forest).settle().shot("road_forest",8)
+                    .serverCheck(WitchesRoadShowcase::stumpClearing).settle().shot("road_clearing",10);
+                if (name.equals("witches_road_coast_upgrade")) s.serverCheck(WitchesRoadShowcase::approachHouse).film(14);
+                s.serverCheck(WitchesRoadShowcase::woodlandBend).shot("road_ember_bend",14);
+                if (name.equals("witches_road_protection")) s.serverCheck(WitchesRoadShowcase::checkOvenGate);
+                if (name.equals("witches_road_flood")) s.serverCheck(WitchesRoadShowcase::approachHouse).film(16)
+                    .serverCheck(WitchesRoadShowcase::houseFront).serverCheck(WitchesRoadShowcase::covenEntry).film(10)
+                    .serverCheck(WitchesRoadShowcase::viewCoastalCoven).camera(CameraType.FIRST_PERSON)
+                    .shot("coastal_coven",12).serverCheck(WitchesRoadShowcase::returnToWine)
+                    .camera(CameraType.THIRD_PERSON_FRONT).face(180,0).shot("coastal_cricket_sweater",12).camera(CameraType.FIRST_PERSON)
+                    .serverCheck(WitchesRoadShowcase::checkLatch).serverCheck(WitchesRoadShowcase::drinkWine)
+                    .command("gamemode survival @p").command("gamerule keep_inventory false")
+                    .command("difficulty normal").command("gamerule natural_health_regeneration false")
+                    .command("item replace entity @p weapon.offhand with minecraft:diamond 7")
+                    .serverCheck(WitchesRoadShowcase::nearFlood).film(110).shot("trial_window_surge",4)
+                    .serverCheck(WitchesRoadShowcase::checkRush).film(12).serverCheck(WitchesRoadShowcase::fullFlood)
+                    .until(WitchesRoadShowcase::atFloodBed,600).until(WitchesRoadShowcase::originalHatchLoaded,400)
+                    .serverCheck(WitchesRoadShowcase::backAtHatch)
+                    .face(0,52).walk(true).until(WitchesRoadShowcase::descend,1200).walk(false)
+                    .serverCheck(WitchesRoadShowcase::verifyArrival).serverCheck(WitchesRoadShowcase::dryHouse)
+                    .film(8).serverCheck(WitchesRoadShowcase::drinkWine)
+                    .serverCheck(WitchesRoadShowcase::brewTrial).serverCheck(WitchesRoadShowcase::escapeTrial)
+                    .film(24).serverCheck(WitchesRoadShowcase::trialComplete);
+                if (name.equals("witches_road_spirit")) s.serverCheck(WitchesRoadShowcase::approachHouse)
+                    .serverCheck(WitchesRoadShowcase::viewBeachFromWoods).settle().shot("coast_from_woods",8);
+                if (name.equals("witches_road_water") || name.equals("witches_road_protection") || name.equals("witches_road_spirit")) s.serverCheck(WitchesRoadShowcase::approachHouse).film(12)
+                    .serverCheck(WitchesRoadShowcase::houseFront).settle().shot("water_trial_house",12)
+                    .serverCheck(WitchesRoadShowcase::enterHouse).film(8).serverCheck(WitchesRoadShowcase::drinkWine).settle().shot("water_trial_wine",12)
+                    .serverCheck(WitchesRoadShowcase::brewTrial).settle().shot("water_trial_antidote",12)
+                    .serverCheck(WitchesRoadShowcase::escapeTrial).film(24).serverCheck(WitchesRoadShowcase::trialComplete);
+                if (name.equals("witches_road_coast_upgrade")) s.serverCheck(WitchesRoadShowcase::approachHouse).film(14)
+                    .serverCheck(WitchesRoadShowcase::upgradedEstate).settle().shot("coastal_estate",12)
+                    .serverCheck(WitchesRoadShowcase::escapeTrial).film(24).serverCheck(WitchesRoadShowcase::trialComplete);
+                if (name.equals("witches_road_protection") || name.equals("witches_road_studio_upgrade"))
+                    s.serverCheck(WitchesRoadShowcase::studioEntrance).settle()
+                    .serverCheck(p -> WitchesRoadShowcase.checkStudioDecor(p,name.equals("witches_road_studio_upgrade")))
+                    .settle().shot("studio_moon_door",10)
+                    .serverCheck(WitchesRoadShowcase::studioLounge).settle().shot("studio_lounge",10)
+                    .serverCheck(WitchesRoadShowcase::studioGallery).settle().shot("studio_gallery",10);
+                if (name.equals("witches_road_curse")) s.serverCheck(WitchesRoadShowcase::findStudio)
+                    .command("gamemode survival @p").command("gamerule natural_health_regeneration false")
+                    .serverCheck(WitchesRoadShowcase::replayCurse).film(115)
+                    .serverCheck(WitchesRoadShowcase::takeWard).film(150).serverCheck(WitchesRoadShowcase::safeInWard)
+                    .shot("wu_family_curse",8);
+                if (name.equals("witches_road_protection")) s.serverCheck(WitchesRoadShowcase::findStudio).settle().shot("studio_room",12)
+                    .serverCheck(WitchesRoadShowcase::dropNeedle).film(2020).serverCheck(WitchesRoadShowcase::startPerformance)
+                    .film(55);
+                if (name.equals("witches_road_protection") || name.equals("witches_road_curse")) s
+                    .serverCheck(WitchesRoadShowcase::wrongInstrument).film(55)
+                    .serverCheck(p->WitchesRoadShowcase.playPhrase(p,0)).film(65)
+                    .serverCheck(p->WitchesRoadShowcase.playPhrase(p,1)).film(28).shot("studio_curse",12).film(38)
+                    .serverCheck(p->WitchesRoadShowcase.playPhrase(p,2)).serverCheck(WitchesRoadShowcase::stillSealed)
+                    .film(40).serverCheck(WitchesRoadShowcase::walkStudioExit)
+                    .film(12).serverCheck(WitchesRoadShowcase::backOnRoad);
+                if (name.equals("witches_road_spirit")) s.serverCheck(WitchesRoadShowcase::enterStudio).film(12)
+                    .serverCheck(WitchesRoadShowcase::checkStudioClosed)
+                    .serverCheck(WitchesRoadShowcase::startPerformance).film(60)
+                    .serverCheck(p->WitchesRoadShowcase.playPhrase(p,0)).film(70)
+                    .serverCheck(p->WitchesRoadShowcase.playPhrase(p,1)).film(85)
+                    .serverCheck(p->WitchesRoadShowcase.playPhrase(p,2)).film(50)
+                    .serverCheck(WitchesRoadShowcase::pianoPassage).serverCheck(WitchesRoadShowcase::enterPiano)
+                    .film(16).serverCheck(WitchesRoadShowcase::backFromPiano)
+                    .serverCheck(WitchesRoadShowcase::spiritCamp).settle().shot("spirit_camp",8)
+                    .serverCheck(WitchesRoadShowcase::cabinFront).settle().shot("spirit_porch",8)
+                    .serverCheck(WitchesRoadShowcase::enterCabin).settle().shot("spirit_room",8)
+                    .serverCheck(WitchesRoadShowcase::checkCabinClosed)
+                    .serverCheck(WitchesRoadShowcase::startSeance).film(18).serverCheck(p->WitchesRoadShowcase.spiritLook(p,34,1,0,90,0))
+                    .film(20).serverCheck(WitchesRoadShowcase::shareSeance).film(90).serverCheck(WitchesRoadShowcase::trueContact)
+                    .film(65).serverCheck(WitchesRoadShowcase::resumeSeance).film(70).serverCheck(WitchesRoadShowcase::resumeSeance)
+                    .film(75).serverCheck(WitchesRoadShowcase::revealMother).settle().shot("spirit_evanora",8)
+                    .serverCheck(WitchesRoadShowcase::callAlice).film(20).shot("spirit_drain",8)
+                    .serverCheck(WitchesRoadShowcase::readFloor).film(150).serverCheck(WitchesRoadShowcase::closeSeance)
+                    .film(32).serverCheck(WitchesRoadShowcase::climbSpiritStairs)
+                    .film(12).serverCheck(WitchesRoadShowcase::throughLoft).film(12).serverCheck(WitchesRoadShowcase::checkReturnLantern)
+                    .serverCheck(WitchesRoadShowcase::castleApproach).playerCamera().settle().shot("divination_castle",10)
+                    .serverCheck(WitchesRoadShowcase::castleInterior).settle().shot("divination_chamber",10)
+                    .serverCheck(WitchesRoadShowcase::wrongTarot).film(52).serverCheck(WitchesRoadShowcase::solveTarot)
+                    .shot("divination_reading",4);
+                if (!name.equals("witches_road_spirit")) {
+                    s.serverCheck(WitchesRoadShowcase::climbOut).until(WitchesRoadShowcase::originalHatchLoaded,400);
+                    if (name.equals("witches_road_hatch")) s.serverCheck(WitchesRoadShowcase::stepAwayFromExit)
+                        .film(24).serverCheck(WitchesRoadShowcase::checkWalkOut);
+                    s.serverCheck(WitchesRoadShowcase::returned);
+                }
+            }
             case "wiccan_magic" -> s
                     .serverCheck(p -> {
                         if (p.level().dimension().identifier().equals(Scarlet.id("witches_road")))
@@ -2649,6 +3855,26 @@ public final class Showcase {
                     .command("execute at @a run setblock ~2 ~1 ~4 minecraft:air destroy").then(minecraft -> {
                     }, 20)
                     .logDropped("the second broken from above");
+            // Compare the same dim room before casting and in each film era, with the present as a lighting reference.
+            case "hexlight" -> s
+                    .land().dispelHexes().elsewhere()
+                    .command("execute as @a run scarlet hex build nothing")
+                    .command("item replace entity @a armor.head with scarlet:witch_tiara[scarlet:mastery=6400]")
+                    .command("item replace entity @a weapon.mainhand with minecraft:air")
+                    .command("execute as @a at @s align xz run tp @s ~0.5 ~ ~0.5 0 0")
+                    .command("execute at @a run fill ~-5 ~-1 ~-5 ~5 ~5 ~7 minecraft:stone_bricks hollow")
+                    .command("execute at @a run fill ~-3 ~ ~6 ~-2 ~3 ~6 minecraft:red_wool")
+                    .command("execute at @a run fill ~1 ~ ~6 ~2 ~3 ~6 minecraft:lime_wool")
+                    .command("execute at @a run setblock ~-4 ~ ~-4 minecraft:redstone_torch")
+                    .ensureUnsuited().select(Spell.HEX).playerCamera().face(0, 0).hideHud(true)
+                    .shot("hex_light_world", 60).tap().shot("hex_light_50s", 150)
+                    .then(ShowrunnerScreen::open, 12).clickRemote(6 + 26 + 12, 60 + 8)
+                    .then(minecraft -> minecraft.gui.setScreen(null), 2).shot("hex_light_60s", 115)
+                    .then(ShowrunnerScreen::open, 12).clickRemote(6 + 2 * 26 + 12, 60 + 8)
+                    .then(minecraft -> minecraft.gui.setScreen(null), 2).shot("hex_light_70s", 115)
+                    .then(ShowrunnerScreen::open, 12).clickRemote(6 + 5 * 26 + 12, 60 + 8)
+                    .then(minecraft -> minecraft.gui.setScreen(null), 2).shot("hex_light_present", 115)
+                    .command("execute as @a run scarlet hex dispel");
             // the remote clicked the way a player clicks it, the cursor put on each button through the mouse handler
             case "remoteclick" -> s
                     .land()
@@ -4641,6 +5867,14 @@ public final class Showcase {
     }
 
     private static final class Scene {
+        private static ArmorStand createCamera(Minecraft minecraft) {
+            ArmorStand stand = new ArmorStand(minecraft.level, 0, 0, 0);
+            // Body-rendering mods can submit the camera like a vanilla display entity.
+            stand.setId(-1);
+            stand.setInvisible(true);
+            return stand;
+        }
+
         final List<Step> steps = new ArrayList<>();
         /** When the Hex's size was last written down, in {@link System#nanoTime} nanoseconds, and the server's tick then. */
         private long loggedAt;
@@ -4737,8 +5971,7 @@ public final class Showcase {
                     return;
                 }
                 if (camera == null || camera.level() != minecraft.level) {
-                    camera = new ArmorStand(minecraft.level, 0, 0, 0);
-                    camera.setInvisible(true);
+                    camera = createCamera(minecraft);
                 }
                 Vec3 target = focus.position().add(0, targetHeight, 0);
                 double yaw = Math.toRadians(focus.getYRot() + yawOffset);
@@ -5140,8 +6373,7 @@ public final class Showcase {
                 return;
             }
             if (camera == null || camera.level() != minecraft.level) {
-                camera = new ArmorStand(minecraft.level, 0, 0, 0);
-                camera.setInvisible(true);
+                camera = createCamera(minecraft);
                 cut = true;
             }
             Vec3 to = target.subtract(eye);
@@ -5436,8 +6668,7 @@ public final class Showcase {
                     return;
                 }
                 if (camera == null || camera.level() != minecraft.level) {
-                    camera = new ArmorStand(minecraft.level, 0, 0, 0);
-                    camera.setInvisible(true);
+                    camera = createCamera(minecraft);
                 }
                 Vec3 eye = anchor.add(x, y, z);
                 Vec3 toTarget = anchor.add(targetX, targetY, targetZ).subtract(eye);
@@ -5474,8 +6705,7 @@ public final class Showcase {
                     return;
                 }
                 if (camera == null || camera.level() != minecraft.level) {
-                    camera = new ArmorStand(minecraft.level, 0, 0, 0);
-                    camera.setInvisible(true);
+                    camera = createCamera(minecraft);
                 }
                 Vec3 target = nearest.position().add(0.0, nearest.getBbHeight() * 0.5, 0.0);
                 Vec3 eye = target.add(x, y, z);
@@ -6194,8 +7424,7 @@ public final class Showcase {
                     return;
                 }
                 if (camera == null || camera.level() != minecraft.level) {
-                    camera = new ArmorStand(minecraft.level, 0, 0, 0);
-                    camera.setInvisible(true);
+                    camera = createCamera(minecraft);
                 }
                 move = null;
                 Vec3 target = Vec3.atBottomCenterOf(at).add(0, 1, 0);

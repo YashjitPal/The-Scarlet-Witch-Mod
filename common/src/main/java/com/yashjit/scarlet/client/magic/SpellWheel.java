@@ -39,6 +39,8 @@ public final class SpellWheel {
 
     private static boolean open;
     private static boolean craft;
+    private static int page;
+    private static final int PAGE_SIZE = 9;
     private static float openness;
     private static float cursorX;
     private static float cursorY;
@@ -58,13 +60,31 @@ public final class SpellWheel {
      * The spells on the wheel for someone, clockwise from the top.
      */
     static List<Spell> slots(Player player) {
-        if (com.yashjit.scarlet.player.AgathaForm.worn(player)) return com.yashjit.scarlet.magic.AgathaMagic.wheel(player, craft);
+        if (com.yashjit.scarlet.player.AgathaForm.worn(player)) {
+            var spells = com.yashjit.scarlet.magic.AgathaMagic.wheel(player, craft);
+            int first = Math.min(page, (spells.size()-1)/PAGE_SIZE)*PAGE_SIZE;
+            return spells.subList(first, Math.min(first+PAGE_SIZE, spells.size()));
+        }
+        var road=com.yashjit.scarlet.magic.RoadWitch.worn(player);
+        if (road!=null) return road.wheel;
         if (CrownItem.isWiccan(player)) return WiccanSpells.wheel(player, craft);
-        boolean book = Darkhold.carries(player);
-        var slots = new java.util.ArrayList<>(Spell.WHEEL.stream().filter(spell -> !spell.darkhold() || book).toList());
+        boolean darkhold = Darkhold.grantsSpells(player);
+        var slots = new java.util.ArrayList<>(Spell.WHEEL.stream().filter(spell -> !spell.darkhold() || darkhold).toList());
         for (Spell spell : com.yashjit.scarlet.magic.GrimoireLeaf.COVEN_SPELLS)
             if (!slots.contains(spell) && com.yashjit.scarlet.magic.GrimoireLeaf.learned(player, spell)) slots.add(spell);
         return slots;
+    }
+
+    public static boolean scroll(double delta) {
+        var player = Minecraft.getInstance().player;
+        if (!open || !craft || player==null || !com.yashjit.scarlet.player.AgathaForm.worn(player)) return false;
+        int pages = Math.ceilDiv(com.yashjit.scarlet.magic.AgathaMagic.wheel(player,true).size(), PAGE_SIZE);
+        if (pages > 1 && delta != 0) {
+            page = Math.floorMod(page + (delta < 0 ? 1 : -1), pages);
+            cursorX = cursorY = 0;
+            hovered = null;
+        }
+        return true;
     }
 
     public static void tick(Minecraft minecraft) {
@@ -74,11 +94,13 @@ public final class SpellWheel {
         boolean nextCraft = held && (CrownItem.isWiccan(player) || com.yashjit.scarlet.player.AgathaForm.worn(player)) && minecraft.options.keyShift.isDown();
         if (held && craft != nextCraft) {
             craft = nextCraft;
+            page = 0;
             hovered = null;
             cursorX = cursorY = 0;
         }
         if (held && !open) {
             open = true;
+            page = 0;
             cursorX = 0.0F;
             cursorY = 0.0F;
             hovered = null;
@@ -125,7 +147,7 @@ public final class SpellWheel {
     }
 
     static boolean selectable(Player player, Spell spell) {
-        return WiccanSpells.permits(player, spell) && spell.available() && WiccanSpells.unlocked(player, spell) && (!spell.darkhold() || Darkhold.carries(player));
+        return WiccanSpells.permits(player, spell) && spell.available() && WiccanSpells.unlocked(player, spell) && (!spell.darkhold() || Darkhold.grantsSpells(player));
     }
 
     static void render(GuiGraphicsExtractor graphics, Minecraft minecraft, float seconds) {
@@ -143,6 +165,7 @@ public final class SpellWheel {
         int cy = graphics.guiHeight() / 2;
         float scale = 0.8F + 0.2F * Ease.outBack(openness);
         Pixels.Ramp ramp = Pixels.Ramp.ofCaster(player);
+        boolean road=com.yashjit.scarlet.magic.RoadWitch.worn(player)!=null;
         boolean billy = ramp == Pixels.Ramp.WICCAN;
         boolean violet = ramp == Pixels.Ramp.AGATHA;
         int detail = violet ? 0xEAD3F4 : billy ? 0xCCE4F4 : 0xE6D6DA;
@@ -152,7 +175,7 @@ public final class SpellWheel {
         for (int i = 0; i < 72; i++) {
             double angle = Math.PI * 2 * i / 72;
             MagicHud.bead(graphics, cx + (float) Math.cos(angle) * radius, cy + (float) Math.sin(angle) * radius, 0.75F,
-                    ARGB.color(0.4F * openness, violet ? 0xAC72D4 : billy ? 0x5DBBFF : ScarletPalette.CRIMSON));
+                    ARGB.color(0.4F * openness, road ? ramp.color(3) : violet ? 0xAC72D4 : billy ? 0x5DBBFF : ScarletPalette.CRIMSON));
         }
 
         for (int i = 0; i < slots.size(); i++) {
@@ -171,15 +194,16 @@ public final class SpellWheel {
                 MagicHud.sprite(graphics, MagicHud.GLOW, x, y, 40.0F * size, ARGB.color(openness * 0.75F, ScarletPalette.VOID));
             }
             if (glow > 0.01F) {
-                MagicHud.sprite(graphics, MagicHud.GLOW, x, y, 34.0F * size, ARGB.color(openness * glow, violet ? 0xBB79E6 : dark ? ScarletPalette.SICKLY : billy ? 0x419EFF : ScarletPalette.SCARLET));
+                MagicHud.sprite(graphics, MagicHud.GLOW, x, y, 34.0F * size, ARGB.color(openness * glow, road ? ramp.color(2) : violet ? 0xBB79E6 : dark ? ScarletPalette.SICKLY : billy ? 0x419EFF : ScarletPalette.SCARLET));
             }
             int slotTint = dark ? (selected ? 0xC2304F : selectable ? ScarletPalette.SICKLY : 0x4A2A32)
                     : selected ? ScarletPalette.BRIGHT_SCARLET : selectable ? 0xC23048 : 0x6E6066;
             if (violet) slotTint = selected ? 0xEBB8FF : selectable ? 0x995BB6 : 0x63536B;
             if (billy) slotTint = selected ? 0x88D9FF : selectable ? 0x396EAB : 0x47536A;
+            if (road) slotTint = ramp.color(selected ? 1 : selectable ? 3 : 5);
             MagicHud.sprite(graphics, SLOT, x, y, 24.0F * size, ARGB.color(openness * (selectable ? 1.0F : 0.75F), slotTint));
             int iconTint = !selectable ? (billy ? 0x596677 : 0x5E5258) : dark ? 0xE8C8CE : 0xFFFFFF;
-            String icon = violet ? "agatha_" + spell.id() : billy && !spell.billyOnly() ? "wiccan_" + spell.id() : spell.id();
+            String icon = violet && !spell.roadOnly() ? "agatha_" + spell.id() : billy && !spell.billyOnly() ? "wiccan_" + spell.id() : spell.id();
             MagicHud.sprite(graphics, Scarlet.id("spell/" + icon), x, y, 16.0F * size, ARGB.color(openness, iconTint));
             if (!WiccanSpells.unlocked(player, spell)) {
                 MagicHud.sprite(graphics, LOCK, x + 7.0F * size, y + 7.0F * size, 8.0F * size, ARGB.color(openness, detail));
@@ -193,17 +217,20 @@ public final class SpellWheel {
             subtitle = Component.translatable("spell.scarlet.locked", Mastery.numeral(focus.rank()));
         } else if (!focus.available()) {
             subtitle = Component.translatable("spell.scarlet.unavailable");
+        } else if (focus == Spell.DEMIURGE && WiccanSpells.ascended(player)) {
+            subtitle = Component.translatable("wiccan.form.dismiss");
         } else if ((billy || violet) && state.readyAt(focus) > player.level().getGameTime()) {
             subtitle = Component.translatable("wiccan.cooldown", (state.readyAt(focus) - player.level().getGameTime() + 19) / 20);
         } else if (focus == Spell.SIPHON) {
             subtitle = Component.translatable("agatha.scarlet.charge", com.yashjit.scarlet.magic.AgathaMagic.charge(player));
-        } else if (focus.input() == Spell.Input.TAP) {
+        } else if (focus.input() == Spell.Input.TAP || focus == Spell.DEMIURGE) {
             subtitle = Component.translatable("spell.scarlet.cost", Math.round(focus.cost()));
         } else {
             subtitle = Component.translatable("spell.scarlet.cost.channel", Math.round(focus.cost() * 20));
         }
         int nameColor = violet ? (focusSelectable ? 0xECCBFF : 0xBBAAC8) : billy ? (focusSelectable ? 0xA6E5FF : 0xA4B6C8)
                 : !focusSelectable ? 0xB8A8AE : focus.darkhold() ? 0xD9425E : ScarletPalette.BRIGHT_SCARLET;
+        if (road) nameColor=ramp.color(focusSelectable ? 1 : 4);
         graphics.pose().pushMatrix();
         graphics.pose().translate(cx, cy - 6);
         graphics.pose().scale(scale);
@@ -214,6 +241,10 @@ public final class SpellWheel {
 
         if (billy || violet) {
             Component label = craft ? Component.translatable("wiccan.wheel.craft") : Component.translatable(violet ? "agatha.scarlet.grimoire" : "wiccan.wheel.grimoire", minecraft.options.keyShift.getTranslatedKeyMessage());
+            if (violet && craft) {
+                int pages = Math.ceilDiv(com.yashjit.scarlet.magic.AgathaMagic.wheel(player,true).size(), PAGE_SIZE);
+                if (pages > 1) label = Component.translatable("agatha.scarlet.grimoire_page", Math.min(page+1,pages), pages);
+            }
             int y = Math.min(graphics.guiHeight() - 10, cy + (int)radius + 16);
             graphics.centeredText(minecraft.font, label, cx, y, ARGB.color(openness, violet ? 0xE6C8F5 : 0xC5E7FF));
         }

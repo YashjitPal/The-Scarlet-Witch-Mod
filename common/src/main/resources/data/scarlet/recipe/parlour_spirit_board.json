@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:spruce_slab",
+    "minecraft:paper",
+    "minecraft:ink_sac",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "scarlet:parlour_spirit_board",
+    "count": 1
+  }
+}

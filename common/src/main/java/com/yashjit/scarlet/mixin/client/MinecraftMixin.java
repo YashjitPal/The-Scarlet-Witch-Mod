@@ -8,7 +8,7 @@ import com.yashjit.scarlet.client.magic.MindControlClient;
 import com.yashjit.scarlet.client.magic.TelekinesisClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
+import com.yashjit.scarlet.magic.Magic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,6 +17,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Minecraft.class)
 abstract class MinecraftMixin {
+
+    @Inject(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V", at = @At("HEAD"))
+    private void scarlet$clearWorldEffects(net.minecraft.client.multiplayer.ClientLevel level, boolean stopSounds, CallbackInfo ci) {
+        com.yashjit.scarlet.client.fx.ScarletFx.clearWorldEffects();
+    }
+
+    @com.llamalad7.mixinextras.injector.v2.WrapWithCondition(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/extract/LevelExtractor;setLevel(Lnet/minecraft/client/multiplayer/ClientLevel;)V"))
+    private boolean scarlet$keepPreparedTerrain(net.minecraft.client.renderer.extract.LevelExtractor extractor,
+            net.minecraft.client.multiplayer.ClientLevel level) {
+        return !com.yashjit.scarlet.client.entity.RoadPortalView.alreadyPrepared(level);
+    }
+
+    @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At("RETURN"))
+    private void scarlet$leaveHexLevel(net.minecraft.client.gui.screens.Screen screen, boolean transferring, boolean stopSounds, CallbackInfo ci) {
+        com.yashjit.scarlet.client.entity.RoadPortalView.close();
+        com.yashjit.scarlet.client.hex.HexClient.leaveLevel();
+    }
 
     /**
      * Inside a mind you hold, your own body uses nothing around it; held yourself, a click only fights it.
@@ -37,8 +55,13 @@ abstract class MinecraftMixin {
      * chance to interact with the block or entity under the crosshair, and the off hand has not been tried yet.
      */
     @Inject(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z", ordinal = 1), cancellable = true)
-    private void scarlet$castWithEmptyHand(CallbackInfo ci, @Local InteractionHand hand, @Local ItemStack heldItem) {
-        if (hand == InteractionHand.MAIN_HAND && heldItem.isEmpty() && CastInput.tryCast((Minecraft) (Object) this)) {
+    private void scarlet$castWithMainHand(CallbackInfo ci, @Local InteractionHand hand) {
+        Minecraft minecraft = (Minecraft)(Object)this;
+        if (hand == InteractionHand.MAIN_HAND && com.yashjit.scarlet.client.magic.VisionPanel.use(minecraft)) {
+            ci.cancel();
+            return;
+        }
+        if (hand == InteractionHand.MAIN_HAND && minecraft.player != null && Magic.hasCastingHand(minecraft.player) && CastInput.tryCast(minecraft)) {
             ci.cancel();
         }
     }

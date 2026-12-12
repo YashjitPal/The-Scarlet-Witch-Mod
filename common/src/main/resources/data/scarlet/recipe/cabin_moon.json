@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:smooth_quartz_slab",
+    "minecraft:glowstone_dust",
+    "minecraft:yellow_dye"
+  ],
+  "result": {
+    "id": "scarlet:cabin_moon",
+    "count": 1
+  }
+}

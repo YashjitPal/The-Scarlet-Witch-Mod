@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:purple_dye",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "scarlet:reading_deck",
+    "count": 1
+  }
+}

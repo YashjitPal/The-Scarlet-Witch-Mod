@@ -3,6 +3,7 @@ package com.yashjit.scarlet.hex;
 import com.mojang.serialization.Codec;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.Level;
 
 /**
  * What a Hex builds as it spreads, chosen by its caster before casting.
@@ -38,6 +39,14 @@ public enum HexBuild implements StringRepresentable {
      */
     public boolean isTown() {
         return this == TOWN || this == ORCHARD;
+    }
+
+    public static boolean allowsBuilding(Level level) {
+        return level.dimension() != Level.NETHER && level.dimension() != Level.END;
+    }
+
+    public HexBuild in(Level level) {
+        return allowsBuilding(level) ? this : NOTHING;
     }
 
     public Component displayName() {

@@ -113,6 +113,23 @@ final class CostumeArt {
         return image;
     }
 
+    static BufferedImage hexMantle(boolean slim) {
+        return costume(slim, (part, outer, side, x, y, w) -> {
+            if (!outer || side == Side.BOTTOM) return 0;
+            double c = Math.abs(x - w * 0.5);
+            boolean body = part == Part.BODY, arm = part == Part.LEFT_ARM || part == Part.RIGHT_ARM;
+            if (!body && !arm) return 0;
+            if (side == Side.TOP) return opaque(0x631328);
+            double hem = body ? 1.65 + 0.55 * c : 2.15 - 0.30 * c;
+            if (y < hem) return opaque(y > hem - 0.43 ? 0xD77783 : 0x68182D);
+            if (side != Side.FRONT) return 0;
+            double line = body ? Math.abs(c - Math.abs(y - 6.1) * 0.72) : Math.abs(y - 8.8 - c * 0.6);
+            if (line < 0.30 && y < 10.5) return opaque(y < 6.5 ? 0xF1A0A1 : 0xBE5666);
+            if (body && c + Math.abs(y - 6.15) < 1.30) return opaque(c < 0.5 ? 0xFBD5C5 : 0xCA3552);
+            return 0;
+        });
+    }
+
     // ---------------------------------------------------------------- torso
 
     private static int torso(Look l, Side side, double x, double y, int w) {

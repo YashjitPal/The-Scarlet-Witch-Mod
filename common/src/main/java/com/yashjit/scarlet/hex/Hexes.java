@@ -234,7 +234,7 @@ public final class Hexes {
         if (find(level.getServer(), player.getUUID()) != null) {
             return false;
         }
-        HexBuild build = Services.PLAYER_DATA.get(player).hexBuild();
+        HexBuild build = Services.PLAYER_DATA.get(player).hexBuild().in(level);
         HexData data = HexData.of(level);
         Vec3 center = player.position();
         // what is left of their last home, or of anyone's the new Hex comes down on, goes before it rises again
@@ -456,6 +456,9 @@ public final class Hexes {
 
     private static void raiseHomeOffTape(ServerPlayer player, TownPlan.HomeLot lot) {
         ServerLevel level = player.level();
+        if (!HexBuild.allowsBuilding(level)) {
+            return;
+        }
         HexData data = HexData.of(level);
         Hex hex = data.byCaster(player.getUUID());
         if (hex == null || hex.phase == Hex.Phase.COLLAPSING) {
@@ -507,6 +510,9 @@ public final class Hexes {
 
     private static void rebuildOffTape(ServerPlayer player, HexBuild build) {
         ServerLevel level = player.level();
+        if (!HexBuild.allowsBuilding(level)) {
+            return;
+        }
         HexData data = HexData.of(level);
         Hex hex = data.byCaster(player.getUUID());
         if (hex == null || hex.phase != Hex.Phase.STANDING) {
@@ -588,7 +594,8 @@ public final class Hexes {
             abilities.mayfly = true;
             abilities.flying = true;
             caster.onUpdateAbilities();
-        } else if (!aloft && abilities.mayfly && !Magic.state(caster).levitating()) {
+        } else if (!aloft && abilities.mayfly && !Magic.state(caster).levitating()
+                && !com.yashjit.scarlet.player.VisionSystems.grantsFlight(caster)) {
             abilities.mayfly = false;
             abilities.flying = false;
             caster.onUpdateAbilities();
@@ -805,6 +812,16 @@ public final class Hexes {
         long wallShare = Math.clamp(spare, WALL_LEAST, WALL_MOST) / data.all().size();
         for (Hex hex : data.all()) {
             ServerPlayer caster = level.getServer().getPlayerList().getPlayer(hex.caster);
+            // Retire a town from an older save before it gets another building tick.
+            if (hex.town != null && !HexBuild.allowsBuilding(level)) {
+                hex.town.restoreAll(level, data::leave, data.pendingKept()::add);
+                hex.town = null;
+                if (hex.phase == Hex.Phase.FOUNDING) {
+                    hex.enter(Hex.Phase.SPREADING, now);
+                    hold(caster, false);
+                }
+                data.changed();
+            }
             // an offline caster still has their crown; the Hex waits for them
             boolean crowned = caster == null || caster.isAlive() && CrownItem.hasScarletMagic(caster);
             if (caster != null && !caster.getGameProfile().name().equals(hex.casterName)) {
@@ -1122,15 +1139,10 @@ public final class Hexes {
         fetchLeftovers(level, data, unready, now);
         Arrays.sort(order, 0, ready);
         for (int k = 0; k < ready && System.nanoTime() <= until; k++) {
-            for (long key : data.pendingIn(chunks[(int) order[k]])) {
-                HexTown.Built entry = data.pending().get(key);
-                if (entry != null && HexTown.putBackLeftover(level, key, entry, data.pending()::containsKey)) {
-                    data.putBack(key);
-                }
-            }
+            data.restoreChunk(level, chunks[(int) order[k]], until);
         }
         var kept = data.pendingKept().iterator();
-        while (kept.hasNext()) {
+        while (kept.hasNext() && System.nanoTime() < until) {
             HexTown.Kept entry = kept.next();
             BlockPos at = BlockPos.containing(entry.at());
             if (Terrain.isReady(level, at) && !hasPendingNear(data, at)) {

@@ -47,7 +47,12 @@ import org.jspecify.annotations.Nullable;
 public final class Sitcom {
 
     /** Each resident's routine, while it is one. */
-    private static final Map<Mob, Routine> ROUTINES = new WeakHashMap<>();
+    private static final Map<Mob, java.lang.ref.WeakReference<Routine>> ROUTINES = new WeakHashMap<>();
+
+    private static @Nullable Routine routine(Mob mob) {
+        var ref = ROUTINES.get(mob);
+        return ref == null ? null : ref.get();
+    }
 
     /** How far a townsperson looks for somewhere to sit, across and up or down. */
     private static final int SEAT_REACH = 10;
@@ -68,7 +73,7 @@ public final class Sitcom {
             return;
         }
         Routine routine = new Routine(mob);
-        ROUTINES.put(mob, routine);
+        ROUTINES.put(mob, new java.lang.ref.WeakReference<>(routine));
         GoalSelector goals = ((MobGoalsAccessor) mob).scarlet$goalSelector();
         goals.addGoal(0, routine);
         if (GoalUtils.hasGroundPathNavigation(mob)) {
@@ -80,8 +85,9 @@ public final class Sitcom {
     }
 
     /** Takes it away again, as the spell breaks or they leave the Hex. */
-    static void detach(Mob mob) {
-        Routine routine = ROUTINES.remove(mob);
+    public static void detach(Mob mob) {
+        Routine routine = routine(mob);
+        ROUTINES.remove(mob);
         if (routine != null) {
             routine.stop();
             GoalSelector goals = ((MobGoalsAccessor) mob).scarlet$goalSelector();
@@ -95,7 +101,7 @@ public final class Sitcom {
 
     /** What a townsperson is up to, in a word. */
     public static String doing(Mob mob) {
-        Routine routine = ROUTINES.get(mob);
+        Routine routine = routine(mob);
         return routine == null ? "no routine" : routine.act.name().toLowerCase(Locale.ROOT);
     }
 
@@ -105,8 +111,9 @@ public final class Sitcom {
 
     /** Whether another townsperson has a seat already, or is on their way to it. */
     private static boolean spokenFor(Level level, BlockPos pos, Mob asking) {
-        for (Routine routine : ROUTINES.values()) {
-            if (routine.mob != asking && routine.act == Act.SIT && pos.equals(routine.seat) && routine.mob.isAlive()
+        for (var ref : ROUTINES.values()) {
+            Routine routine = ref.get();
+            if (routine != null && routine.mob != asking && routine.act == Act.SIT && pos.equals(routine.seat) && routine.mob.isAlive()
                     && routine.mob.level() == level) {
                 return true;
             }
@@ -190,7 +197,7 @@ public final class Sitcom {
             }
             return switch (act) {
                 case SIT -> seat != null && mob.level().getBlockState(seat).getBlock() instanceof SeatBlock;
-                case CHAT -> partner != null && partner.isAlive() && ROUTINES.get(partner) instanceof Routine other && other.partner == mob;
+                case CHAT -> partner != null && partner.isAlive() && routine(partner) instanceof Routine other && other.partner == mob;
                 case WAVE -> waving > 0;
                 case NONE -> false;
             };
@@ -445,7 +452,7 @@ public final class Sitcom {
         /** Someone near by with nothing better to do, to have a chat with. */
         private boolean findPartner(ServerLevel level) {
             for (Mob other : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(CHAT_REACH), Residents::isResident)) {
-                if (other == mob || other.isPassenger() || !(ROUTINES.get(other) instanceof Routine routine) || routine.act != Act.NONE) {
+                if (other == mob || other.isPassenger() || !(routine(other) instanceof Routine routine) || routine.act != Act.NONE) {
                     continue;
                 }
                 int length = 160 + mob.getRandom().nextInt(140);

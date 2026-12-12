@@ -30,7 +30,13 @@ public final class CostumeModels {
         platform.registerLayerDefinition(WIDE, () -> costume(false));
         platform.registerLayerDefinition(SLIM, () -> costume(true));
         platform.registerLayerDefinition(CAPE, CostumeModels::cape);
+        platform.registerLayerDefinition(DemiurgeRegalia.LAYER, DemiurgeRegalia::layer);
         AgathaLook.register(platform);
+        WandaDetails.register(platform);
+        WiccanDetails.register(platform);
+        platform.registerLayerDefinition(SpeedGear.LAYER, SpeedGear::layer);
+        VisionLook.register(platform);
+        RoadAttire.register(platform);
     }
 
     private static LayerDefinition costume(boolean slim) {

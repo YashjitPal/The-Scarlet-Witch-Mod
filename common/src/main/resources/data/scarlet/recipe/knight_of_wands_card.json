@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gold_nugget",
+    "minecraft:blaze_powder"
+  ],
+  "result": {
+    "id": "scarlet:knight_of_wands_card",
+    "count": 1
+  }
+}

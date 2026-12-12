@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "scarlet:block/road_elm_end",
+    "side": "scarlet:block/road_elm"
+  }
+}

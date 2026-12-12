@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": { "id": "minecraft:dandelion" },
+    "title": { "translate": "earth.completion.title" },
+    "description": { "translate": "earth.completion.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "returned": { "trigger": "minecraft:impossible" }
+  }
+}

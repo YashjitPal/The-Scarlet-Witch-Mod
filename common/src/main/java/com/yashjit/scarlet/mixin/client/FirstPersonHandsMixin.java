@@ -2,6 +2,9 @@ package com.yashjit.scarlet.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.yashjit.scarlet.client.anim.FirstPersonGestures;
+import com.yashjit.scarlet.client.anim.CastGestures;
+import com.yashjit.scarlet.magic.Magic;
+import com.yashjit.scarlet.magic.RoadWitch;
 import com.yashjit.scarlet.player.AgathaForm;
 import com.yashjit.scarlet.registry.ScarletItems;
 import net.minecraft.client.Minecraft;
@@ -54,9 +57,7 @@ abstract class FirstPersonHandsMixin {
     private void scarlet$darkholdInTheHand(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,
                                            InteractionHand hand, float attack, ItemStack itemStack, float inverseArmHeight, PoseStack poseStack,
                                            SubmitNodeCollector submitNodeCollector, int lightCoords, CallbackInfo ci) {
-        var wearer = Minecraft.getInstance().player;
-        if (hand == InteractionHand.OFF_HAND && itemStack.is(ScarletItems.AGATHA_BROOCH.get())
-                && wearer != null && AgathaForm.worn(wearer)) {
+        if (hand == InteractionHand.OFF_HAND && scarlet$castingPalm(itemStack)) {
             ci.cancel();
             return;
         }
@@ -77,6 +78,14 @@ abstract class FirstPersonHandsMixin {
         DarkholdBook.holdIn(null);
     }
 
+    private static boolean scarlet$castingPalm(ItemStack item) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return false;
+        if (item.is(ScarletItems.AGATHA_BROOCH.get()) && AgathaForm.worn(player)) return true;
+        return item.getItem() instanceof RoadWitch.Focus focus && focus.witch == RoadWitch.RIO && RoadWitch.isRio(player)
+                && Magic.state(player).selectedSpell().orb() && CastGestures.sinceLastStrike(player, player.level().getGameTime()) < 12;
+    }
+
     @Inject(method = "submitHandsWithItems", at = @At("TAIL"))
     private void scarlet$castingOffHand(float partialTicks, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, PlayerRenderState playerState,
                                         FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
@@ -88,7 +97,7 @@ abstract class FirstPersonHandsMixin {
             poseStack.pushPose();
             renderPlayerArm(poseStack, submitNodeCollector, avatar.lightCoords, lowered, 0.0F, arm, playerState);
             poseStack.popPose();
-        }, avatar.mainArm.getOpposite(), state.offHandItem.isEmpty());
+        }, avatar.mainArm.getOpposite(), state.offHandItem.isEmpty() || scarlet$castingPalm(state.offHandItem));
         DarkholdBook.submitFirstPerson(poseStack, submitNodeCollector, avatar.lightCoords, partialTicks);
     }
 }

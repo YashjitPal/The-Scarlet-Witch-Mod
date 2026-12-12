@@ -35,6 +35,7 @@ public final class AssetGen {
         Files.createDirectories(preview);
         WiccanArt.generate(assets, preview);
         SpeedArt.generate(assets);
+        HexTwinArt.generate(assets);
         AgathaArt.generate(assets);
 
         List<BufferedImage> sheet = new ArrayList<>();
@@ -53,6 +54,9 @@ public final class AssetGen {
         writePng(zoomSheet(sheet, 320), preview.resolve("crowns.png"));
 
         Path costumes = assets.resolve("textures/entity/costume");
+        for (boolean slim : new boolean[]{false, true}) {
+            writePng(CostumeArt.hexMantle(slim), costumes.resolve("hex_mantle" + (slim ? "_slim" : "") + ".png"));
+        }
         for (CostumeArt.Look look : List.of(CostumeArt.Look.ofWitch(), CostumeArt.Look.ofWarlock())) {
             String name = look.warlock() ? "warlock" : "witch";
             BufferedImage wide = CostumeArt.costume(look, false);

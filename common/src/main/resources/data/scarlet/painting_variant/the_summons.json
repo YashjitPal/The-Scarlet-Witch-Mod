@@ -1,0 +1,9 @@
+{
+  "asset_id": "scarlet:the_summons",
+  "width": 2,
+  "height": 3,
+  "title": {
+    "translate": "painting.scarlet.the_summons.title",
+    "color": "yellow"
+  }
+}

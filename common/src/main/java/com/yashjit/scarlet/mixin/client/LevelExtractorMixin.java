@@ -13,6 +13,20 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(LevelExtractor.class)
 abstract class LevelExtractorMixin {
+    @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final
+    private net.minecraft.client.renderer.state.level.LevelRenderState levelRenderState;
+
+    @org.spongepowered.asm.mixin.injection.Inject(method="extract",at=@At("TAIL"))
+    private void scarlet$mindspaceSky(net.minecraft.client.DeltaTracker delta, net.minecraft.client.Camera camera,
+            float partialTick, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        com.yashjit.scarlet.client.fx.MindspaceStorm.darkenSky(levelRenderState,partialTick);
+    }
+
+    @org.spongepowered.asm.mixin.injection.Inject(method="getViewBlockingState",at=@At("HEAD"),cancellable=true)
+    private static void scarlet$phaseView(net.minecraft.client.player.LocalPlayer p,net.minecraft.client.renderer.culling.Frustum frustum,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.world.level.block.state.BlockState> ci) {
+        if (com.yashjit.scarlet.player.VisionPhase.allows(p,net.minecraft.core.BlockPos.containing(p.getEyePosition()))) ci.setReturnValue(null);
+    }
 
     @ModifyExpressionValue(method = "extractVisibleEntities", at = @At(value = "CONSTANT", args = "classValue=net/minecraft/client/player/LocalPlayer"))
     private boolean scarlet$drawLocalPlayerForShowcase(boolean isLocalPlayer) {

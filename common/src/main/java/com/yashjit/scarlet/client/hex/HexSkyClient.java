@@ -103,6 +103,9 @@ public final class HexSkyClient {
             case CLEAR, RAIN -> 0.0F;
             case STORM -> 1.0F;
         };
+        float surge = com.yashjit.scarlet.client.fx.ManifestationFx.storm();
+        targetRain = Math.max(targetRain, 0.72F * surge);
+        targetThunder = Math.max(targetThunder, 0.40F * surge);
         if (shownRain < 0.0F && (Math.abs(targetRain - realRain) > 0.001F || Math.abs(targetThunder - realThunder) > 0.001F)) {
             shownRain = realRain;
             shownThunder = realThunder;

@@ -2,6 +2,12 @@ package com.yashjit.scarlet.entity;
 
 import com.yashjit.scarlet.hex.HexRipples;
 import com.yashjit.scarlet.magic.Mastery;
+import com.yashjit.scarlet.magic.AgathaMagic;
+import com.yashjit.scarlet.magic.RoadMagic;
+import com.yashjit.scarlet.magic.Spell;
+import com.yashjit.scarlet.magic.WiccanSpells;
+import com.yashjit.scarlet.crown.CrownItem;
+import com.yashjit.scarlet.player.AgathaForm;
 import com.yashjit.scarlet.network.ChaosImpactPayload;
 import com.yashjit.scarlet.platform.Services;
 import com.yashjit.scarlet.registry.ScarletDamageTypes;
@@ -10,6 +16,8 @@ import java.util.function.DoubleSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -36,6 +44,9 @@ import org.jspecify.annotations.Nullable;
 public class ChaosBolt extends ThrowableProjectile {
 
     public static final float SPEED = 1.7F;
+    public enum Appearance { SCARLET, BLUE, VIOLET, VERDANT, COVEN_TEAL, COVEN_GOLD }
+    private static final Appearance[] APPEARANCES = Appearance.values();
+    private static final EntityDataAccessor<Integer> APPEARANCE = SynchedEntityData.defineId(ChaosBolt.class, EntityDataSerializers.INT);
     private static final int LIFETIME = 200;
     /**
      * Ticks between word of where it is sent to clients: none once it is in flight. Its flight is a straight line they
@@ -51,6 +62,10 @@ public class ChaosBolt extends ThrowableProjectile {
 
     /** Whether what it flew into was hurt, which earns its caster their mastery without the blast around it. */
     private boolean landed;
+    private boolean guardianCast;
+    private Spell spell = Spell.CHAOS_BOLT;
+    private float spellDamage;
+    private double remainingRange = Double.POSITIVE_INFINITY;
     /** On a client, where it was first seen, for how far it has flown since. */
     private @Nullable Vec3 firstSeen;
 
@@ -58,13 +73,39 @@ public class ChaosBolt extends ThrowableProjectile {
         super(type, level);
     }
 
-    public static ChaosBolt fire(ServerPlayer owner, Vec3 from, Vec3 direction) {
-        return fire((LivingEntity)owner, from, direction);
+    public Appearance appearance() {
+        return APPEARANCES[entityData.get(APPEARANCE)];
     }
 
     public static ChaosBolt fire(LivingEntity owner, Vec3 from, Vec3 direction) {
+        return fire(owner, from, direction, Spell.CHAOS_BOLT);
+    }
+
+    public static ChaosBolt fire(LivingEntity owner, Vec3 from, Vec3 direction, Spell spell) {
         ChaosBolt bolt = new ChaosBolt(ScarletEntities.CHAOS_BOLT.get(), owner.level());
         bolt.setOwner(owner);
+        bolt.guardianCast = owner instanceof WundagoreGuardian;
+        bolt.spell = spell;
+        Appearance appearance = Appearance.SCARLET;
+        if (spell == Spell.GRAVE_LIGHT) {
+            appearance = Appearance.VERDANT;
+            bolt.spellDamage = 9.0F;
+            bolt.remainingRange = 30;
+        } else if (owner instanceof WanderingWitch witch) {
+            appearance = witch.gold() ? Appearance.COVEN_GOLD : Appearance.COVEN_TEAL;
+        } else if (owner instanceof ServerPlayer player) {
+            if (AgathaForm.worn(player)) appearance = Appearance.VIOLET;
+            else if (CrownItem.isWiccan(player)) appearance = Appearance.BLUE;
+            if (spell == Spell.STARFIRE) {
+                boolean divine = WiccanSpells.ascended(player);
+                bolt.spellDamage = divine ? 10 : 5 + Mastery.rank(player) * 0.22F;
+                bolt.remainingRange = divine ? 38 : 26;
+            } else if (spell == Spell.VIOLET_BLAST) {
+                bolt.spellDamage = AgathaMagic.violetOrbDamage(player);
+                bolt.remainingRange = 28;
+            }
+        }
+        bolt.entityData.set(APPEARANCE, appearance.ordinal());
         bolt.setPos(from);
         bolt.shoot(direction.x, direction.y, direction.z, SPEED, 0.0F);
         owner.level().addFreshEntity(bolt);
@@ -72,11 +113,25 @@ public class ChaosBolt extends ThrowableProjectile {
     }
 
     @Override protected boolean canHitEntity(Entity entity) {
-        return !(getOwner() instanceof WanderingWitch w && w.companion(entity)) && super.canHitEntity(entity);
+        return permitsTarget(entity) && !(getOwner() instanceof WanderingWitch w && w.companion(entity)) && super.canHitEntity(entity);
+    }
+
+    private boolean permitsTarget(Entity target) {
+        if (spell == Spell.CHAOS_BOLT) return permitsGuardianHit(target);
+        if (!(target instanceof LivingEntity living) || !(getOwner() instanceof LivingEntity caster)) return false;
+        if (spell == Spell.VIOLET_BLAST && caster instanceof ServerPlayer player) return AgathaMagic.canAffect(player, living);
+        return RoadMagic.enemy(caster, living);
+    }
+
+    private boolean permitsGuardianHit(Entity target) {
+        if (getOwner() instanceof WundagoreGuardian guard)
+            return target instanceof LivingEntity living && guard.canAttack(living);
+        return !guardianCast;
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(APPEARANCE, Appearance.SCARLET.ordinal());
     }
 
     @Override
@@ -110,6 +165,10 @@ public class ChaosBolt extends ThrowableProjectile {
             return;
         }
         Vec3 from = position();
+        double step = getDeltaMovement().length();
+        boolean spent = remainingRange <= step;
+        if (spent && step > 0) setDeltaMovement(getDeltaMovement().scale(remainingRange / step));
+        remainingRange -= step;
         super.tick();
         if (!(level() instanceof ServerLevel level) || !isAlive()) {
             return;
@@ -117,9 +176,9 @@ public class ChaosBolt extends ThrowableProjectile {
         Vec3 wall = HexRipples.crossing(level, from, position());
         if (wall != null) {
             strikeHex(level, wall);
-        } else if (tickCount > LIFETIME || !level.isPositionEntityTicking(BlockPos.containing(position().add(getDeltaMovement())))) {
+        } else if (spent || tickCount > LIFETIME || !level.isPositionEntityTicking(BlockPos.containing(position().add(getDeltaMovement())))) {
             // spent, or about to fly on where the world stands still, which would hold it there
-            burst(position(), getDeltaMovement().normalize().reverse(), false, false);
+            burst(position(), getDeltaMovement().normalize().reverse(), spent, false);
             discard();
         }
     }
@@ -153,7 +212,7 @@ public class ChaosBolt extends ThrowableProjectile {
         super.onHitEntity(hit);
         if (level() instanceof ServerLevel level && strike(level, hit.getEntity(), getDeltaMovement())) {
             landed = true;
-            if (getOwner() instanceof LivingEntity caster) {
+            if (spell == Spell.CHAOS_BOLT && getOwner() instanceof LivingEntity caster) {
                 Mastery.grant(caster, 2);
             }
         }
@@ -191,7 +250,7 @@ public class ChaosBolt extends ThrowableProjectile {
             Vec3 away = box.getCenter().subtract(at).multiply(1.0, 0.0, 1.0);
             hurt |= strike(level, living, away.lengthSqr() < 1.0E-4 ? getDeltaMovement() : away);
         }
-        if (hurt && !landed && owner instanceof LivingEntity caster) {
+        if (spell == Spell.CHAOS_BOLT && hurt && !landed && owner instanceof LivingEntity caster) {
             Mastery.grant(caster, 2);
         }
     }
@@ -202,13 +261,15 @@ public class ChaosBolt extends ThrowableProjectile {
      * @return whether it was hurt
      */
     private boolean strike(ServerLevel level, Entity target, Vec3 push) {
+        if (!permitsTarget(target)) return false;
         Entity owner = getOwner();
         int rank = owner instanceof LivingEntity caster ? Mastery.rank(caster) : 1;
-        float damage = 5.0F + 0.5F * Math.max(0, rank - 1);
+        float damage = spell == Spell.CHAOS_BOLT ? 5.0F + 0.5F * Math.max(0, rank - 1) : spellDamage;
         if (!target.hurtServer(level, ScarletDamageTypes.chaosBolt(level, this, owner), damage)) {
             return false;
         }
         if (target instanceof LivingEntity living) {
+            if (spell == Spell.VIOLET_BLAST) AgathaMagic.interrupt(living, level.getGameTime(), 8);
             double resistance = 1.0 - Math.min(1.0, living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
             Vec3 shove = push.multiply(1.0, 0.0, 1.0).normalize().scale(0.42 * resistance);
             living.push(shove.x, 0.08 * resistance, shove.z);
@@ -227,9 +288,9 @@ public class ChaosBolt extends ThrowableProjectile {
 
     private void burst(Vec3 at, Vec3 normal, boolean hitEntity, boolean loud) {
         Entity owner = getOwner();
-        if (owner instanceof WanderingWitch witch) witch.fx(com.yashjit.scarlet.network.WitchEffect.Kind.COVEN_BURST, at, 10);
+        if (spell == Spell.CHAOS_BOLT && owner instanceof WanderingWitch witch) witch.fx(com.yashjit.scarlet.network.WitchEffect.Kind.COVEN_BURST, at, 10);
         else Services.NETWORK.sendToTrackingAndSelf(this, new ChaosImpactPayload(at, normal, getDeltaMovement().normalize(), hitEntity,
-                owner != null ? owner.getId() : -1));
+                owner != null ? owner.getId() : -1, appearance()));
         if (loud) {
             float pitch = 1.2F + random.nextFloat() * 0.25F;
             level().playSound(null, at.x, at.y, at.z, SoundEvents.WIND_CHARGE_BURST, SoundSource.PLAYERS, 0.5F, pitch);

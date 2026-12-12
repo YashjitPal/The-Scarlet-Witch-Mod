@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "pointer=0": {
+      "model": "scarlet:block/spirit/board_0"
+    },
+    "pointer=1": {
+      "model": "scarlet:block/spirit/board_1"
+    },
+    "pointer=2": {
+      "model": "scarlet:block/spirit/board_2"
+    },
+    "pointer=3": {
+      "model": "scarlet:block/spirit/board_3"
+    },
+    "pointer=4": {
+      "model": "scarlet:block/spirit/board_4"
+    },
+    "pointer=5": {
+      "model": "scarlet:block/spirit/board_5"
+    },
+    "pointer=6": {
+      "model": "scarlet:block/spirit/board_6"
+    },
+    "pointer=7": {
+      "model": "scarlet:block/spirit/board_7"
+    },
+    "pointer=8": {
+      "model": "scarlet:block/spirit/board_8"
+    },
+    "pointer=9": {
+      "model": "scarlet:block/spirit/board_9"
+    },
+    "pointer=10": {
+      "model": "scarlet:block/spirit/board_10"
+    },
+    "pointer=11": {
+      "model": "scarlet:block/spirit/board_11"
+    },
+    "pointer=12": {
+      "model": "scarlet:block/spirit/board_12"
+    },
+    "pointer=13": {
+      "model": "scarlet:block/spirit/board_13"
+    },
+    "pointer=14": {
+      "model": "scarlet:block/spirit/board_14"
+    },
+    "pointer=15": {
+      "model": "scarlet:block/spirit/board_15"
+    },
+    "pointer=16": {
+      "model": "scarlet:block/spirit/board_16"
+    },
+    "pointer=17": {
+      "model": "scarlet:block/spirit/board_17"
+    },
+    "pointer=18": {
+      "model": "scarlet:block/spirit/board_18"
+    },
+    "pointer=19": {
+      "model": "scarlet:block/spirit/board_19"
+    },
+    "pointer=20": {
+      "model": "scarlet:block/spirit/board_20"
+    },
+    "pointer=21": {
+      "model": "scarlet:block/spirit/board_21"
+    },
+    "pointer=22": {
+      "model": "scarlet:block/spirit/board_22"
+    },
+    "pointer=23": {
+      "model": "scarlet:block/spirit/board_23"
+    },
+    "pointer=24": {
+      "model": "scarlet:block/spirit/board_24"
+    },
+    "pointer=25": {
+      "model": "scarlet:block/spirit/board_25"
+    },
+    "pointer=26": {
+      "model": "scarlet:block/spirit/board_26"
+    },
+    "pointer=27": {
+      "model": "scarlet:block/spirit/board_27"
+    }
+  }
+}

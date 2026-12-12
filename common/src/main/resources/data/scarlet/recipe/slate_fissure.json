@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:deepslate",
+    "minecraft:flint"
+  ],
+  "result": {
+    "id": "scarlet:slate_fissure",
+    "count": 1
+  }
+}

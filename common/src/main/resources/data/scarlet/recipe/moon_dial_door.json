@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dark_oak_door",
+    "minecraft:cyan_dye",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "scarlet:moon_dial_door",
+    "count": 1
+  }
+}

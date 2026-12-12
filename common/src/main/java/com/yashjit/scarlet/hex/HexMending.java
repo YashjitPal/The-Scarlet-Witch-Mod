@@ -1,5 +1,7 @@
 package com.yashjit.scarlet.hex;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yashjit.scarlet.hex.town.Terrain;
 import com.yashjit.scarlet.network.TownFormPayload;
 import com.yashjit.scarlet.platform.Services;
@@ -8,6 +10,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -42,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Something put in a gap meanwhile stays, and the gap with it. Should the Hex fall first, its town's blocks are left
  * to the town, which puts back what stood before it, and a painted block comes back as it was before it was painted.
- * Whatever is left to mend when a level is saved comes back there and then, so a crater is never saved open.
+ * Saving repairs loaded blocks immediately and keeps unloaded repairs until their chunks return.
  */
 public final class HexMending {
 
@@ -138,6 +141,18 @@ public final class HexMending {
     }
 
     public static void tick(ServerLevel level) {
+        HexData data = HexData.of(level);
+        var deferred = data.deferredMends.long2ObjectEntrySet().fastIterator();
+        while (deferred.hasNext()) {
+            var entry = deferred.next();
+            if (Terrain.isReady(level, (int) (entry.getLongKey() >> 32), (int) entry.getLongKey())) {
+                for (Gap gap : entry.getValue()) {
+                    putBack(level, gap, level.getGameTime());
+                }
+                deferred.remove();
+                data.setDirty();
+            }
+        }
         List<Mend> mends = MENDING.get(level);
         if (mends == null || mends.isEmpty()) {
             return;
@@ -183,6 +198,10 @@ public final class HexMending {
                     Gap gap = mend.gaps.get(i);
                     if (Terrain.isReady(level, gap.pos())) {
                         putBack(level, gap, now);
+                    } else {
+                        HexData data = HexData.of(level);
+                        data.deferMend(gap);
+                        data.setDirty();
                     }
                 }
             }
@@ -274,7 +293,14 @@ public final class HexMending {
      * @param kept     what was kept in it, a chest's contents or a sign's words
      * @param distance how far it was from the blast, squared
      */
-    private record Gap(BlockPos pos, BlockState state, BlockState plain, boolean town, @Nullable CompoundTag kept, double distance) {
+    record Gap(BlockPos pos, BlockState state, BlockState plain, boolean town, @Nullable CompoundTag kept, double distance) {
+        static final Codec<Gap> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BlockPos.CODEC.fieldOf("pos").forGetter(Gap::pos),
+                BlockState.CODEC.fieldOf("state").forGetter(Gap::state),
+                BlockState.CODEC.fieldOf("plain").forGetter(Gap::plain),
+                Codec.BOOL.fieldOf("town").forGetter(Gap::town),
+                CompoundTag.CODEC.optionalFieldOf("block_entity").forGetter(gap -> Optional.ofNullable(gap.kept()))
+        ).apply(i, (pos, state, plain, town, kept) -> new Gap(pos, state, plain, town, kept.orElse(null), 0)));
     }
 
     /**

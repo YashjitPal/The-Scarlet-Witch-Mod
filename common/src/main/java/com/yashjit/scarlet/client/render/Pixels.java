@@ -38,7 +38,10 @@ public final class Pixels {
         WICCAN(0xE5F8FF, 0xA2E4FF, 0x50B8FF, 0x3378EE, 0x274AB7, 0x232B72, 0x0D1633),
         AGATHA(0xFFF0E2, 0xEDD0FF, 0xD392FF, 0xA45CE3, 0x7338AF, 0x472352, 0x221329),
         TEAL(0xEDFFF7,0xB9FFE8,0x6DE9CA,0x32B6AE,0x187B80,0x194854,0x112C35),
-        GOLD(0xFFFBE0,0xFFF5BC,0xF6DE82,0xD6B462,0xA37D42,0x694C39,0x3F302F);
+        GOLD(0xFFFBE0,0xFFF5BC,0xF6DE82,0xD6B462,0xA37D42,0x694C39,0x3F302F),
+        EMBER(0xFFF3CE,0xFFD982,0xFFAD4C,0xEC7037,0xB44332,0x73322F,0x34212B),
+        ROSE(0xFFF0F1,0xFFCBE4,0xFD97C3,0xD9649B,0xA44078,0x612A61,0x321E3C),
+        VERDANT(0xEDFFCA,0xC9EE9B,0x8FD681,0x509963,0x326C53,0x23463D,0x17282A);
 
         private final int[] colors;
 
@@ -50,10 +53,28 @@ public final class Pixels {
             return style == CrownStyle.WICCAN ? WICCAN : CHAOS;
         }
 
+        public static Ramp ofBolt(com.yashjit.scarlet.entity.ChaosBolt.Appearance appearance) {
+            return switch (appearance) {
+                case SCARLET -> CHAOS;
+                case BLUE -> WICCAN;
+                case VIOLET -> AGATHA;
+                case VERDANT -> VERDANT;
+                case COVEN_TEAL -> TEAL;
+                case COVEN_GOLD -> GOLD;
+            };
+        }
+
         public static Ramp ofCaster(@Nullable Entity caster) {
+            var identity = caster instanceof com.yashjit.scarlet.entity.WanderingWitch witch ? witch.identity()
+                    : caster instanceof net.minecraft.world.entity.player.Player p ? com.yashjit.scarlet.magic.RoadWitch.worn(p) : null;
+            if (identity!=null) return ofRoad(identity);
             if (caster instanceof com.yashjit.scarlet.entity.WanderingWitch w) return w.gold() ? GOLD : TEAL;
             if (caster instanceof net.minecraft.world.entity.player.Player p && com.yashjit.scarlet.player.AgathaForm.worn(p)) return AGATHA;
             return caster instanceof LivingEntity living && CrownItem.isWiccan(living) ? WICCAN : CHAOS;
+        }
+
+        public static Ramp ofRoad(com.yashjit.scarlet.magic.RoadWitch witch) {
+            return switch(witch) { case ALICE -> EMBER; case JEN -> ROSE; case LILIA -> GOLD; case RIO -> VERDANT; };
         }
 
         public int color(int step) {
@@ -62,6 +83,11 @@ public final class Pixels {
 
         public int opaque(int step) {
             return 0xFF000000 | color(step);
+        }
+
+        public int color(int step, float alpha) {
+            float a = Math.round(Math.clamp(alpha, 0.0F, 1.0F) * 4.0F) / 4.0F;
+            return Glow.withAlpha(color(step), a);
         }
     }
     private static final float[] BAYER = {
@@ -91,8 +117,7 @@ public final class Pixels {
      * A step of the ramp at an alpha, kept to a few levels so it reads as pixel art: 1, 3/4, 1/2 and 1/4.
      */
     public static int ramp(int step, float alpha) {
-        float a = Math.round(Math.clamp(alpha, 0.0F, 1.0F) * 4.0F) / 4.0F;
-        return Glow.withAlpha(ramp(step), a);
+        return Ramp.CHAOS.color(step, alpha);
     }
 
     /**

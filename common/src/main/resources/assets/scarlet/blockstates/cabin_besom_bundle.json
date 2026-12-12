@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "scarlet:block/spirit/besoms",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "scarlet:block/spirit/besoms",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "scarlet:block/spirit/besoms",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "scarlet:block/spirit/besoms",
+      "y": 270
+    }
+  }
+}

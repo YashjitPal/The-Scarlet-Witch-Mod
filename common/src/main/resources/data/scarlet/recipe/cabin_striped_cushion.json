@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:orange_wool",
+    "minecraft:red_carpet",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "scarlet:cabin_striped_cushion",
+    "count": 1
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "fixture=moon": {
+      "model": "scarlet:block/trial_moon"
+    },
+    "fixture=moon_top": {
+      "model": "scarlet:block/trial_moon_top"
+    },
+    "fixture=moon_open": {
+      "model": "scarlet:block/trial_moon_open"
+    },
+    "fixture=moon_top_open": {
+      "model": "scarlet:block/trial_moon_top_open"
+    },
+    "fixture=invitation": {
+      "model": "scarlet:block/trial_invitation"
+    },
+    "fixture=wine": {
+      "model": "scarlet:block/trial_wine"
+    },
+    "fixture=honey": {
+      "model": "scarlet:block/trial_honey"
+    },
+    "fixture=seed": {
+      "model": "scarlet:block/trial_seed"
+    },
+    "fixture=jelly": {
+      "model": "scarlet:block/trial_jelly"
+    },
+    "fixture=oil": {
+      "model": "scarlet:block/trial_oil"
+    },
+    "fixture=vial": {
+      "model": "scarlet:block/trial_vial"
+    },
+    "fixture=sink": {
+      "model": "scarlet:block/trial_sink"
+    },
+    "fixture=antidote": {
+      "model": "scarlet:block/trial_antidote"
+    },
+    "fixture=oven": {
+      "model": "scarlet:block/trial_oven"
+    },
+    "fixture=oven_open": {
+      "model": "scarlet:block/trial_oven_open"
+    },
+    "fixture=oven_hood": {
+      "model": "scarlet:block/trial_oven_hood"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "cb",
+    " s"
+  ],
+  "key": {
+    "c": "minecraft:calcite",
+    "b": "minecraft:bone_meal",
+    "s": "minecraft:smooth_stone_slab"
+  },
+  "result": {
+    "id": "scarlet:ritual_chalk_dish",
+    "count": 1
+  }
+}

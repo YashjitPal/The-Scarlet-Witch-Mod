@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:smooth_quartz_slab",
+    "minecraft:iron_bars"
+  ],
+  "result": {
+    "id": "scarlet:coastal_oven_hood",
+    "count": 1
+  }
+}

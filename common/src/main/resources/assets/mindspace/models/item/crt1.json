@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"a":"mindspace:block/crt1","particle":"#a"},"elements":[{"from":[0,0,7.88],"to":[16,16,8.12],"faces":{"north":{"uv":[0,0,16,16],"texture":"#a"},"south":{"uv":[0,0,16,16],"texture":"#a"}},"shade":false}]}

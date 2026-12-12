@@ -119,6 +119,8 @@ public final class HexTown {
      * long one's land is given to come before another has its turn; and how often what builds there is kept loaded.
      */
     private static final int MAX_FETCHING = 2;
+    private static final int SLOW_FETCH_INTERVAL = 20;
+    private long nextSlowFetch;
     private static final int FETCH_PATIENCE = 400;
     private static final int KEEP_LOADED_INTERVAL = 10;
     /** How near a player must be to a slipping part to be shown it. */
@@ -241,7 +243,7 @@ public final class HexTown {
             Codec.INT.optionalFieldOf("home_shift", 0).forGetter(town -> town.homeShift),
             Recall.CODEC.forGetter(town -> new Recall(Optional.ofNullable(town.origin), Optional.ofNullable(town.home), town.reach,
                     town.remembered, Optional.ofNullable(town.homeLot), town.endsToSave(), town.streetLevelsToSave(), town.plannedCrossingsToSave(),
-                    new int[0], town.groundsToSave()))
+                    new int[0], town.groundsToSave(), List.copyOf(town.cottages.values())))
     ).apply(i, HexTown::load));
 
     /**
@@ -258,7 +260,8 @@ public final class HexTown {
      * @param grounds      each lot laid out as what suits its land rather than what it was zoned for, then which
      */
     private record Recall(Optional<BlockPos> origin, Optional<Vec3> home, float reach, List<TownMemory> remembered,
-                          Optional<TownPlan.HomeLot> homeLot, int[] ends, int[] streetLevels, int[] crossings, int[] gardens, int[] grounds) {
+                          Optional<TownPlan.HomeLot> homeLot, int[] ends, int[] streetLevels, int[] crossings, int[] gardens, int[] grounds,
+                          List<Cottage> cottages) {
 
         static final MapCodec<Recall> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 BlockPos.CODEC.optionalFieldOf("origin").forGetter(Recall::origin),
@@ -270,7 +273,8 @@ public final class HexTown {
                 INTS.optionalFieldOf("street_levels", new int[0]).forGetter(Recall::streetLevels),
                 INTS.optionalFieldOf("crossing_levels", new int[0]).forGetter(Recall::crossings),
                 INTS.optionalFieldOf("gardens", new int[0]).forGetter(Recall::gardens),
-                INTS.optionalFieldOf("grounds", new int[0]).forGetter(Recall::grounds)
+                INTS.optionalFieldOf("grounds", new int[0]).forGetter(Recall::grounds),
+                Cottage.CODEC.listOf().optionalFieldOf("cottages", List.of()).forGetter(Recall::cottages)
         ).apply(i, Recall::new));
     }
 
@@ -302,6 +306,7 @@ public final class HexTown {
      * of their street, laid out as what suits it instead.
      */
     private final Int2ObjectOpenHashMap<Use> grounds = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectOpenHashMap<Cottage> cottages = new Int2ObjectOpenHashMap<>();
     private final IntOpenHashSet finished = new IntOpenHashSet();
     /** Parts being built, and when they began. */
     private final Int2LongOpenHashMap started = new Int2LongOpenHashMap();
@@ -317,7 +322,9 @@ public final class HexTown {
     private final IntOpenHashSet skipped = new IntOpenHashSet();
     private final Int2ObjectLinkedOpenHashMap<Build> builds = new Int2ObjectLinkedOpenHashMap<>();
     /** Blocks to put back, each with the tick it goes at. */
-    private final ArrayDeque<long[]> takedown = new ArrayDeque<>();
+    private record Removal(long key, long tick, int lastForLot) {}
+    private final ArrayDeque<Removal> takedown = new ArrayDeque<>();
+    private final IntOpenHashSet shrinkingLots = new IntOpenHashSet();
     /** Where the wall stood the last few ticks, a ring by game time. */
     private final float[] recent = new float[SEEN_LAG + 1];
     private int recentTicks;
@@ -358,6 +365,7 @@ public final class HexTown {
     private @Nullable Leftovers leftovers;
     /** Parts out where no one is whose land the town has asked to be loaded, to build them, and when it asked. */
     private final Int2LongOpenHashMap fetching = new Int2LongOpenHashMap();
+    private final Int2LongOpenHashMap retryFetchAt = new Int2LongOpenHashMap();
     /** Where bits of the town went back this tick, by two-by-two cell, with the lowest and highest y that went. */
     private final Long2LongOpenHashMap gone = new Long2LongOpenHashMap();
 
@@ -382,6 +390,7 @@ public final class HexTown {
     private final IntOpenHashSet adopted = new IntOpenHashSet();
     private float lastRadius = -1.0F;
     private long radiusChangedAt;
+    private boolean expanded;
     /**
      * How far back from the caster the town is laid out, so that their home rises around them where they stand: right
      * in the middle of its living room.
@@ -530,6 +539,9 @@ public final class HexTown {
             town.grounds.put(id, Use.GARDEN);
         }
         int[] grounds = recall.grounds();
+        for (Cottage cottage : recall.cottages()) {
+            town.cottages.put(cottage.lot(), cottage);
+        }
         for (int k = 0; k + 1 < grounds.length; k += 2) {
             town.grounds.put(grounds[k], Use.byIndex(grounds[k + 1]));
         }
@@ -894,9 +906,9 @@ public final class HexTown {
         }
         long[] order = byHeight(blocks.toLongArray(), false);
         // after whatever was already on its way down, so the queue stays in order
-        long from = takedown.isEmpty() ? now : Math.max(now, takedown.peekLast()[1]);
+        long from = takedown.isEmpty() ? now : Math.max(now, takedown.peekLast().tick());
         for (int k = 0; k < order.length; k++) {
-            takedown.add(new long[] {order[k], from + (long) MAKE_WAY_TICKS * k / Math.max(1, order.length)});
+            takedown.add(new Removal(order[k], from + (long) MAKE_WAY_TICKS * k / Math.max(1, order.length), -1));
         }
     }
 
@@ -959,7 +971,8 @@ public final class HexTown {
             swept = true;
             IntOpenHashSet orphaned = new IntOpenHashSet();
             for (int id : byPart.keySet()) {
-                if (part(center, id) == null) {
+                // A save during teardown still owns blocks for a lot which is no longer standing.
+                if (part(center, id) == null || !finished.contains(id) && !started.containsKey(id) && !shrinkingLots.contains(id)) {
                     orphaned.add(id);
                 }
             }
@@ -969,9 +982,11 @@ public final class HexTown {
             }
         }
         if (radius != lastRadius) {
+            expanded = lastRadius >= 0.0F && radius > lastRadius;
             lastRadius = radius;
             radiusChangedAt = now;
         }
+        boolean expanding = expanded && now - radiusChangedAt < SETTLE_TICKS;
         long from = System.nanoTime();
         cutBack(level, hexCenter, seen, now);
         int budget = BUDGET;
@@ -979,18 +994,28 @@ public final class HexTown {
         long cutDone = System.nanoTime();
         STAGE_NANOS[CUTTING] += cutDone - from;
         if (now % TRIGGER_INTERVAL == 0) {
+            retryFetchAt.values().removeIf((long tick) -> tick <= now);
+            var requests = fetching.int2LongEntrySet().fastIterator();
+            while (requests.hasNext()) {
+                var request = requests.next();
+                if (now - request.getLongValue() > FETCH_PATIENCE) {
+                    retryFetchAt.put(request.getIntKey(), now + KEEP_LOADED_INTERVAL);
+                    requests.remove();
+                }
+            }
             // while the wall spreads or grows, what is built needs only fit the Hex it is growing into
             float holds = Math.max(seen, radius);
             drawnIn(level, hexCenter, holds, caster, now);
             shrinkTo(level, center, hexCenter, holds, now);
-            trigger(level, center, hexCenter, seen, radius, now);
+            // Every fourth turn still starts older lots while the edge keeps moving.
+            trigger(level, center, hexCenter, seen, radius, now, expanding && now / TRIGGER_INTERVAL % 4 != 0);
         }
         if (now % RETRY_SKIPPED == 0) {
             skipped.clear();
         }
         long triggered = System.nanoTime();
         STAGE_NANOS[STARTING] += triggered - cutDone;
-        budget = advance(level, center, hexCenter, radius <= seen + 0.01F ? seen : -1.0F, era, now, budget);
+        budget = advance(level, center, hexCenter, radius <= seen + 0.01F ? seen : -1.0F, seen, era, now, budget, expanding && now % 4 != 0);
         long advanced = System.nanoTime();
         STAGE_NANOS[PLACING] += advanced - triggered;
         restyle(level, hexCenter, era, eraFront, now, budget);
@@ -1279,7 +1304,7 @@ public final class HexTown {
      * parts it cuts through are built as far as it reaches too, and any built that way before it moved out are built
      * out to it.
      */
-    private void trigger(ServerLevel level, BlockPos center, Vec3 hexCenter, float wall, float radius, long now) {
+    private void trigger(ServerLevel level, BlockPos center, Vec3 hexCenter, float wall, float radius, long now, boolean preferEdge) {
         if (mode == HexBuild.NOTHING || wall <= 0.0F) {
             return;
         }
@@ -1294,13 +1319,32 @@ public final class HexTown {
         int starts = 0;
         // whether each chunk is loaded, as found this time round: neighboring parts share them
         Long2BooleanOpenHashMap loaded = new Long2BooleanOpenHashMap();
-        // what players can see goes up first, nearest the middle first, and then the rest
+        // Keep the plan's center-out order within each group.
         List<Part> parts = plan(center).parts();
-        List<Part> order = new ArrayList<>(parts.size());
+        List<Part> order = new ArrayList<>();
+        List<Part> visible = new ArrayList<>();
         List<Part> unseen = new ArrayList<>();
         for (Part part : parts) {
-            (watched(part) ? order : unseen).add(part);
+            int id = part.id();
+            if (started.containsKey(id) || builds.containsKey(id) || skipped.contains(id) || shrinkingLots.contains(id)
+                    || finished.contains(id) && (!partial.containsKey(id) || adopted.contains(id) || wall <= partial.get(id))
+                    || mode == HexBuild.HOME && part.kind() != Kind.HOME) {
+                continue;
+            }
+            // Even the nearest corner of this lot is outside the wall's bounding rectangle.
+            if (part.minX() > hexCenter.x + wall * HexShape.CORNER || part.maxX() + 1 < hexCenter.x - wall * HexShape.CORNER
+                    || part.minZ() > hexCenter.z + wall || part.maxZ() + 1 < hexCenter.z - wall) {
+                continue;
+            }
+            if (!watched(part)) {
+                unseen.add(part);
+            } else if (preferEdge && nearEdge(part, hexCenter, wall)) {
+                order.add(part);
+            } else {
+                visible.add(part);
+            }
         }
+        order.addAll(visible);
         order.addAll(unseen);
         for (Part part : order) {
             if (System.nanoTime() > startDeadline) {
@@ -1308,32 +1352,13 @@ public final class HexTown {
                 return;
             }
             int id = part.id();
-            if (finished.contains(id) || started.containsKey(id) || builds.containsKey(id)) {
-                if (finished.contains(id) && partial.containsKey(id) && !adopted.contains(id) && wall > partial.get(id) + 1.0F
-                        && (settled || TownPlan.fits(part, hexCenter, wall, center.getY())) && isLoaded(level, part, loaded)) {
-                    // the wall has moved out past a garden or a street's end: build it out to where the wall is now, as
-                    // soon as the wall has passed all of it, or wherever the wall comes to rest
-                    float clip = TownPlan.fits(part, hexCenter, wall, center.getY()) ? WHOLE : wall;
-                    putBackLeftovers(level, part);
-                    Survey survey = survey(level, part, hexCenter, clip);
-                    if (survey != null) {
-                        finished.remove(id);
-                        partial.remove(id);
-                        start(level, hexCenter, part, survey, clip, now);
-                        if (++starts >= STARTS_PER_TRIGGER) {
-                            return;
-                        }
-                    }
-                }
-                continue;
-            }
-            if (skipped.contains(id) || mode == HexBuild.HOME && part.kind() != Kind.HOME) {
-                continue;
-            }
             float clip = WHOLE;
             if (!TownPlan.fits(part, hexCenter, wall, center.getY())) {
                 // the caster's home goes up whole or not at all, never cut off at the wall
                 if (!settled || part.kind() == Kind.HOME || untouchedAt.get(id) == wall) {
+                    continue;
+                }
+                if (finished.contains(id) && wall <= partial.get(id) + 1.0F) {
                     continue;
                 }
                 if (!TownPlan.touches(part, hexCenter, wall, center.getY())) {
@@ -1351,38 +1376,46 @@ public final class HexTown {
             if (part.kind() == Kind.HOUSE && clip == WHOLE) {
                 // a lot waits for its street to be worked out, to be laid near its height
                 Part street = frontStreet(center, part);
-                if (street != null && laidStretch(street) == null && !isLoaded(level, street, loaded)) {
-                    fetch(level, street, now);
-                    continue;
+                if (street != null && laidStretch(street) == null) {
+                    if (!isLoaded(level, street, loaded)) {
+                        fetch(level, street, now);
+                        continue;
+                    }
+                    fetching.remove(street.id());
                 }
             }
             putBackLeftovers(level, part);
-            Survey survey = survey(level, part, hexCenter, clip);
-            if (survey == null && part.kind() == Kind.HOUSE && !grounds.containsKey(id)) {
-                // land a house won't go on is still the town's, laid out as what suits it, or failing that a garden, as
-                // much of it as will take one
-                Use suits = groundsFor(level, hexCenter, part);
-                grounds.put(id, suits);
-                survey = survey(level, part, hexCenter, clip);
-                if (survey == null && suits != Use.GARDEN) {
-                    grounds.put(id, Use.GARDEN);
-                    survey = survey(level, part, hexCenter, clip);
-                }
-                if (survey == null) {
-                    grounds.remove(id);
-                } else {
-                    changed = true;
-                }
-            }
+            Survey survey = surveyLot(level, part, hexCenter, clip);
             if (survey == null) {
                 skipped.add(id);
                 continue;
             }
+            finished.remove(id);
             start(level, hexCenter, part, survey, clip, now);
             if (++starts >= STARTS_PER_TRIGGER) {
                 return;
             }
         }
+    }
+
+    private @Nullable Survey surveyLot(ServerLevel level, Part part, Vec3 hexCenter, float clip) {
+        Survey survey = survey(level, part, hexCenter, clip);
+        if (survey != null || clip != WHOLE || part.kind() != Kind.HOUSE || grounds.containsKey(part.id())) {
+            return survey;
+        }
+        Use suits = groundsFor(level, hexCenter, part);
+        grounds.put(part.id(), suits);
+        survey = survey(level, part, hexCenter, clip);
+        if (survey == null && suits != Use.GARDEN) {
+            grounds.put(part.id(), Use.GARDEN);
+            survey = survey(level, part, hexCenter, clip);
+        }
+        if (survey == null) {
+            grounds.remove(part.id());
+        } else {
+            changed = true;
+        }
+        return survey;
     }
 
     /**
@@ -1396,10 +1429,13 @@ public final class HexTown {
         // what already stands here and is made over rather than cleared: any building on a lot, and the part of one
         // that a street or the square has to go around; in an orchard, the trees on a plot too, turned to fruit trees.
         // The caster's home is made of whatever house, or ruin of one, stands on its lot, finished around it.
-        java.util.function.LongPredicate inFootprint = column -> survey.index(part, BlockPos.getX(column), BlockPos.getZ(column)) >= 0
-                && within(hexCenter, clip, BlockPos.of(column));
+        java.util.function.LongPredicate inFootprint = column -> {
+            int index = survey.index(part, BlockPos.getX(column), BlockPos.getZ(column));
+            return index >= 0 && (survey.cottage() == null || !survey.isBlocked(index)) && within(hexCenter, clip, BlockPos.of(column));
+        };
         boolean homeLot = part.kind() == Kind.HOME;
-        LongOpenHashSet buildings = homeLot
+        boolean resumingCottage = cottages.containsKey(part.id());
+        LongOpenHashSet buildings = resumingCottage ? new LongOpenHashSet() : homeLot
                 ? Restyle.home(level, part.minX(), part.minZ(), part.maxX(), part.maxZ(), survey.ground(), inFootprint, built::containsKey)
                 : Restyle.buildings(level, part.minX(), part.minZ(), part.maxX(), part.maxZ(), survey.ground(), inFootprint, built::containsKey);
         LongOpenHashSet trees = mode == HexBuild.ORCHARD && part.kind() == Kind.HOUSE
@@ -1408,9 +1444,14 @@ public final class HexTown {
         LongOpenHashSet standing = new LongOpenHashSet(buildings);
         standing.addAll(trees);
         boolean[] occupied = new boolean[survey.columns().length];
-        for (long key : standing) {
+        var buildingBlocks = standing.iterator();
+        while (buildingBlocks.hasNext()) {
+            long key = buildingBlocks.nextLong();
             int index = survey.index(part, BlockPos.getX(key), BlockPos.getZ(key));
-            if (index >= 0) {
+            if (BlockPos.getY(key) > survey.excavationTop(index)) {
+                // A building above the tunnel keeps its foundation and everything supporting it.
+                buildingBlocks.remove();
+            } else if (index >= 0) {
                 occupied[index] = true;
             }
         }
@@ -1454,8 +1495,16 @@ public final class HexTown {
         List<Piece> clearing = new ArrayList<>();
         for (long key : blocksOf(part.id())) {
             Built block = built.get(key);
-            if (block != null && block.role() != Role.CLEAR && block.role() != Role.PRESERVE && !planned.contains(key)) {
-                clearing.add(new Piece(BlockPos.of(key), Role.CLEAR, 0, AIR, 0, 0));
+            if (block == null) {
+                continue;
+            }
+            BlockPos pos = BlockPos.of(key);
+            int index = survey.index(part, pos.getX(), pos.getZ());
+            if (pos.getY() > survey.excavationTop(index) || survey.cottage() != null && survey.isBlocked(index)) {
+                // An earlier cut or garden may have occupied the hillside or bank before expansion.
+                clearing.add(new Piece(pos, Role.PRESERVE, 0, AIR, 0, 0));
+            } else if (block.role() != Role.CLEAR && block.role() != Role.PRESERVE && !planned.contains(key)) {
+                clearing.add(new Piece(pos, Role.CLEAR, 0, AIR, 0, 0));
             }
         }
         int top = survey.ground();
@@ -1469,7 +1518,12 @@ public final class HexTown {
                     continue;
                 }
                 BlockPos.MutableBlockPos pos = at.mutable();
-                for (int y = column.top(); y > Math.min(column.surface(), survey.ground()); y--) {
+                int clearTo = column.surface() == Terrain.NO_GROUND ? survey.ground() : Math.min(column.surface(), survey.ground());
+                int clearFrom = Math.min(column.top(), survey.excavationTop(index));
+                if (survey.profile() != null && (survey.profile().bridged(a) || survey.profile().spans()[a] == Streets.Span.TUNNEL)) {
+                    clearTo = survey.profile().levels()[a];
+                }
+                for (int y = clearFrom; y > clearTo; y--) {
                     pos.setY(y);
                     long key = pos.asLong();
                     BlockState state = level.getBlockState(pos);
@@ -1539,6 +1593,8 @@ public final class HexTown {
         build.cars.addAll(blueprint.cars());
         if (adopted) {
             this.adopted.add(part.id());
+        } else if (survey.cottage() != null) {
+            cottages.put(part.id(), survey.cottage());
         }
         builds.put(part.id(), build);
         started.put(part.id(), now);
@@ -1631,6 +1687,11 @@ public final class HexTown {
             Survey survey = survey(level, part, hexCenter, clip);
             int ground = levels.getOrDefault(id, survey != null ? survey.ground() : center.getY());
             Survey leveled = survey != null ? survey.at(ground) : Survey.flat(ground, part);
+            if (leveled.cottage() != null || leveled.profile() != null && Arrays.asList(leveled.profile().spans()).contains(Streets.Span.TUNNEL)) {
+                // Rebuild the excavation schedule and its building exclusions for unfinished tunnels.
+                start(level, hexCenter, part, leveled, clip, started.get(id));
+                continue;
+            }
             Blueprint blueprint = blueprint(part, leveled, clip != WHOLE, new boolean[leveled.columns().length],
                     other -> levelOf(level, hexCenter, other));
             List<Piece> pieces = blueprint.schedule();
@@ -1645,7 +1706,7 @@ public final class HexTown {
      * @param wall where the wall stands, past which nothing more is put down; less than 0 while it spreads or grows,
      *             as everything building then fit inside it when it began
      */
-    private int advance(ServerLevel level, BlockPos center, Vec3 hexCenter, float wall, Era era, long now, int budget) {
+    private int advance(ServerLevel level, BlockPos center, Vec3 hexCenter, float wall, float seen, Era era, long now, int budget, boolean preferEdge) {
         resume(level, center, hexCenter, now);
         if (now % KEEP_LOADED_INTERVAL == 0) {
             // what builds where no one is stays loaded until it is done
@@ -1653,10 +1714,30 @@ public final class HexTown {
                 keepLoaded(level, build.part);
             }
         }
+        if (preferEdge) {
+            budget = placeDue(level, hexCenter, wall, seen, era, now, budget, true);
+        }
+        return placeDue(level, hexCenter, wall, seen, era, now, budget, false);
+    }
+
+    private static boolean nearEdge(Part part, Vec3 center, float wall) {
+        return HexShape.level(center, 1.0F, part.centerX(), part.centerZ()) >= wall - TownPlan.STREET_PERIOD;
+    }
+
+    private int placeDue(ServerLevel level, Vec3 hexCenter, float wall, float seen, Era era, long now, int budget, boolean edgeOnly) {
+        Long2BooleanOpenHashMap loaded = new Long2BooleanOpenHashMap();
         Iterator<Build> iterator = builds.values().iterator();
         while (iterator.hasNext() && budget > 0 && !outOfTime()) {
             Build build = iterator.next();
+            if (edgeOnly && !(watched(build.part) && nearEdge(build.part, hexCenter, seen))) {
+                continue;
+            }
             long elapsed = now - build.start;
+            if (!isLoaded(level, build.part, loaded)) {
+                fetch(level, build.part, now);
+                continue;
+            }
+            fetching.remove(build.part.id());
             if (build.part.kind() == Kind.HOME) {
                 announce(level, build, elapsed, era);
             }
@@ -1746,6 +1827,11 @@ public final class HexTown {
         if (piece.role() == Role.CLEAR) {
             return clear(level, build.part.id(), pos);
         }
+        if (piece.role() == Role.PRESERVE) {
+            long key = pos.asLong();
+            Built entry = built.get(key);
+            return entry != null && entry.part() == build.part.id() && restore(level, key, entry);
+        }
         if (piece.stage() == MAKEOVER) {
             return makeOver(level, build, piece, era);
         }
@@ -1759,7 +1845,9 @@ public final class HexTown {
         long key = pos.asLong();
         BlockState current = level.getBlockState(pos);
         Built existing = built.get(key);
-        if (existing == null && !Terrain.isReplaceable(current)) {
+        boolean wetPier = (piece.role() == Role.BRIDGE_PIER || piece.role() == Role.LANE_PIER)
+                && (current.liquid() || current.is(BlockTags.ICE));
+        if (existing == null && !wetPier && !Terrain.isReplaceable(current)) {
             // something that isn't the town's or open land stands here now; leave it be
             return false;
         }
@@ -1984,7 +2072,9 @@ public final class HexTown {
                     ? at.relative(hanging.getDirection().getOpposite()) : at;
             int index = survey.index(part, on.getX(), on.getZ());
             int own = survey.index(part, at.getX(), at.getZ());
-            if (index >= 0 && occupied[index] || own >= 0 && occupied[own]) {
+            if (at.getY() > survey.excavationTop(own) || on.getY() > survey.excavationTop(index)
+                    || index >= 0 && occupied[index] || own >= 0 && occupied[own]
+                    || survey.cottage() != null && (survey.isBlocked(index) || survey.isBlocked(own))) {
                 continue;
             }
             TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
@@ -2139,14 +2229,16 @@ public final class HexTown {
         long asked = fetching.getOrDefault(part.id(), Long.MIN_VALUE);
         if (asked == Long.MIN_VALUE) {
             // making new land is hard work for the server: only so much at once, and only while it has time to spare
-            if (fetching.size() >= MAX_FETCHING || !Hexes.hasRoomToLoad()) {
+            if (fetching.size() >= MAX_FETCHING || retryFetchAt.containsKey(part.id())) {
                 return;
             }
+            if (!Hexes.hasRoomToLoad()) {
+                if (!fetching.isEmpty() || now < nextSlowFetch) {
+                    return;
+                }
+                nextSlowFetch = now + SLOW_FETCH_INTERVAL;
+            }
             fetching.put(part.id(), now);
-        } else if (now - asked > FETCH_PATIENCE) {
-            // its land never came; another's turn, and its own again later
-            fetching.remove(part.id());
-            return;
         }
         keepLoaded(level, part);
     }
@@ -2213,7 +2305,7 @@ public final class HexTown {
         // only a Hex drawn in leaves anything not fitting it
         boolean shrunk = radius < shrunkTo;
         shrunkTo = radius;
-        if (!shrunk || finished.isEmpty() && builds.isEmpty()) {
+        if (!shrunk || finished.isEmpty() && builds.isEmpty() && started.isEmpty()) {
             return;
         }
         for (Part part : plan(center).parts()) {
@@ -2242,8 +2334,12 @@ public final class HexTown {
             adopted.remove(id);
             // from the wall inward, over a moment
             Sweep order = Sweep.sorted(blocksOf(id), hexCenter, false, 0.0F);
+            if (order.order.length > 0) {
+                shrinkingLots.add(id);
+            }
             for (int k = 0; k < order.order.length; k++) {
-                takedown.add(new long[] {order.order[k], now + (long) TAKEDOWN_TICKS * k / Math.max(1, order.order.length)});
+                takedown.add(new Removal(order.order[k], now + (long) TAKEDOWN_TICKS * k / order.order.length,
+                        k + 1 == order.order.length ? id : -1));
             }
             changed = true;
         }
@@ -2253,8 +2349,12 @@ public final class HexTown {
         if (takedown.isEmpty()) {
             return budget;
         }
-        while (!takedown.isEmpty() && budget > 0 && takedown.peek()[1] <= now && !outOfTime()) {
-            long key = takedown.poll()[0];
+        while (!takedown.isEmpty() && budget > 0 && takedown.peek().tick() <= now && !outOfTime()) {
+            Removal removal = takedown.remove();
+            if (removal.lastForLot() != -1) {
+                shrinkingLots.remove(removal.lastForLot());
+            }
+            long key = removal.key();
             Built built = this.built.get(key);
             if (built != null && restore(level, key, built)) {
                 budget--;
@@ -2423,6 +2523,7 @@ public final class HexTown {
         builds.clear();
         started.clear();
         takedown.clear();
+        shrinkingLots.clear();
         // bottom up, so plants come back onto their ground
         for (long key : byHeight(built.keySet().toLongArray(), true)) {
             Built entry = built.get(key);
@@ -2862,6 +2963,7 @@ public final class HexTown {
         int[] land = new int[columns.length];
         int count = 0;
         int inside = 0;
+        boolean wet = false;
         for (int b = 0; b < depth; b++) {
             for (int a = 0; a < width; a++) {
                 BlockPos at = frame.at(a, b, 0);
@@ -2871,12 +2973,17 @@ public final class HexTown {
                 inside++;
                 Terrain.Column column = column(level, at.getX(), at.getZ());
                 columns[b * width + a] = column;
+                wet |= column.water() > 0;
                 if (column.isLand(SHALLOW)) {
                     land[count++] = column.surface();
                 }
             }
         }
         boolean road = graded(part) || part.kind() == Kind.CROSSING;
+        Cottage saved = cottages.get(part.id());
+        if (saved != null && clip == WHOLE) {
+            return saved.survey(levels.get(part.id()), columns, width);
+        }
         Use suits = clip == WHOLE ? grounds.get(part.id()) : null;
         boolean forgiving = part.kind().isStreet() || clip != WHOLE || suits != null;
         if (count == 0 && !road) {
@@ -2888,16 +2995,38 @@ public final class HexTown {
         boolean[] blocked = new boolean[columns.length];
         if (road) {
             // laid along the land, over a drop or water and through a hill: only what can't be broken is left alone
-            int unbreakable = 0;
-            for (int index = 0; index < columns.length; index++) {
-                Terrain.Column column = columns[index];
-                blocked[index] = column == null || column.untouchable();
-                unbreakable += column != null && column.untouchable() ? 1 : 0;
-            }
-            if (inside == 0 || unbreakable * 2 > inside) {
+            if (inside == 0) {
                 return null;
             }
             Streets.Profile profile = graded(part) ? profile(level, hexCenter, part, columns) : crossingProfile(level, hexCenter, part, columns);
+            int unbreakable = 0;
+            for (int index = 0; index < columns.length; index++) {
+                Terrain.Column column = columns[index];
+                if (column == null) {
+                    blocked[index] = true;
+                    continue;
+                }
+                int a = index % width;
+                if (profile.spans()[a] == Streets.Span.TUNNEL) {
+                    // The surface scan can see protected blocks above a tunnel and miss ones buried inside it.
+                    BlockPos.MutableBlockPos pos = frame.at(a, index / width, 0).mutable();
+                    for (int y = profile.levels()[a]; y <= profile.excavationTop(a); y++) {
+                        pos.setY(y);
+                        if (Terrain.isUntouchable(level, pos, level.getBlockState(pos))) {
+                            blocked[index] = true;
+                            break;
+                        }
+                    }
+                } else {
+                    blocked[index] = column.untouchable();
+                }
+                if (blocked[index]) {
+                    unbreakable++;
+                }
+            }
+            if (unbreakable * 2 > inside) {
+                return null;
+            }
             return new Survey(graded(part) ? ground : profile.levels()[0], columns, blocked, width, profile, null);
         }
         if (suits == Use.TERRACES) {
@@ -2912,6 +3041,11 @@ public final class HexTown {
         }
         boolean pond = suits == Use.POND;
         int[] sidewalk = part.kind() == Kind.HOUSE && clip == WHOLE && suits == null ? sidewalk(level, hexCenter, part) : null;
+        boolean residential = mode == HexBuild.TOWN && part.kind() == Kind.HOUSE && !forgiving
+                && !started.containsKey(part.id()) && zoning().getOrDefault(part.id(), Use.HOUSE) == Use.HOUSE;
+        if (residential && wet) {
+            return sidewalk == null ? null : cottageSite(level, part, frame, columns, sidewalk);
+        }
         if (sidewalk != null) {
             // laid near its street's height, for its front to come down to the sidewalk, or up to it, in a few steps:
             // anything but a house within a step of it. Where the land won't have that, as it was
@@ -2921,13 +3055,49 @@ public final class HexTown {
             if (near != ground && fits(columns, width, depth, near, inside, forgiving, false, blocked)) {
                 return new Survey(near, columns, blocked, width, null, sidewalk);
             }
-            if (Math.abs(ground - at) > UNREACHABLE) {
-                // its street goes by far over it, on a bridge, or far under it, in a cutting: nothing on it could be come
-                // to, so it is laid out as a garden instead
-                return null;
+        }
+        if ((sidewalk == null || Math.abs(ground - sidewalk[width / 2]) <= UNREACHABLE)
+                && fits(columns, width, depth, ground, inside, forgiving, pond, blocked)) {
+            return new Survey(ground, columns, blocked, width, null, sidewalk);
+        }
+        return residential && sidewalk != null ? cottageSite(level, part, frame, columns, sidewalk) : null;
+    }
+
+    private @Nullable Survey cottageSite(ServerLevel level, Part part, Frame frame, Terrain.Column[] columns, int[] sidewalk) {
+        int width = part.width();
+        int bestCost = Integer.MAX_VALUE;
+        int bestGround = 0;
+        int bestLeft = -1;
+        for (int left = 0; left + Houses.COTTAGE_WIDTH <= width; left++) {
+            int street = sidewalk[left + Houses.COTTAGE_WIDTH / 2];
+            Houses.Front front = new Houses.Front(street);
+            for (int ground = street - Houses.FRONT_DROP; ground <= street + Houses.FRONT_RISE; ground++) {
+                int cost = 0;
+                for (int b = 0; b < Houses.COTTAGE_DEPTH && cost < bestCost; b++) {
+                    int row = front.row(b, ground);
+                    for (int a = left; a < left + Houses.COTTAGE_WIDTH; a++) {
+                        Terrain.Column column = columns[b * width + a];
+                        if (!column.isLand(0) || column.untouchable() || column.surface() - row > MAX_CUT || row - column.surface() > MAX_FILL) {
+                            cost = Integer.MAX_VALUE;
+                            break;
+                        }
+                        cost += Math.abs(row - column.surface());
+                    }
+                }
+                if (cost < bestCost) {
+                    bestCost = cost;
+                    bestLeft = left;
+                    bestGround = ground;
+                }
             }
         }
-        return fits(columns, width, depth, ground, inside, forgiving, pond, blocked) ? new Survey(ground, columns, blocked, width, null, sidewalk) : null;
+        if (bestLeft < 0) {
+            return null;
+        }
+        int middle = bestLeft + Houses.COTTAGE_WIDTH / 2;
+        int b = Houses.COTTAGE_DEPTH / 2;
+        boolean sandy = seen(level, frame.at(middle, b, columns[b * width + middle].surface())).is(BlockTags.SAND);
+        return new Cottage(part.id(), bestLeft, sidewalk[middle], sandy).survey(bestGround, columns, width);
     }
 
     /**
@@ -3149,14 +3319,16 @@ public final class HexTown {
         int[] heights = new int[size];
         Arrays.fill(heights, at);
         Streets.Span[] spans = spans(columns, size, part.depth(), heights);
-        // a crossing is carried one way all over, by however most of it is
-        int bridges = 0;
+        // Keep individual bridge slices so a stream across one side of a junction stays open.
         int tunnels = 0;
         for (Streets.Span span : spans) {
-            bridges += span == Streets.Span.BRIDGE ? 1 : 0;
             tunnels += span == Streets.Span.TUNNEL ? 1 : 0;
         }
-        Arrays.fill(spans, bridges * 2 > size ? Streets.Span.BRIDGE : tunnels * 2 > size ? Streets.Span.TUNNEL : Streets.Span.LAND);
+        for (int a = 0; a < size; a++) {
+            if (spans[a] != Streets.Span.BRIDGE) {
+                spans[a] = tunnels * 2 > size ? Streets.Span.TUNNEL : Streets.Span.LAND;
+            }
+        }
         return new Streets.Profile(heights, spans, at, at);
     }
 
@@ -3546,19 +3718,25 @@ public final class HexTown {
             int cells = 0;
             int deep = 0;
             int high = 0;
+            boolean channel = false;
             for (int b = 0; b < depth; b++) {
                 Terrain.Column column = columns[b * length + a];
                 if (column == null) {
                     continue;
                 }
                 cells++;
+                if (column.water() > 0 && b > 0 && b < depth - 1) {
+                    int index = b * length + a;
+                    channel |= wet(columns[index - length]) || wet(columns[index + length])
+                            || a > 0 && wet(columns[index - 1]) || a + 1 < length && wet(columns[index + 1]);
+                }
                 if (column.surface() == Terrain.NO_GROUND || column.water() > 0 || levels[a] - column.surface() > MAX_FILL) {
                     deep++;
                 } else if (column.surface() >= levels[a] + Streets.TUNNEL_HEIGHT + 2) {
                     high++;
                 }
             }
-            spans[a] = deep * 2 > cells ? Streets.Span.BRIDGE : high * 2 > cells ? Streets.Span.TUNNEL : Streets.Span.LAND;
+            spans[a] = channel || deep * 2 > cells ? Streets.Span.BRIDGE : high * 2 > cells ? Streets.Span.TUNNEL : Streets.Span.LAND;
         }
         for (int a = 0; a < length; ) {
             if (spans[a] != Streets.Span.TUNNEL) {
@@ -3578,6 +3756,10 @@ public final class HexTown {
         return spans;
     }
 
+    private static boolean wet(Terrain.@Nullable Column column) {
+        return column != null && column.water() > 0;
+    }
+
     /** The street, crossing or stretch, in the plan at a column, other than the one given. */
     private @Nullable Part streetAt(BlockPos center, BlockPos at, Part not) {
         for (Part other : plan(center).parts()) {
@@ -3590,6 +3772,7 @@ public final class HexTown {
     }
 
     private void forgetLevel(int id) {
+        cottages.remove(id);
         levels.remove(id);
         ends.remove(id);
         streetLevels.remove(id);
@@ -3660,6 +3843,7 @@ public final class HexTown {
         return switch (part.kind()) {
             case HOME -> Houses.anchor(frame, ground, heights, random, homes);
             case HOUSE -> cutThrough ? Houses.garden(frame, ground, heights, random)
+                    : survey.cottage() != null ? survey.cottage().build(frame, survey, random)
                     : grounds.containsKey(part.id()) ? grounds(grounds.get(part.id()), frame, survey, random)
                     : lot(part, frame, ground, heights, random, survey.sidewalk());
             case SQUARE -> Streets.square(frame, part.width(), part.depth(), ground, heights, random);
@@ -3937,7 +4121,11 @@ public final class HexTown {
      * @param sidewalk how high the sidewalk past each column of a lot's front is laid, for one with a street before it
      */
     private record Survey(int ground, Terrain.@Nullable Column[] columns, boolean[] blocked, int width, Streets.@Nullable Profile profile,
-                          int @Nullable [] sidewalk) {
+                          int @Nullable [] sidewalk, @Nullable Cottage cottage) {
+
+        Survey(int ground, Terrain.@Nullable Column[] columns, boolean[] blocked, int width, Streets.@Nullable Profile profile, int @Nullable [] sidewalk) {
+            this(ground, columns, blocked, width, profile, sidewalk, null);
+        }
 
         /** How far down a column no ground was found under is taken to go: deep enough to be capped over, not filled. */
         private static final int BOTTOMLESS = 64;
@@ -3948,7 +4136,7 @@ public final class HexTown {
         }
 
         Survey at(int ground) {
-            return new Survey(ground, columns, blocked, width, profile, sidewalk);
+            return new Survey(ground, columns, blocked, width, profile, sidewalk, cottage);
         }
 
         /**
@@ -3972,6 +4160,10 @@ public final class HexTown {
             return index >= 0 && index < blocked.length && blocked[index];
         }
 
+        int excavationTop(int index) {
+            return profile == null || index < 0 ? Integer.MAX_VALUE : profile.excavationTop(index % width);
+        }
+
         boolean isBlocked(Part part, BlockPos pos) {
             int index = index(part, pos.getX(), pos.getZ());
             return index >= 0 && isBlocked(index);
@@ -3990,6 +4182,29 @@ public final class HexTown {
             int b = dx * back.getStepX() + dz * back.getStepZ();
             int index = b * width + a;
             return a >= 0 && a < width && b >= 0 && index < blocked.length ? index : -1;
+        }
+    }
+
+    private record Cottage(int lot, int left, int sidewalk, boolean sandy) {
+        static final Codec<Cottage> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("lot").forGetter(Cottage::lot),
+                Codec.intRange(0, TownPlan.LOT_WIDTH - Houses.COTTAGE_WIDTH).fieldOf("left").forGetter(Cottage::left),
+                Codec.INT.fieldOf("sidewalk").forGetter(Cottage::sidewalk),
+                Codec.BOOL.fieldOf("sandy").forGetter(Cottage::sandy)
+        ).apply(i, Cottage::new));
+
+        Survey survey(int ground, Terrain.Column[] columns, int width) {
+            boolean[] blocked = new boolean[columns.length];
+            Arrays.fill(blocked, true);
+            for (int b = 0; b < Houses.COTTAGE_DEPTH; b++) {
+                Arrays.fill(blocked, b * width + left, b * width + left + Houses.COTTAGE_WIDTH, false);
+            }
+            return new Survey(ground, columns, blocked, width, null, null, this);
+        }
+
+        Blueprint build(Frame frame, Survey survey, RandomSource random) {
+            Frame shifted = new Frame(frame.at(left, 0, 0), frame.front());
+            return Houses.cottage(shifted, survey.ground(), (a, b) -> survey.height(a + left, b), sidewalk, sandy, random);
         }
     }
 

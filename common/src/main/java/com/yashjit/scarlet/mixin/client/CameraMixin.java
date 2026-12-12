@@ -1,6 +1,7 @@
 package com.yashjit.scarlet.mixin.client;
 
 import com.yashjit.scarlet.client.fx.DreamFx;
+import com.yashjit.scarlet.client.fx.MindspacePassage;
 import com.yashjit.scarlet.client.hex.Ejections;
 import com.yashjit.scarlet.client.hex.Founding;
 import com.yashjit.scarlet.entity.ParkedCar;
@@ -28,6 +29,17 @@ abstract class CameraMixin {
 
     @Shadow
     private Entity entity;
+
+    @Shadow private boolean detached;
+
+    @Inject(method = "alignWithEntity", at = @At("TAIL"))
+    private void scarlet$enterMindspace(float partial, CallbackInfo ci) {
+        var shot = MindspacePassage.shot(entity, partial);
+        if (shot == null) return;
+        detached = true;
+        setRotation(shot.yaw(), shot.pitch());
+        setPosition(shot.position());
+    }
 
     @Shadow
     protected abstract void setRotation(float yRot, float xRot);

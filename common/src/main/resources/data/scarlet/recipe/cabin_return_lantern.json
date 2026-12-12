@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:lantern",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "scarlet:cabin_return_lantern",
+    "count": 1
+  }
+}

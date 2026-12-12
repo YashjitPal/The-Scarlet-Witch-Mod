@@ -2,10 +2,17 @@ package com.yashjit.scarlet.client.costume;
 
 import com.yashjit.scarlet.Scarlet;
 import com.yashjit.scarlet.client.anim.Ease;
+import com.yashjit.scarlet.client.hex.Outfits;
+import com.yashjit.scarlet.hex.Era;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemDisplayContext;
 import com.yashjit.scarlet.config.ScarletClientConfig;
 import com.yashjit.scarlet.platform.Services;
 import com.yashjit.scarlet.player.ScarletPlayerData;
 import com.yashjit.scarlet.player.Speed;
+import com.yashjit.scarlet.player.SpeedAppearance;
+import com.yashjit.scarlet.player.SpeedAppearance.Outfit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -19,6 +26,8 @@ public final class SpeedLook {
     private static final Identifier SLIM = Scarlet.id("textures/entity/costume/speed_slim.png");
 
     public interface Pose {
+        SpeedAppearance scarlet$speedAppearance();
+        void scarlet$setSpeedAppearance(SpeedAppearance appearance);
         void scarlet$setSpeed(float goggles, float reach, float stride, boolean dressed);
         float scarlet$goggles();
         float scarlet$goggleReach();
@@ -28,12 +37,19 @@ public final class SpeedLook {
 
     private SpeedLook() {}
 
-    public static Identifier texture(boolean slim) {
+    public static Identifier texture(Player wearer, Outfit outfit, boolean slim, float partialTick) {
+        if (outfit != Outfit.CLASSIC) return Scarlet.id("textures/entity/costume/speed/" + outfit.getSerializedName()
+                + (slim ? "_slim" : "") + ".png");
+        Era era = Outfits.wornEra(wearer, partialTick);
+        if (era != null) return Outfits.twinSuit("tommy", era, slim);
         return slim ? SLIM : WIDE;
     }
 
     public static boolean dressed(Player player) {
-        return Speed.wearsGoggles(player) && Services.PLAYER_DATA.get(player).speedSuit() && !player.isSpectator();
+        if (!Speed.wearsGoggles(player) || player.isSpectator()) return false;
+        ScarletPlayerData data = Services.PLAYER_DATA.get(player);
+        float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        return data.speedSuit() && phase(player, data, partial) >= 0.46F;
     }
 
     private static float phase(Player player, ScarletPlayerData data, float partialTick) {
@@ -44,15 +60,23 @@ public final class SpeedLook {
     public static void extract(Avatar avatar, AvatarRenderState state, float partialTick) {
         Pose pose = (Pose) state;
         if (!(avatar instanceof Player player) || !Speed.wearsGoggles(player) || player.isSpectator()) {
+            pose.scarlet$setSpeedAppearance(SpeedAppearance.DEFAULT);
             pose.scarlet$setSpeed(0, 0, 0, false);
             return;
         }
         ScarletPlayerData data = Services.PLAYER_DATA.get(player);
+        Era era = Outfits.wornEra(player, partialTick);
+        pose.scarlet$setSpeedAppearance(SpeedAppearance.of(player));
+        if (era != null && !state.headItem.isEmpty()) {
+            var goggles = player.getItemBySlot(EquipmentSlot.HEAD).copy();
+            goggles.set(DataComponents.ITEM_MODEL, Scarlet.id("goggles/" + era.getSerializedName()));
+            Minecraft.getInstance().getItemModelResolver().updateForLiving(state.headItem, goggles, ItemDisplayContext.HEAD, player);
+        }
         float phase = phase(player, data, partialTick);
         float slide = Ease.inOutCubic((phase - 0.32F) / 0.38F);
         float stride = data.gogglesDown() && player.isSprinting() && !player.isPassenger() && !player.isInWater()
                 && !player.isFallFlying() && !player.getAbilities().flying ? Math.min(1, state.walkAnimationSpeed) : 0;
-        pose.scarlet$setSpeed(data.gogglesDown() ? slide : 1 - slide, Ease.pulse(phase, 0.04F, 0.98F), stride, data.speedSuit());
+        pose.scarlet$setSpeed(data.gogglesDown() ? slide : 1 - slide, Ease.pulse(phase, 0.04F, 0.98F), stride, data.speedSuit() && phase >= 0.46F);
     }
 
     public static float firstPersonReach() {
@@ -61,6 +85,12 @@ public final class SpeedLook {
         if (player == null || !Speed.wearsGoggles(player)) return 0;
         float phase = phase(player, Services.PLAYER_DATA.get(player), mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         return Ease.pulse(phase, 0.04F, 0.98F);
+    }
+
+    public static float spin(Player player, float partialTick) {
+        if (!Speed.wearsGoggles(player) || !player.isAlive() || player.isSpectator()) return 0;
+        float phase = phase(player, Services.PLAYER_DATA.get(player), partialTick);
+        return phase < 1 ? Ease.inOutCubic(phase) : 0;
     }
 
     public static void pose(PlayerModel model, AvatarRenderState state) {

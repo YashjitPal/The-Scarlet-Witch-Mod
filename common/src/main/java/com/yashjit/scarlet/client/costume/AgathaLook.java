@@ -1,6 +1,7 @@
 package com.yashjit.scarlet.client.costume;
 
 import com.yashjit.scarlet.Scarlet;
+import com.yashjit.scarlet.client.anim.CastPoseState;
 import com.yashjit.scarlet.client.platform.ClientPlatform;
 import com.yashjit.scarlet.player.AgathaForm;
 import java.util.EnumMap;
@@ -89,9 +90,11 @@ public final class AgathaLook extends PlayerModel {
                                 .addBox(-2.5F, 0, -2.5F, 5, 7, 5),
                         PartPose.offsetAndRotation(sign * 0.5F, -0.6F, 0, 0, 0, -sign * 0.09F));
             } else {
-                root.getChild("body").addOrReplaceChild("train_" + sign,
-                        CubeListBuilder.create().texOffs(22, 78).addBox(-2.5F, 0, -0.5F, 5, 12, 1),
+                PartDefinition train = root.getChild("body").addOrReplaceChild("train_" + sign,
+                        CubeListBuilder.create().texOffs(22, 78).addBox(-2.5F, 0, -0.5F, 5, 6, 1),
                         PartPose.offsetAndRotation(sign * 2.15F, 11.0F, 3, 0.24F, sign * 0.14F, -sign * 0.10F));
+                train.addOrReplaceChild("hem", CubeListBuilder.create().texOffs(50, 78)
+                        .addBox(-2.5F, 0, -0.5F, 5, 6, 1), PartPose.offset(0, 6, 0));
                 leg.addOrReplaceChild("overdress", CubeListBuilder.create().texOffs(0, 92).addBox(-2.5F, 0, -2.5F, 5, 10, 5),
                         PartPose.offsetAndRotation(sign * 0.44F, -0.55F, 0, 0, 0, -sign * 0.10F));
                 var arm = root.getChild(sign < 0 ? "right_arm" : "left_arm");
@@ -174,12 +177,25 @@ public final class AgathaLook extends PlayerModel {
         hat.visible = true;
         jacket.visible = rightSleeve.visible = leftSleeve.visible = rightPants.visible = leftPants.visible = true;
         if (form == AgathaForm.FINALE) {
-            float wind = Mth.sin(state.ageInTicks * 0.075F) * 0.045F;
+            CastPoseState cast = (CastPoseState)state;
+            float channel = Math.max(cast.scarlet$hold(), Math.max(cast.scarlet$beam(), cast.scarlet$gesture()));
+            float wind = Mth.sin(state.ageInTicks * 0.075F) * (0.045F + 0.08F * channel);
             float lift = Math.max(0, Math.max(leftLeg.xRot, rightLeg.xRot)) * 0.7F;
-            leftTrain.xRot += lift + wind;
-            rightTrain.xRot += lift - wind;
+            lift += 0.23F * channel + 0.21F * cast.scarlet$levitate();
+            poseTrain(leftTrain, 1, state.ageInTicks, wind, lift);
+            poseTrain(rightTrain, -1, state.ageInTicks, wind, lift);
+            leftArm.getChild("hanging_sleeve").xRot -= 0.40F * leftArm.xRot;
+            rightArm.getChild("hanging_sleeve").xRot -= 0.40F * rightArm.xRot;
             head.getChild("back_-1").zRot += wind;
             head.getChild("back_1").zRot += wind;
         }
+    }
+
+    private static void poseTrain(ModelPart train, int side, float age, float wind, float lift) {
+        train.xRot += lift + side * wind;
+        train.zRot -= side * lift * 0.19F;
+        ModelPart hem = train.getChild("hem");
+        hem.xRot += lift * 0.34F + Mth.sin(age * 0.075F - 0.75F + side * 0.45F) * (0.055F + lift * 0.14F);
+        hem.yRot += wind * 0.65F;
     }
 }

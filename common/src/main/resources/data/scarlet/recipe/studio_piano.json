@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:black_wool",
+    "minecraft:bone_block",
+    "minecraft:note_block"
+  ],
+  "result": {
+    "id": "scarlet:studio_piano",
+    "count": 1
+  }
+}

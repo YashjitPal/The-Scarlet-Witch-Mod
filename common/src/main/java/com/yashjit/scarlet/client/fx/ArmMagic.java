@@ -10,6 +10,12 @@ import com.yashjit.scarlet.client.render.Pixels;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import com.yashjit.scarlet.client.magic.MagicVisuals;
+import com.yashjit.scarlet.crown.CrownItem;
+import com.yashjit.scarlet.magic.Mastery;
+import com.yashjit.scarlet.magic.WiccanSpells;
+import com.yashjit.scarlet.platform.Services;
 import org.joml.Vector3f;
 
 /**
@@ -24,6 +30,32 @@ public final class ArmMagic {
     private static final float TAU = (float) (Math.PI * 2);
 
     private ArmMagic() {
+    }
+
+    /** Stack is already at the posed shoulder, including for a first-person hand. */
+    public static void rings(PoseStack stack, SubmitNodeCollector collector, Player player, boolean right, boolean slim,
+                             float partial, boolean firstPerson) {
+        if (!CrownItem.isWearingCrown(player)) return;
+        float cast = MagicVisuals.casting(player, partial);
+        if (cast < 0.04F) return;
+        int rank = Mastery.rank(player);
+        boolean divine = WiccanSpells.ascended(player);
+        int detail = divine ? 2 : Math.min(2, (rank >= 6 ? 1 : 0) + (Services.PLAYER_DATA.get(player).suited() ? 1 : 0));
+        float radius = (0.25F + rank * 0.007F + detail * 0.035F) * (0.75F + 0.25F * cast) * (firstPerson ? 0.74F : 1);
+        float time = (player.tickCount + partial) * (right ? 1 : -1);
+        float x = (right ? -1 : 1) * (slim ? 0.5F : 1) / 16;
+        Pixels.Ramp ramp = Pixels.Ramp.ofCaster(player);
+        SubmitNodeCollector.CustomGeometryRenderer rings = (pose, buffer) -> {
+            Vector3f c = new Vector3f(x, MagicLayer.PALM_Y, 0);
+            PixelSprite sprite = new PixelSprite(pose, c.x, c.y, c.z, firstPerson ? 0.0195F : 0.026F);
+            Vector3f normal = new Vector3f(sprite.right()).cross(sprite.up()).normalize();
+            Vector3f across = new Vector3f(sprite.right()).mul(0.91F).fma(right ? 0.40F : -0.40F, normal);
+            float opacity = Math.min(1, (float)Math.sqrt(cast) * (0.92F + 0.07F * detail));
+            HexSigil.palm(sprite, c, across, sprite.up(), radius, time, opacity, detail, ramp);
+            sprite.draw(buffer);
+        };
+        if (firstPerson) collector.submitCustomGeometry(stack, com.yashjit.scarlet.client.render.ScarletRenderTypes.pixel(), rings);
+        else GlowPass.submitPixels(collector, stack, rings);
     }
 
     /**

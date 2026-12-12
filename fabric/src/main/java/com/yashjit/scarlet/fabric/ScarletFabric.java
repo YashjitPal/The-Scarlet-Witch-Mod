@@ -16,6 +16,8 @@ public final class ScarletFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Scarlet.init();
+        net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.SPAWN_EGGS)
+                .register(output -> com.yashjit.scarlet.registry.ScarletItems.WITCH_EGGS.forEach(egg -> output.accept(egg.get())));
         FabricPlayerDataService.bootstrap();
         ScarletNetwork.registerPayloads(new FabricPayloadRegistry());
 

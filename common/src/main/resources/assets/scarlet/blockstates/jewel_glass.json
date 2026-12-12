@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "scarlet:block/jewel_glass",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "scarlet:block/jewel_glass",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "scarlet:block/jewel_glass",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "scarlet:block/jewel_glass",
+      "y": 270
+    }
+  }
+}

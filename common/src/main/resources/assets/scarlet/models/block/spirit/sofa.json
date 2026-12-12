@@ -1,0 +1,172 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "afghan": "scarlet:block/spirit/afghan",
+    "cloth": "scarlet:block/decor/fabric_cream",
+    "plaid": "scarlet:block/spirit/plaid",
+    "wood": "scarlet:block/decor/walnut",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1,
+        2
+      ],
+      "to": [
+        16,
+        4,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        4,
+        1
+      ],
+      "to": [
+        16,
+        8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plaid"
+        },
+        "east": {
+          "texture": "#plaid"
+        },
+        "south": {
+          "texture": "#plaid"
+        },
+        "west": {
+          "texture": "#plaid"
+        },
+        "up": {
+          "texture": "#plaid"
+        },
+        "down": {
+          "texture": "#plaid"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        12
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plaid"
+        },
+        "east": {
+          "texture": "#plaid"
+        },
+        "south": {
+          "texture": "#plaid"
+        },
+        "west": {
+          "texture": "#plaid"
+        },
+        "up": {
+          "texture": "#plaid"
+        },
+        "down": {
+          "texture": "#plaid"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        7,
+        9
+      ],
+      "to": [
+        10,
+        12,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#afghan"
+        },
+        "east": {
+          "texture": "#afghan"
+        },
+        "south": {
+          "texture": "#afghan"
+        },
+        "west": {
+          "texture": "#afghan"
+        },
+        "up": {
+          "texture": "#afghan"
+        },
+        "down": {
+          "texture": "#afghan"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        7,
+        10
+      ],
+      "to": [
+        15,
+        10,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth"
+        },
+        "east": {
+          "texture": "#cloth"
+        },
+        "south": {
+          "texture": "#cloth"
+        },
+        "west": {
+          "texture": "#cloth"
+        },
+        "up": {
+          "texture": "#cloth"
+        },
+        "down": {
+          "texture": "#cloth"
+        }
+      }
+    }
+  ]
+}

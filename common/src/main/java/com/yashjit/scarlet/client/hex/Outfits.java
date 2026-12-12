@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.yashjit.scarlet.Scarlet;
 import com.yashjit.scarlet.client.costume.CostumeView;
 import com.yashjit.scarlet.player.AgathaForm;
+import com.yashjit.scarlet.player.VisionForm;
 import com.yashjit.scarlet.client.costume.SpeedLook;
 import com.yashjit.scarlet.client.fx.Glitch;
 import com.yashjit.scarlet.client.fx.SlipFx;
@@ -55,49 +56,49 @@ public final class Outfits {
      * The outfit a player is wearing at this moment, or null for their own clothes.
      */
     public static @Nullable Identifier outfit(Player player, boolean slim, float partialTick) {
-        if (player.isSpectator() || AgathaForm.worn(player) || SpeedLook.dressed(player) || CostumeView.of(player, partialTick) != null || seenLevel == null) {
+        if (player.isSpectator() || VisionForm.worn(player) != null || AgathaForm.worn(player) || com.yashjit.scarlet.magic.RoadWitch.worn(player)!=null
+                || SpeedLook.dressed(player) || CostumeView.of(player, partialTick) != null) {
             return null;
         }
+        Era era = wornEra(player, partialTick);
+        return era == null ? null : texture(player, era, slim);
+    }
+
+    /** All parts of a character's wardrobe use the same frame of the boundary or era change. */
+    public static @Nullable Era wornEra(Player player, float partialTick) {
+        if (seenLevel == null || player.level() != seenLevel || player.isSpectator()) return null;
         double now = seenLevel.getGameTime() + partialTick;
         Remnants.Phase phase = Remnants.wornPhase(player, now);
         if (phase != null) {
-            return turning(player, slim, now, phase);
+            return turning(player, now, phase);
         }
         Crossing crossing = CROSSINGS.get(player.getUUID());
         if (crossing == null) {
             return null;
         }
-        boolean wearing = crossing.era != null;
         float change = change(crossing, now);
-        Glitch.Slip slip = Glitch.Slip.NONE;
         if (change >= 0.0F) {
-            // mid-change, flicking between both
-            wearing = Glitch.showsNew(Glitch.frame(now), player.getId(), change) == wearing;
-        } else if (wearing) {
-            slip = slip(player, now);
-            wearing = slip != Glitch.Slip.GONE;
+            return Glitch.showsNew(Glitch.frame(now), player.getId(), change) ? crossing.era : crossing.previous;
         }
-        Era era = crossing.era != null ? crossing.era : crossing.previous;
-        if (!wearing || era == null) {
-            return null;
-        }
-        if (slip == Glitch.Slip.ERA) {
-            era = Glitch.slipEra(now, player.getId(), era);
-        }
-        return texture(player, era, slim);
+        if (crossing.era == null) return null;
+        return switch (slip(player, now)) {
+            case GONE -> null;
+            case ERA -> Glitch.slipEra(now, player.getId(), crossing.era);
+            default -> crossing.era;
+        };
     }
 
     /**
      * Clothes turning through the eras with the home a fallen Hex left by them, each era's as its sweep comes halfway
      * round the house, flickering between the two for a moment as they do; their own until the first.
      */
-    private static @Nullable Identifier turning(Player player, boolean slim, double now, Remnants.Phase phase) {
+    private static @Nullable Era turning(Player player, double now, Remnants.Phase phase) {
         float past = phase.sweep() - TURN_AT;
         Era era = past >= 0.0F ? phase.after() : phase.before();
         if (Math.abs(past) < 0.08F && Glitch.hash(Glitch.frame(now), player.getId(), 41) < 0.5F) {
             era = past >= 0.0F ? phase.before() : phase.after();
         }
-        return era == null ? null : texture(player, era, slim);
+        return era;
     }
 
     /**
@@ -113,6 +114,17 @@ public final class Outfits {
     private static Identifier texture(Player player, Era era, boolean slim) {
         int pick = Math.floorMod(player.getUUID().hashCode(), WARDROBE);
         return Scarlet.id("textures/entity/outfit/" + ResidentsClient.name(era) + "_" + pick + (slim ? "_slim" : "") + ".png");
+    }
+
+    public static Identifier twinSuit(String character, Era era, boolean slim) {
+        return Scarlet.id("textures/entity/outfit/" + character + "/" + era.getSerializedName() + (slim ? "_slim" : "") + ".png");
+    }
+
+    public static @Nullable Era localEra(net.minecraft.world.entity.Entity entity, float partialTick) {
+        double now = entity.level().getGameTime() + partialTick;
+        Vec3 at = entity.getPosition(partialTick);
+        HexSnapshot hex = Hexes.clientHexAt(at, now);
+        return hex == null ? null : Hexes.eraAt(hex, at, now);
     }
 
     /**

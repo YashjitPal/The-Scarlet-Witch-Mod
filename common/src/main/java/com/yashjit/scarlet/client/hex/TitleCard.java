@@ -124,7 +124,6 @@ public final class TitleCard {
         int w = g.guiWidth();
         float cx = w / 2.0F;
         float cy = g.guiHeight() * 0.4F;
-        rect(g, 0, 0, w, g.guiHeight(), ARGB.color(0.55F * fade, 0x000000));
         float s = nameScale(font, card.name, w) * (0.94F + 0.06F * Ease.outCubic(Ease.clamp01(t / 1.4F)));
         Component name = Component.literal(card.name);
         for (int k = 0; k < 8; k++) {
@@ -150,7 +149,6 @@ public final class TitleCard {
         int w = g.guiWidth();
         float cx = w / 2.0F;
         float cy = g.guiHeight() * 0.4F;
-        rect(g, 0, 0, w, g.guiHeight(), ARGB.color(0.4F * fade, 0x000000));
         float s = nameScale(font, card.name, w);
         float x = cx - font.width(card.name) * s / 2.0F;
         for (int i = 0; i < card.name.length(); i++) {
@@ -187,7 +185,6 @@ public final class TitleCard {
         int w = g.guiWidth();
         float cx = w / 2.0F;
         float cy = g.guiHeight() * 0.4F;
-        rect(g, 0, 0, w, g.guiHeight(), ARGB.color(0.35F * fade, 0x2A160A));
         float s = nameScale(font, card.name, w);
         float half = 4.5F * s;
         float sweep = w * Ease.outCubic(Ease.clamp01(t / 0.9F));
@@ -251,7 +248,6 @@ public final class TitleCard {
         int w = g.guiWidth();
         float cx = w / 2.0F;
         float cy = g.guiHeight() * 0.4F;
-        rect(g, 0, 0, w, g.guiHeight(), ARGB.color(0.25F * fade, 0x000000));
         float s = nameScale(font, card.name, w) * 0.9F;
         float gap = 3.0F;
         float total = font.width(card.name) * s + gap * (card.name.length() - 1);

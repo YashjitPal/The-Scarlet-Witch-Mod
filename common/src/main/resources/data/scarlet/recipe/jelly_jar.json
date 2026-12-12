@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "scarlet:jelly_jar",
+    "count": 1
+  }
+}

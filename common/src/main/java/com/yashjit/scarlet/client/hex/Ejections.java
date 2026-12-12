@@ -108,7 +108,7 @@ public final class Ejections {
      * and how far down on the ground it lies rather than in the air.
      */
     public static @Nullable Pose pose(Entity entity, float partialTick) {
-        Throw thrown = THROWS.get(entity.getId());
+        Throw thrown = activeThrow(entity);
         if (thrown == null) {
             return null;
         }
@@ -155,7 +155,7 @@ public final class Ejections {
     public static float[] shake(float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        Throw thrown = player == null ? null : THROWS.get(player.getId());
+        Throw thrown = player == null ? null : activeThrow(player);
         if (thrown == null) {
             return new float[2];
         }
@@ -165,6 +165,10 @@ public final class Ejections {
         float landing = landed < 0.0F ? 0.0F : Math.max(0.0F, 1.0F - landed / SHAKE_TICKS) * LANDING_SHAKE;
         float amount = launch + landing;
         return new float[] {Mth.sin(elapsed * 2.9F) * amount, Mth.cos(elapsed * 3.7F) * amount * 0.7F};
+    }
+
+    private static @Nullable Throw activeThrow(Entity entity) {
+        return THROWS.isEmpty() || entity.level().getEntity(entity.getUUID()) != entity ? null : THROWS.get(entity.getId());
     }
 
     public static void tick(Minecraft minecraft) {

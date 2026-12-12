@@ -154,6 +154,8 @@ final class WiccanConstructFx {
         float grow = Ease.outCubic(Math.clamp(age / 7, 0, 1));
         float turn = age * 0.025F;
         for (int i = 0; i < 8; i++) {
+            float facet = Ease.outCubic(Math.clamp((age - (i % 4) * 1.55F) / 6, 0, 1));
+            if (facet <= 0) continue;
             float angle = turn + i * Mth.PI / 4;
             Vector3f radial = new Vector3f(Mth.cos(angle), 0, Mth.sin(angle));
             Vector3f across = new Vector3f(-radial.z, 0, radial.x);
@@ -161,8 +163,9 @@ final class WiccanConstructFx {
             if (own) hub.y -= 0.40F;
             float pulse = 0.5F + 0.5F * Mth.cos(age * 0.13F - angle * 2);
             int edge = tint(Pixels.SCARLET, fade * (0.26F + 0.45F * pulse));
-            Vector3f top = new Vector3f(hub).add(0, grow * 0.55F, 0);
-            Vector3f tip = new Vector3f(hub).add(0, -grow * 0.72F, 0);
+            Vector3f top = new Vector3f(hub).add(0, facet * 0.55F, 0);
+            Vector3f tip = new Vector3f(hub).add(0, -facet * 0.72F, 0);
+            HexSigil.rune(sprite, hub, across, new Vector3f(0, 1, 0), 0.13F * facet, i, BLUE, fade * (0.44F + pulse * 0.41F));
             for (int side : new int[]{-1, 1}) {
                 Vector3f shoulder = new Vector3f(hub).fma(side * 0.32F * grow, across).add(0, grow * 0.30F, 0);
                 Vector3f hip = new Vector3f(shoulder).add(0, -grow * 0.52F, 0);

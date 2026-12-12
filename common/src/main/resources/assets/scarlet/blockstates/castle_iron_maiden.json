@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "facing=north,half=lower,hinge=left,open=false": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 0
+    },
+    "facing=north,half=lower,hinge=left,open=true": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 90
+    },
+    "facing=north,half=lower,hinge=right,open=false": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 0
+    },
+    "facing=north,half=lower,hinge=right,open=true": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 270
+    },
+    "facing=north,half=upper,hinge=left,open=false": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 0
+    },
+    "facing=north,half=upper,hinge=left,open=true": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 90
+    },
+    "facing=north,half=upper,hinge=right,open=false": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 0
+    },
+    "facing=north,half=upper,hinge=right,open=true": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 270
+    },
+    "facing=east,half=lower,hinge=left,open=false": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 90
+    },
+    "facing=east,half=lower,hinge=left,open=true": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 180
+    },
+    "facing=east,half=lower,hinge=right,open=false": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 90
+    },
+    "facing=east,half=lower,hinge=right,open=true": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 0
+    },
+    "facing=east,half=upper,hinge=left,open=false": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 90
+    },
+    "facing=east,half=upper,hinge=left,open=true": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 180
+    },
+    "facing=east,half=upper,hinge=right,open=false": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 90
+    },
+    "facing=east,half=upper,hinge=right,open=true": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 0
+    },
+    "facing=south,half=lower,hinge=left,open=false": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 180
+    },
+    "facing=south,half=lower,hinge=left,open=true": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 270
+    },
+    "facing=south,half=lower,hinge=right,open=false": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 180
+    },
+    "facing=south,half=lower,hinge=right,open=true": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 90
+    },
+    "facing=south,half=upper,hinge=left,open=false": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 180
+    },
+    "facing=south,half=upper,hinge=left,open=true": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 270
+    },
+    "facing=south,half=upper,hinge=right,open=false": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 180
+    },
+    "facing=south,half=upper,hinge=right,open=true": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 90
+    },
+    "facing=west,half=lower,hinge=left,open=false": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 270
+    },
+    "facing=west,half=lower,hinge=left,open=true": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 0
+    },
+    "facing=west,half=lower,hinge=right,open=false": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 270
+    },
+    "facing=west,half=lower,hinge=right,open=true": {
+      "model": "scarlet:block/divination_maiden",
+      "y": 180
+    },
+    "facing=west,half=upper,hinge=left,open=false": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 270
+    },
+    "facing=west,half=upper,hinge=left,open=true": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 0
+    },
+    "facing=west,half=upper,hinge=right,open=false": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 270
+    },
+    "facing=west,half=upper,hinge=right,open=true": {
+      "model": "scarlet:block/divination_maiden_head",
+      "y": 180
+    }
+  }
+}

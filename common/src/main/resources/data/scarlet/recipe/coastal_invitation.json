@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:ink_sac",
+    "minecraft:pink_dye"
+  ],
+  "result": {
+    "id": "scarlet:coastal_invitation",
+    "count": 1
+  }
+}

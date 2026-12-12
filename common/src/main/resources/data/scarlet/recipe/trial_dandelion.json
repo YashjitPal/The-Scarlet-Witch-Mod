@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dandelion",
+    "minecraft:coarse_dirt",
+    "minecraft:deepslate"
+  ],
+  "result": {
+    "id": "scarlet:trial_dandelion",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:hay_block",
+    "minecraft:stick",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "scarlet:cabin_besom_bundle",
+    "count": 1
+  }
+}

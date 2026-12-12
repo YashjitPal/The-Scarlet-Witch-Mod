@@ -1,0 +1,147 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "alice_fabric": "scarlet:block/spirit/alice_fabric",
+    "alice_face": "scarlet:block/spirit/alice_face",
+    "alice_hair": "scarlet:block/spirit/alice_hair",
+    "alice_skin": "scarlet:block/spirit/alice_skin",
+    "plaid": "scarlet:block/spirit/plaid",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        1.3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plaid"
+        },
+        "east": {
+          "texture": "#plaid"
+        },
+        "south": {
+          "texture": "#plaid"
+        },
+        "west": {
+          "texture": "#plaid"
+        },
+        "up": {
+          "texture": "#plaid"
+        },
+        "down": {
+          "texture": "#plaid"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        1.3,
+        0
+      ],
+      "to": [
+        11,
+        5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#alice_hair"
+        },
+        "east": {
+          "texture": "#alice_hair"
+        },
+        "south": {
+          "texture": "#alice_hair"
+        },
+        "west": {
+          "texture": "#alice_hair"
+        },
+        "up": {
+          "texture": "#alice_face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#alice_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1.3,
+        6
+      ],
+      "to": [
+        13,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#alice_fabric"
+        },
+        "east": {
+          "texture": "#alice_fabric"
+        },
+        "south": {
+          "texture": "#alice_fabric"
+        },
+        "west": {
+          "texture": "#alice_fabric"
+        },
+        "up": {
+          "texture": "#alice_fabric"
+        },
+        "down": {
+          "texture": "#alice_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        3.9,
+        7
+      ],
+      "to": [
+        12,
+        4.7,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#alice_skin"
+        },
+        "east": {
+          "texture": "#alice_skin"
+        },
+        "south": {
+          "texture": "#alice_skin"
+        },
+        "west": {
+          "texture": "#alice_skin"
+        },
+        "up": {
+          "texture": "#alice_skin"
+        },
+        "down": {
+          "texture": "#alice_skin"
+        }
+      }
+    }
+  ]
+}

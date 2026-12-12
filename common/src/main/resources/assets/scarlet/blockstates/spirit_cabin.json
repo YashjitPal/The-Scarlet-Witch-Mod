@@ -1,0 +1,520 @@
+{
+  "variants": {
+    "part=loft_panel": {"model": "minecraft:block/spruce_trapdoor_top"},
+    "part=board_table,facing=north": {
+      "model": "scarlet:block/spirit/board_table",
+      "y": 0
+    },
+    "part=board_table,facing=east": {
+      "model": "scarlet:block/spirit/board_table",
+      "y": 90
+    },
+    "part=board_table,facing=south": {
+      "model": "scarlet:block/spirit/board_table",
+      "y": 180
+    },
+    "part=board_table,facing=west": {
+      "model": "scarlet:block/spirit/board_table",
+      "y": 270
+    },
+    "part=floor_cushion,facing=north": {
+      "model": "scarlet:block/spirit/floor_cushion",
+      "y": 0
+    },
+    "part=floor_cushion,facing=east": {
+      "model": "scarlet:block/spirit/floor_cushion",
+      "y": 90
+    },
+    "part=floor_cushion,facing=south": {
+      "model": "scarlet:block/spirit/floor_cushion",
+      "y": 180
+    },
+    "part=floor_cushion,facing=west": {
+      "model": "scarlet:block/spirit/floor_cushion",
+      "y": 270
+    },
+    "part=striped_cushion,facing=north": {
+      "model": "scarlet:block/spirit/striped_cushion",
+      "y": 0
+    },
+    "part=striped_cushion,facing=east": {
+      "model": "scarlet:block/spirit/striped_cushion",
+      "y": 90
+    },
+    "part=striped_cushion,facing=south": {
+      "model": "scarlet:block/spirit/striped_cushion",
+      "y": 180
+    },
+    "part=striped_cushion,facing=west": {
+      "model": "scarlet:block/spirit/striped_cushion",
+      "y": 270
+    },
+    "part=watch,facing=north": {
+      "model": "scarlet:block/spirit/watch",
+      "y": 0
+    },
+    "part=watch,facing=east": {
+      "model": "scarlet:block/spirit/watch",
+      "y": 90
+    },
+    "part=watch,facing=south": {
+      "model": "scarlet:block/spirit/watch",
+      "y": 180
+    },
+    "part=watch,facing=west": {
+      "model": "scarlet:block/spirit/watch",
+      "y": 270
+    },
+    "part=box,facing=north": {
+      "model": "scarlet:block/spirit/box",
+      "y": 0
+    },
+    "part=box,facing=east": {
+      "model": "scarlet:block/spirit/box",
+      "y": 90
+    },
+    "part=box,facing=south": {
+      "model": "scarlet:block/spirit/box",
+      "y": 180
+    },
+    "part=box,facing=west": {
+      "model": "scarlet:block/spirit/box",
+      "y": 270
+    },
+    "part=lamp,facing=north": {
+      "model": "scarlet:block/spirit/lamp",
+      "y": 0
+    },
+    "part=lamp,facing=east": {
+      "model": "scarlet:block/spirit/lamp",
+      "y": 90
+    },
+    "part=lamp,facing=south": {
+      "model": "scarlet:block/spirit/lamp",
+      "y": 180
+    },
+    "part=lamp,facing=west": {
+      "model": "scarlet:block/spirit/lamp",
+      "y": 270
+    },
+    "part=crt,facing=north": {
+      "model": "scarlet:block/spirit/crt",
+      "y": 0
+    },
+    "part=crt,facing=east": {
+      "model": "scarlet:block/spirit/crt",
+      "y": 90
+    },
+    "part=crt,facing=south": {
+      "model": "scarlet:block/spirit/crt",
+      "y": 180
+    },
+    "part=crt,facing=west": {
+      "model": "scarlet:block/spirit/crt",
+      "y": 270
+    },
+    "part=sofa,facing=north": {
+      "model": "scarlet:block/spirit/sofa",
+      "y": 0
+    },
+    "part=sofa,facing=east": {
+      "model": "scarlet:block/spirit/sofa",
+      "y": 90
+    },
+    "part=sofa,facing=south": {
+      "model": "scarlet:block/spirit/sofa",
+      "y": 180
+    },
+    "part=sofa,facing=west": {
+      "model": "scarlet:block/spirit/sofa",
+      "y": 270
+    },
+    "part=quilt,facing=north": {
+      "model": "scarlet:block/spirit/quilt",
+      "y": 0
+    },
+    "part=quilt,facing=east": {
+      "model": "scarlet:block/spirit/quilt",
+      "y": 90
+    },
+    "part=quilt,facing=south": {
+      "model": "scarlet:block/spirit/quilt",
+      "y": 180
+    },
+    "part=quilt,facing=west": {
+      "model": "scarlet:block/spirit/quilt",
+      "y": 270
+    },
+    "part=shelf,facing=north": {
+      "model": "scarlet:block/spirit/shelf",
+      "y": 0
+    },
+    "part=shelf,facing=east": {
+      "model": "scarlet:block/spirit/shelf",
+      "y": 90
+    },
+    "part=shelf,facing=south": {
+      "model": "scarlet:block/spirit/shelf",
+      "y": 180
+    },
+    "part=shelf,facing=west": {
+      "model": "scarlet:block/spirit/shelf",
+      "y": 270
+    },
+    "part=garland,facing=north": {
+      "model": "scarlet:block/spirit/garland",
+      "y": 0
+    },
+    "part=garland,facing=east": {
+      "model": "scarlet:block/spirit/garland",
+      "y": 90
+    },
+    "part=garland,facing=south": {
+      "model": "scarlet:block/spirit/garland",
+      "y": 180
+    },
+    "part=garland,facing=west": {
+      "model": "scarlet:block/spirit/garland",
+      "y": 270
+    },
+    "part=garland_dark,facing=north": {
+      "model": "scarlet:block/spirit/garland_dark",
+      "y": 0
+    },
+    "part=garland_dark,facing=east": {
+      "model": "scarlet:block/spirit/garland_dark",
+      "y": 90
+    },
+    "part=garland_dark,facing=south": {
+      "model": "scarlet:block/spirit/garland_dark",
+      "y": 180
+    },
+    "part=garland_dark,facing=west": {
+      "model": "scarlet:block/spirit/garland_dark",
+      "y": 270
+    },
+    "part=wrapped_post,facing=north": {
+      "model": "scarlet:block/spirit/wrapped_post",
+      "y": 0
+    },
+    "part=wrapped_post,facing=east": {
+      "model": "scarlet:block/spirit/wrapped_post",
+      "y": 90
+    },
+    "part=wrapped_post,facing=south": {
+      "model": "scarlet:block/spirit/wrapped_post",
+      "y": 180
+    },
+    "part=wrapped_post,facing=west": {
+      "model": "scarlet:block/spirit/wrapped_post",
+      "y": 270
+    },
+    "part=wrapped_post_dark,facing=north": {
+      "model": "scarlet:block/spirit/wrapped_post_dark",
+      "y": 0
+    },
+    "part=wrapped_post_dark,facing=east": {
+      "model": "scarlet:block/spirit/wrapped_post_dark",
+      "y": 90
+    },
+    "part=wrapped_post_dark,facing=south": {
+      "model": "scarlet:block/spirit/wrapped_post_dark",
+      "y": 180
+    },
+    "part=wrapped_post_dark,facing=west": {
+      "model": "scarlet:block/spirit/wrapped_post_dark",
+      "y": 270
+    },
+    "part=water,facing=north": {
+      "model": "scarlet:block/spirit/water",
+      "y": 0
+    },
+    "part=water,facing=east": {
+      "model": "scarlet:block/spirit/water",
+      "y": 90
+    },
+    "part=water,facing=south": {
+      "model": "scarlet:block/spirit/water",
+      "y": 180
+    },
+    "part=water,facing=west": {
+      "model": "scarlet:block/spirit/water",
+      "y": 270
+    },
+    "part=besoms,facing=north": {
+      "model": "scarlet:block/spirit/besoms",
+      "y": 0
+    },
+    "part=besoms,facing=east": {
+      "model": "scarlet:block/spirit/besoms",
+      "y": 90
+    },
+    "part=besoms,facing=south": {
+      "model": "scarlet:block/spirit/besoms",
+      "y": 180
+    },
+    "part=besoms,facing=west": {
+      "model": "scarlet:block/spirit/besoms",
+      "y": 270
+    },
+    "part=moon,facing=north": {
+      "model": "scarlet:block/spirit/moon",
+      "y": 0
+    },
+    "part=moon,facing=east": {
+      "model": "scarlet:block/spirit/moon",
+      "y": 90
+    },
+    "part=moon,facing=south": {
+      "model": "scarlet:block/spirit/moon",
+      "y": 180
+    },
+    "part=moon,facing=west": {
+      "model": "scarlet:block/spirit/moon",
+      "y": 270
+    },
+    "part=papers,facing=north": {
+      "model": "scarlet:block/spirit/papers",
+      "y": 0
+    },
+    "part=papers,facing=east": {
+      "model": "scarlet:block/spirit/papers",
+      "y": 90
+    },
+    "part=papers,facing=south": {
+      "model": "scarlet:block/spirit/papers",
+      "y": 180
+    },
+    "part=papers,facing=west": {
+      "model": "scarlet:block/spirit/papers",
+      "y": 270
+    },
+    "part=gold_leaves,facing=north": {
+      "model": "scarlet:block/spirit/gold_leaves",
+      "y": 0
+    },
+    "part=gold_leaves,facing=east": {
+      "model": "scarlet:block/spirit/gold_leaves",
+      "y": 90
+    },
+    "part=gold_leaves,facing=south": {
+      "model": "scarlet:block/spirit/gold_leaves",
+      "y": 180
+    },
+    "part=gold_leaves,facing=west": {
+      "model": "scarlet:block/spirit/gold_leaves",
+      "y": 270
+    },
+    "part=agatha,facing=north": {
+      "model": "scarlet:block/spirit/agatha",
+      "y": 0
+    },
+    "part=agatha,facing=east": {
+      "model": "scarlet:block/spirit/agatha",
+      "y": 90
+    },
+    "part=agatha,facing=south": {
+      "model": "scarlet:block/spirit/agatha",
+      "y": 180
+    },
+    "part=agatha,facing=west": {
+      "model": "scarlet:block/spirit/agatha",
+      "y": 270
+    },
+    "part=agatha_drain,facing=north": {
+      "model": "scarlet:block/spirit/agatha_drain",
+      "y": 0
+    },
+    "part=agatha_drain,facing=east": {
+      "model": "scarlet:block/spirit/agatha_drain",
+      "y": 90
+    },
+    "part=agatha_drain,facing=south": {
+      "model": "scarlet:block/spirit/agatha_drain",
+      "y": 180
+    },
+    "part=agatha_drain,facing=west": {
+      "model": "scarlet:block/spirit/agatha_drain",
+      "y": 270
+    },
+    "part=possessed,facing=north": {
+      "model": "scarlet:block/spirit/possessed",
+      "y": 0
+    },
+    "part=possessed,facing=east": {
+      "model": "scarlet:block/spirit/possessed",
+      "y": 90
+    },
+    "part=possessed,facing=south": {
+      "model": "scarlet:block/spirit/possessed",
+      "y": 180
+    },
+    "part=possessed,facing=west": {
+      "model": "scarlet:block/spirit/possessed",
+      "y": 270
+    },
+    "part=alice,facing=north": {
+      "model": "scarlet:block/spirit/alice",
+      "y": 0
+    },
+    "part=alice,facing=east": {
+      "model": "scarlet:block/spirit/alice",
+      "y": 90
+    },
+    "part=alice,facing=south": {
+      "model": "scarlet:block/spirit/alice",
+      "y": 180
+    },
+    "part=alice,facing=west": {
+      "model": "scarlet:block/spirit/alice",
+      "y": 270
+    },
+    "part=alice_cast,facing=north": {
+      "model": "scarlet:block/spirit/alice_cast",
+      "y": 0
+    },
+    "part=alice_cast,facing=east": {
+      "model": "scarlet:block/spirit/alice_cast",
+      "y": 90
+    },
+    "part=alice_cast,facing=south": {
+      "model": "scarlet:block/spirit/alice_cast",
+      "y": 180
+    },
+    "part=alice_cast,facing=west": {
+      "model": "scarlet:block/spirit/alice_cast",
+      "y": 270
+    },
+    "part=teen,facing=north": {
+      "model": "scarlet:block/spirit/teen",
+      "y": 0
+    },
+    "part=teen,facing=east": {
+      "model": "scarlet:block/spirit/teen",
+      "y": 90
+    },
+    "part=teen,facing=south": {
+      "model": "scarlet:block/spirit/teen",
+      "y": 180
+    },
+    "part=teen,facing=west": {
+      "model": "scarlet:block/spirit/teen",
+      "y": 270
+    },
+    "part=evanora,facing=north": {
+      "model": "scarlet:block/spirit/evanora",
+      "y": 0
+    },
+    "part=evanora,facing=east": {
+      "model": "scarlet:block/spirit/evanora",
+      "y": 90
+    },
+    "part=evanora,facing=south": {
+      "model": "scarlet:block/spirit/evanora",
+      "y": 180
+    },
+    "part=evanora,facing=west": {
+      "model": "scarlet:block/spirit/evanora",
+      "y": 270
+    },
+    "part=watcher,facing=north": {
+      "model": "scarlet:block/spirit/watcher",
+      "y": 0
+    },
+    "part=watcher,facing=east": {
+      "model": "scarlet:block/spirit/watcher",
+      "y": 90
+    },
+    "part=watcher,facing=south": {
+      "model": "scarlet:block/spirit/watcher",
+      "y": 180
+    },
+    "part=watcher,facing=west": {
+      "model": "scarlet:block/spirit/watcher",
+      "y": 270
+    },
+    "part=jen,facing=north": {
+      "model": "scarlet:block/spirit/jen",
+      "y": 0
+    },
+    "part=jen,facing=east": {
+      "model": "scarlet:block/spirit/jen",
+      "y": 90
+    },
+    "part=jen,facing=south": {
+      "model": "scarlet:block/spirit/jen",
+      "y": 180
+    },
+    "part=jen,facing=west": {
+      "model": "scarlet:block/spirit/jen",
+      "y": 270
+    },
+    "part=lilia,facing=north": {
+      "model": "scarlet:block/spirit/lilia",
+      "y": 0
+    },
+    "part=lilia,facing=east": {
+      "model": "scarlet:block/spirit/lilia",
+      "y": 90
+    },
+    "part=lilia,facing=south": {
+      "model": "scarlet:block/spirit/lilia",
+      "y": 180
+    },
+    "part=lilia,facing=west": {
+      "model": "scarlet:block/spirit/lilia",
+      "y": 270
+    },
+    "part=rio,facing=north": {
+      "model": "scarlet:block/spirit/rio",
+      "y": 0
+    },
+    "part=rio,facing=east": {
+      "model": "scarlet:block/spirit/rio",
+      "y": 90
+    },
+    "part=rio,facing=south": {
+      "model": "scarlet:block/spirit/rio",
+      "y": 180
+    },
+    "part=rio,facing=west": {
+      "model": "scarlet:block/spirit/rio",
+      "y": 270
+    },
+    "part=teen_rest,facing=north": {
+      "model": "scarlet:block/spirit/teen_rest",
+      "y": 0
+    },
+    "part=teen_rest,facing=east": {
+      "model": "scarlet:block/spirit/teen_rest",
+      "y": 90
+    },
+    "part=teen_rest,facing=south": {
+      "model": "scarlet:block/spirit/teen_rest",
+      "y": 180
+    },
+    "part=teen_rest,facing=west": {
+      "model": "scarlet:block/spirit/teen_rest",
+      "y": 270
+    },
+    "part=alice_fallen,facing=north": {
+      "model": "scarlet:block/spirit/alice_fallen",
+      "y": 0
+    },
+    "part=alice_fallen,facing=east": {
+      "model": "scarlet:block/spirit/alice_fallen",
+      "y": 90
+    },
+    "part=alice_fallen,facing=south": {
+      "model": "scarlet:block/spirit/alice_fallen",
+      "y": 180
+    },
+    "part=alice_fallen,facing=west": {
+      "model": "scarlet:block/spirit/alice_fallen",
+      "y": 270
+    },
+    "part=return_lantern": {
+      "model": "minecraft:block/lantern"
+    }
+  }
+}

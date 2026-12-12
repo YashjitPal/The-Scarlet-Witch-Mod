@@ -1,0 +1,106 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cloth": "scarlet:block/decor/fabric_cream",
+    "crochet": "scarlet:block/spirit/crochet",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2.7,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crochet"
+        },
+        "east": {
+          "texture": "#crochet"
+        },
+        "south": {
+          "texture": "#crochet"
+        },
+        "west": {
+          "texture": "#crochet"
+        },
+        "up": {
+          "texture": "#crochet"
+        },
+        "down": {
+          "texture": "#crochet"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2.7,
+        3
+      ],
+      "to": [
+        13,
+        4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crochet"
+        },
+        "east": {
+          "texture": "#crochet"
+        },
+        "south": {
+          "texture": "#crochet"
+        },
+        "west": {
+          "texture": "#crochet"
+        },
+        "up": {
+          "texture": "#crochet"
+        },
+        "down": {
+          "texture": "#crochet"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0.8,
+        1.8
+      ],
+      "to": [
+        14,
+        1.3,
+        2.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth"
+        },
+        "east": {
+          "texture": "#cloth"
+        },
+        "south": {
+          "texture": "#cloth"
+        },
+        "west": {
+          "texture": "#cloth"
+        },
+        "up": {
+          "texture": "#cloth"
+        },
+        "down": {
+          "texture": "#cloth"
+        }
+      }
+    }
+  ]
+}

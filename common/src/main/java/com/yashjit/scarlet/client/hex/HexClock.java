@@ -103,7 +103,7 @@ public final class HexClock {
         return unheard > MOST_UNHEARD_TICKS ? 0.0 : Math.clamp(pace / 20.0, 0.0, 1.5);
     }
 
-    private static void forget(@Nullable ClientLevel to) {
+    static void forget(@Nullable ClientLevel to) {
         level = to;
         heardAny = false;
         pace = 20.0;

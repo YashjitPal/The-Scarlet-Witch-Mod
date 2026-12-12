@@ -2,6 +2,8 @@ package com.yashjit.scarlet.magic;
 
 import com.yashjit.scarlet.crown.CrownItem;
 import com.yashjit.scarlet.registry.ScarletDataComponents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -54,6 +56,7 @@ public final class Mastery {
         ItemStack head = entity.getItemBySlot(EquipmentSlot.HEAD);
         if (entity instanceof Player witch && com.yashjit.scarlet.player.AgathaForm.worn(witch))
             return witch.isCreative() ? MAX_RANK : rankForXp(xp(witch.getOffhandItem()));
+        if (entity instanceof Player p && RoadWitch.worn(p)!=null) return p.isCreative() ? MAX_RANK : rankForXp(xp(p.getOffhandItem()));
         if (!(head.getItem() instanceof CrownItem)) {
             return 0;
         }
@@ -69,8 +72,24 @@ public final class Mastery {
             return;
         }
         ItemStack head = entity.getItemBySlot(EquipmentSlot.HEAD);
-        if (head.getItem() instanceof CrownItem) {
+        if (entity instanceof Player p && RoadWitch.worn(p)!=null) {
+            if (RoadWitch.worn(p) == RoadWitch.RIO) return;
+            var focus=p.getOffhandItem();
+            focus.set(ScarletDataComponents.MASTERY.get(),xp(focus)+amount);
+        } else if (head.getItem() instanceof CrownItem) {
             head.set(ScarletDataComponents.MASTERY.get(), xp(head) + amount);
+        }
+    }
+
+    /** Vanilla calls the credited player's kill score once for a mob or player death. */
+    public static void shareDeath(ServerPlayer killer, Entity victim) {
+        if (victim == killer || !(victim instanceof LivingEntity)) return;
+        int cap = RANK_XP[MAX_RANK - 1];
+        for (var wearer : killer.level().getServer().getPlayerList().getPlayers()) {
+            if (wearer.isCreative() || RoadWitch.worn(wearer) != RoadWitch.RIO) continue;
+            var flower = wearer.getOffhandItem();
+            int current = xp(flower);
+            if (current < cap) flower.set(ScarletDataComponents.MASTERY.get(), Math.min(cap, current + 12));
         }
     }
 

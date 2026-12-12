@@ -72,6 +72,11 @@ public final class Streets {
         boolean bridged(int a) {
             return spans[a] == Span.BRIDGE;
         }
+
+        /** Upper limit of excavation in this slice. Open cuts reach the surface. */
+        int excavationTop(int a) {
+            return spans[a] == Span.TUNNEL ? levels[a] + TUNNEL_HEIGHT : Integer.MAX_VALUE;
+        }
     }
 
     /**
@@ -262,9 +267,6 @@ public final class Streets {
         int depth = y - natural;
         if (span != Span.BRIDGE) {
             blueprint.fill(a, a, b, b, depth <= FILL_DEEP ? natural + 1 : y - CAP, y - 1, Role.FILL, FULL, GROUND);
-        } else if (depth <= CAP) {
-            // where the bridge comes down onto the land
-            blueprint.fill(a, a, b, b, natural + 1, y - 1, Role.FILL, FULL, GROUND);
         }
     }
 

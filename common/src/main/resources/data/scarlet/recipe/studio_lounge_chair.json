@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:acacia_stairs",
+    "minecraft:orange_wool",
+    "minecraft:red_carpet"
+  ],
+  "result": {
+    "id": "scarlet:studio_lounge_chair",
+    "count": 1
+  }
+}

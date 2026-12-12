@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:blue_stained_glass"
+  ],
+  "result": {
+    "id": "scarlet:camp_water_basin",
+    "count": 1
+  }
+}

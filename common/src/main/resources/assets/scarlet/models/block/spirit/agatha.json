@@ -1,0 +1,475 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "agatha_fabric": "scarlet:block/spirit/agatha_fabric",
+    "agatha_face": "scarlet:block/spirit/agatha_face",
+    "agatha_hair": "scarlet:block/spirit/agatha_hair",
+    "agatha_shirt": "scarlet:block/spirit/agatha_shirt",
+    "agatha_skin": "scarlet:block/spirit/agatha_skin",
+    "cloth": "scarlet:block/decor/fabric_cream",
+    "dark": "scarlet:block/decor/black_ash",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        19,
+        4
+      ],
+      "to": [
+        12,
+        27,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#agatha_skin"
+        },
+        "south": {
+          "texture": "#agatha_skin"
+        },
+        "west": {
+          "texture": "#agatha_skin"
+        },
+        "up": {
+          "texture": "#agatha_skin"
+        },
+        "down": {
+          "texture": "#agatha_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        3.7,
+        26,
+        4
+      ],
+      "to": [
+        12.3,
+        28,
+        12.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_hair"
+        },
+        "east": {
+          "texture": "#agatha_hair"
+        },
+        "south": {
+          "texture": "#agatha_hair"
+        },
+        "west": {
+          "texture": "#agatha_hair"
+        },
+        "up": {
+          "texture": "#agatha_hair"
+        },
+        "down": {
+          "texture": "#agatha_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        17,
+        10
+      ],
+      "to": [
+        12,
+        26,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_hair"
+        },
+        "east": {
+          "texture": "#agatha_hair"
+        },
+        "south": {
+          "texture": "#agatha_hair"
+        },
+        "west": {
+          "texture": "#agatha_hair"
+        },
+        "up": {
+          "texture": "#agatha_hair"
+        },
+        "down": {
+          "texture": "#agatha_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        9,
+        5.5
+      ],
+      "to": [
+        12,
+        19,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_shirt",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#agatha_fabric"
+        },
+        "south": {
+          "texture": "#agatha_fabric"
+        },
+        "west": {
+          "texture": "#agatha_fabric"
+        },
+        "up": {
+          "texture": "#agatha_fabric"
+        },
+        "down": {
+          "texture": "#agatha_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        12,
+        6
+      ],
+      "to": [
+        4.4,
+        18.6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_fabric"
+        },
+        "east": {
+          "texture": "#agatha_fabric"
+        },
+        "south": {
+          "texture": "#agatha_fabric"
+        },
+        "west": {
+          "texture": "#agatha_fabric"
+        },
+        "up": {
+          "texture": "#agatha_fabric"
+        },
+        "down": {
+          "texture": "#agatha_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        5.5
+      ],
+      "to": [
+        4.4,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_skin"
+        },
+        "east": {
+          "texture": "#agatha_skin"
+        },
+        "south": {
+          "texture": "#agatha_skin"
+        },
+        "west": {
+          "texture": "#agatha_skin"
+        },
+        "up": {
+          "texture": "#agatha_skin"
+        },
+        "down": {
+          "texture": "#agatha_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        12,
+        6
+      ],
+      "to": [
+        14.4,
+        18.6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_fabric"
+        },
+        "east": {
+          "texture": "#agatha_fabric"
+        },
+        "south": {
+          "texture": "#agatha_fabric"
+        },
+        "west": {
+          "texture": "#agatha_fabric"
+        },
+        "up": {
+          "texture": "#agatha_fabric"
+        },
+        "down": {
+          "texture": "#agatha_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        9,
+        5.5
+      ],
+      "to": [
+        14.4,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_skin"
+        },
+        "east": {
+          "texture": "#agatha_skin"
+        },
+        "south": {
+          "texture": "#agatha_skin"
+        },
+        "west": {
+          "texture": "#agatha_skin"
+        },
+        "up": {
+          "texture": "#agatha_skin"
+        },
+        "down": {
+          "texture": "#agatha_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        4.4,
+        3,
+        6
+      ],
+      "to": [
+        7.6000000000000005,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        4.4,
+        0,
+        5
+      ],
+      "to": [
+        7.800000000000001,
+        3,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth"
+        },
+        "east": {
+          "texture": "#cloth"
+        },
+        "south": {
+          "texture": "#cloth"
+        },
+        "west": {
+          "texture": "#cloth"
+        },
+        "up": {
+          "texture": "#cloth"
+        },
+        "down": {
+          "texture": "#cloth"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        3,
+        6
+      ],
+      "to": [
+        11.7,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        0,
+        5
+      ],
+      "to": [
+        11.9,
+        3,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth"
+        },
+        "east": {
+          "texture": "#cloth"
+        },
+        "south": {
+          "texture": "#cloth"
+        },
+        "west": {
+          "texture": "#cloth"
+        },
+        "up": {
+          "texture": "#cloth"
+        },
+        "down": {
+          "texture": "#cloth"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        15,
+        7
+      ],
+      "to": [
+        5.0,
+        26,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_hair"
+        },
+        "east": {
+          "texture": "#agatha_hair"
+        },
+        "south": {
+          "texture": "#agatha_hair"
+        },
+        "west": {
+          "texture": "#agatha_hair"
+        },
+        "up": {
+          "texture": "#agatha_hair"
+        },
+        "down": {
+          "texture": "#agatha_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        15,
+        7
+      ],
+      "to": [
+        12.5,
+        26,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#agatha_hair"
+        },
+        "east": {
+          "texture": "#agatha_hair"
+        },
+        "south": {
+          "texture": "#agatha_hair"
+        },
+        "west": {
+          "texture": "#agatha_hair"
+        },
+        "up": {
+          "texture": "#agatha_hair"
+        },
+        "down": {
+          "texture": "#agatha_hair"
+        }
+      }
+    }
+  ]
+}

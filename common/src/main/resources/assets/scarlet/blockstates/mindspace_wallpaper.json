@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model":"scarlet:block/mindspace_wallpaper"},
+    "facing=east": {"model":"scarlet:block/mindspace_wallpaper","y":90},
+    "facing=south": {"model":"scarlet:block/mindspace_wallpaper","y":180},
+    "facing=west": {"model":"scarlet:block/mindspace_wallpaper","y":270}
+  }
+}

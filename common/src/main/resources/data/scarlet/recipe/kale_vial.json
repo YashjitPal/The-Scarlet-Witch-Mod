@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:honey_bottle",
+    "minecraft:glass_bottle",
+    "minecraft:pink_dye",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "scarlet:kale_vial"
+  }
+}

@@ -135,7 +135,10 @@ public final class MagicHud {
      * while its spell is chosen.
      */
     private static @Nullable Component hint(Minecraft minecraft, LocalPlayer player, MagicState state, double now) {
-        if (CrownItem.isWiccan(player) && state.demiurgeUntil() > now) return Component.translatable("wiccan.form", (int)Math.ceil((state.demiurgeUntil() - now) / 20));
+        if (CrownItem.isWiccan(player) && state.demiurgeUntil() > now) {
+            if (state.demiurgeUntil() == MagicState.SUSTAINED_DEMIURGE) return Component.translatable("wiccan.form.sustained");
+            return Component.translatable("wiccan.form", (int)Math.ceil((state.demiurgeUntil() - now) / 20));
+        }
         Component placing = HomePlacement.hint(minecraft);
         if (placing != null) {
             return placing;

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:cauldron",
+    "minecraft:amethyst_shard",
+    "minecraft:glow_ink_sac"
+  ],
+  "result": {
+    "id": "scarlet:antidote_basin",
+    "count": 1
+  }
+}

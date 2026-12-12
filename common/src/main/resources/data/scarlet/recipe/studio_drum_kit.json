@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:red_wool",
+    "minecraft:leather",
+    "minecraft:iron_bars",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "scarlet:studio_drum_kit",
+    "count": 1
+  }
+}

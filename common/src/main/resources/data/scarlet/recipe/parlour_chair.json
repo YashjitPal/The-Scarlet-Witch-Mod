@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:birch_stairs",
+    "minecraft:yellow_wool",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "scarlet:parlour_chair",
+    "count": 1
+  }
+}

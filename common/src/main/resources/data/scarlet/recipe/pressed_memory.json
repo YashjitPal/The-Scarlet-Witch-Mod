@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:amethyst_shard",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "scarlet:pressed_memory",
+    "count": 1
+  }
+}

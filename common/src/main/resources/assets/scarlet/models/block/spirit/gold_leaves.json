@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "ochre_bank": "scarlet:block/spirit/ochre_bank",
+    "ochre_litter": "scarlet:block/spirit/ochre_litter",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ochre_bank"
+        },
+        "east": {
+          "texture": "#ochre_bank"
+        },
+        "south": {
+          "texture": "#ochre_bank"
+        },
+        "west": {
+          "texture": "#ochre_bank"
+        },
+        "up": {
+          "texture": "#ochre_litter",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#ochre_bank"
+        }
+      }
+    }
+  ]
+}

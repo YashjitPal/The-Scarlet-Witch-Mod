@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:oak_leaves",
+    "minecraft:yellow_dye",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "scarlet:golden_road_leaves",
+    "count": 1
+  }
+}

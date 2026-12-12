@@ -8,14 +8,14 @@ import javax.imageio.ImageIO;
 /** Native-resolution inventory glyphs. Shared spells keep their familiar outline in the brooch's palette. */
 final class AgathaSpellArt {
     private static final int[] VIOLET = {0x352039,0x653488,0x9954CA,0xCD8AEE,0xEBC5FF,0xFFF1DC};
-    private static final String[] SIGILS = {"violet_blast","siphon","binding","witch_rune","malediction","double","nightmare","familiar","witch_sight"};
+    private static final String[] SIGILS = {"siphon","binding","witch_rune","malediction","double","nightmare","familiar","witch_sight"};
     public static void main(String[] args) throws IOException { generate(Path.of("common/src/main/resources/assets/scarlet")); }
 
     static void generate(Path assets) throws IOException {
         Path icons = assets.resolve("textures/gui/sprites/spell");
         for (String name : SIGILS) AssetGen.writePng(icon(name), icons.resolve("agatha_" + name + ".png"));
         for (String name : new String[]{"telekinesis","aegis","transmute","glamour","mind_control","dreambind","dreamwalk",
-                "starfire","arc_beam","shockwave","weave","red_mist","chaos_shield"}) {
+                "arc_beam","shockwave","weave","red_mist","chaos_shield"}) {
             BufferedImage im = ImageIO.read(icons.resolve(name + ".png").toFile());
             for (int y=0;y<im.getHeight();y++) for(int x=0;x<im.getWidth();x++) {
                 int pixel=im.getRGB(x,y), peak=Math.max(pixel>>16&255,Math.max(pixel>>8&255,pixel&255));
@@ -37,10 +37,6 @@ final class AgathaSpellArt {
         var im=new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB);
         var g=im.createGraphics();
         switch(name) {
-            case "violet_blast" -> {
-                shape(g,2,1,14, 5,7, 7,7, 10,2, 15,1, 13,7, 9,10, 8,12);
-                path(g,4,3,12,7,7,10,7,13,3); path(g,5,8,6,10,4,12,4);
-            }
             case "siphon" -> {
                 path(g,3,1,2,2,6,6,9,7,13,11,13,14,9);
                 path(g,4,5,1,5,5,9,8,9,10); path(g,2,10,1,9,4,12,6,13,9);

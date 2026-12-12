@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "scarlet:item/salem_coyote_spawn_egg"
+  }
+}

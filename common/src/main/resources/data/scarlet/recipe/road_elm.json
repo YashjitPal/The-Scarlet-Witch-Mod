@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dark_oak_log",
+    "minecraft:gray_dye"
+  ],
+  "result": {
+    "id": "scarlet:road_elm",
+    "count": 1
+  }
+}

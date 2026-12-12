@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:bookshelf",
+    "minecraft:dark_oak_slab",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "scarlet:castle_bookshelf",
+    "count": 1
+  }
+}

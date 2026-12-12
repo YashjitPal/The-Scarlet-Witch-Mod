@@ -1,0 +1,452 @@
+{
+  "variants": {
+    "facing=north,pointer=0": {
+      "model": "scarlet:block/spirit/board_0",
+      "y": 0
+    },
+    "facing=north,pointer=1": {
+      "model": "scarlet:block/spirit/board_1",
+      "y": 0
+    },
+    "facing=north,pointer=2": {
+      "model": "scarlet:block/spirit/board_2",
+      "y": 0
+    },
+    "facing=north,pointer=3": {
+      "model": "scarlet:block/spirit/board_3",
+      "y": 0
+    },
+    "facing=north,pointer=4": {
+      "model": "scarlet:block/spirit/board_4",
+      "y": 0
+    },
+    "facing=north,pointer=5": {
+      "model": "scarlet:block/spirit/board_5",
+      "y": 0
+    },
+    "facing=north,pointer=6": {
+      "model": "scarlet:block/spirit/board_6",
+      "y": 0
+    },
+    "facing=north,pointer=7": {
+      "model": "scarlet:block/spirit/board_7",
+      "y": 0
+    },
+    "facing=north,pointer=8": {
+      "model": "scarlet:block/spirit/board_8",
+      "y": 0
+    },
+    "facing=north,pointer=9": {
+      "model": "scarlet:block/spirit/board_9",
+      "y": 0
+    },
+    "facing=north,pointer=10": {
+      "model": "scarlet:block/spirit/board_10",
+      "y": 0
+    },
+    "facing=north,pointer=11": {
+      "model": "scarlet:block/spirit/board_11",
+      "y": 0
+    },
+    "facing=north,pointer=12": {
+      "model": "scarlet:block/spirit/board_12",
+      "y": 0
+    },
+    "facing=north,pointer=13": {
+      "model": "scarlet:block/spirit/board_13",
+      "y": 0
+    },
+    "facing=north,pointer=14": {
+      "model": "scarlet:block/spirit/board_14",
+      "y": 0
+    },
+    "facing=north,pointer=15": {
+      "model": "scarlet:block/spirit/board_15",
+      "y": 0
+    },
+    "facing=north,pointer=16": {
+      "model": "scarlet:block/spirit/board_16",
+      "y": 0
+    },
+    "facing=north,pointer=17": {
+      "model": "scarlet:block/spirit/board_17",
+      "y": 0
+    },
+    "facing=north,pointer=18": {
+      "model": "scarlet:block/spirit/board_18",
+      "y": 0
+    },
+    "facing=north,pointer=19": {
+      "model": "scarlet:block/spirit/board_19",
+      "y": 0
+    },
+    "facing=north,pointer=20": {
+      "model": "scarlet:block/spirit/board_20",
+      "y": 0
+    },
+    "facing=north,pointer=21": {
+      "model": "scarlet:block/spirit/board_21",
+      "y": 0
+    },
+    "facing=north,pointer=22": {
+      "model": "scarlet:block/spirit/board_22",
+      "y": 0
+    },
+    "facing=north,pointer=23": {
+      "model": "scarlet:block/spirit/board_23",
+      "y": 0
+    },
+    "facing=north,pointer=24": {
+      "model": "scarlet:block/spirit/board_24",
+      "y": 0
+    },
+    "facing=north,pointer=25": {
+      "model": "scarlet:block/spirit/board_25",
+      "y": 0
+    },
+    "facing=north,pointer=26": {
+      "model": "scarlet:block/spirit/board_26",
+      "y": 0
+    },
+    "facing=north,pointer=27": {
+      "model": "scarlet:block/spirit/board_27",
+      "y": 0
+    },
+    "facing=east,pointer=0": {
+      "model": "scarlet:block/spirit/board_0",
+      "y": 90
+    },
+    "facing=east,pointer=1": {
+      "model": "scarlet:block/spirit/board_1",
+      "y": 90
+    },
+    "facing=east,pointer=2": {
+      "model": "scarlet:block/spirit/board_2",
+      "y": 90
+    },
+    "facing=east,pointer=3": {
+      "model": "scarlet:block/spirit/board_3",
+      "y": 90
+    },
+    "facing=east,pointer=4": {
+      "model": "scarlet:block/spirit/board_4",
+      "y": 90
+    },
+    "facing=east,pointer=5": {
+      "model": "scarlet:block/spirit/board_5",
+      "y": 90
+    },
+    "facing=east,pointer=6": {
+      "model": "scarlet:block/spirit/board_6",
+      "y": 90
+    },
+    "facing=east,pointer=7": {
+      "model": "scarlet:block/spirit/board_7",
+      "y": 90
+    },
+    "facing=east,pointer=8": {
+      "model": "scarlet:block/spirit/board_8",
+      "y": 90
+    },
+    "facing=east,pointer=9": {
+      "model": "scarlet:block/spirit/board_9",
+      "y": 90
+    },
+    "facing=east,pointer=10": {
+      "model": "scarlet:block/spirit/board_10",
+      "y": 90
+    },
+    "facing=east,pointer=11": {
+      "model": "scarlet:block/spirit/board_11",
+      "y": 90
+    },
+    "facing=east,pointer=12": {
+      "model": "scarlet:block/spirit/board_12",
+      "y": 90
+    },
+    "facing=east,pointer=13": {
+      "model": "scarlet:block/spirit/board_13",
+      "y": 90
+    },
+    "facing=east,pointer=14": {
+      "model": "scarlet:block/spirit/board_14",
+      "y": 90
+    },
+    "facing=east,pointer=15": {
+      "model": "scarlet:block/spirit/board_15",
+      "y": 90
+    },
+    "facing=east,pointer=16": {
+      "model": "scarlet:block/spirit/board_16",
+      "y": 90
+    },
+    "facing=east,pointer=17": {
+      "model": "scarlet:block/spirit/board_17",
+      "y": 90
+    },
+    "facing=east,pointer=18": {
+      "model": "scarlet:block/spirit/board_18",
+      "y": 90
+    },
+    "facing=east,pointer=19": {
+      "model": "scarlet:block/spirit/board_19",
+      "y": 90
+    },
+    "facing=east,pointer=20": {
+      "model": "scarlet:block/spirit/board_20",
+      "y": 90
+    },
+    "facing=east,pointer=21": {
+      "model": "scarlet:block/spirit/board_21",
+      "y": 90
+    },
+    "facing=east,pointer=22": {
+      "model": "scarlet:block/spirit/board_22",
+      "y": 90
+    },
+    "facing=east,pointer=23": {
+      "model": "scarlet:block/spirit/board_23",
+      "y": 90
+    },
+    "facing=east,pointer=24": {
+      "model": "scarlet:block/spirit/board_24",
+      "y": 90
+    },
+    "facing=east,pointer=25": {
+      "model": "scarlet:block/spirit/board_25",
+      "y": 90
+    },
+    "facing=east,pointer=26": {
+      "model": "scarlet:block/spirit/board_26",
+      "y": 90
+    },
+    "facing=east,pointer=27": {
+      "model": "scarlet:block/spirit/board_27",
+      "y": 90
+    },
+    "facing=south,pointer=0": {
+      "model": "scarlet:block/spirit/board_0",
+      "y": 180
+    },
+    "facing=south,pointer=1": {
+      "model": "scarlet:block/spirit/board_1",
+      "y": 180
+    },
+    "facing=south,pointer=2": {
+      "model": "scarlet:block/spirit/board_2",
+      "y": 180
+    },
+    "facing=south,pointer=3": {
+      "model": "scarlet:block/spirit/board_3",
+      "y": 180
+    },
+    "facing=south,pointer=4": {
+      "model": "scarlet:block/spirit/board_4",
+      "y": 180
+    },
+    "facing=south,pointer=5": {
+      "model": "scarlet:block/spirit/board_5",
+      "y": 180
+    },
+    "facing=south,pointer=6": {
+      "model": "scarlet:block/spirit/board_6",
+      "y": 180
+    },
+    "facing=south,pointer=7": {
+      "model": "scarlet:block/spirit/board_7",
+      "y": 180
+    },
+    "facing=south,pointer=8": {
+      "model": "scarlet:block/spirit/board_8",
+      "y": 180
+    },
+    "facing=south,pointer=9": {
+      "model": "scarlet:block/spirit/board_9",
+      "y": 180
+    },
+    "facing=south,pointer=10": {
+      "model": "scarlet:block/spirit/board_10",
+      "y": 180
+    },
+    "facing=south,pointer=11": {
+      "model": "scarlet:block/spirit/board_11",
+      "y": 180
+    },
+    "facing=south,pointer=12": {
+      "model": "scarlet:block/spirit/board_12",
+      "y": 180
+    },
+    "facing=south,pointer=13": {
+      "model": "scarlet:block/spirit/board_13",
+      "y": 180
+    },
+    "facing=south,pointer=14": {
+      "model": "scarlet:block/spirit/board_14",
+      "y": 180
+    },
+    "facing=south,pointer=15": {
+      "model": "scarlet:block/spirit/board_15",
+      "y": 180
+    },
+    "facing=south,pointer=16": {
+      "model": "scarlet:block/spirit/board_16",
+      "y": 180
+    },
+    "facing=south,pointer=17": {
+      "model": "scarlet:block/spirit/board_17",
+      "y": 180
+    },
+    "facing=south,pointer=18": {
+      "model": "scarlet:block/spirit/board_18",
+      "y": 180
+    },
+    "facing=south,pointer=19": {
+      "model": "scarlet:block/spirit/board_19",
+      "y": 180
+    },
+    "facing=south,pointer=20": {
+      "model": "scarlet:block/spirit/board_20",
+      "y": 180
+    },
+    "facing=south,pointer=21": {
+      "model": "scarlet:block/spirit/board_21",
+      "y": 180
+    },
+    "facing=south,pointer=22": {
+      "model": "scarlet:block/spirit/board_22",
+      "y": 180
+    },
+    "facing=south,pointer=23": {
+      "model": "scarlet:block/spirit/board_23",
+      "y": 180
+    },
+    "facing=south,pointer=24": {
+      "model": "scarlet:block/spirit/board_24",
+      "y": 180
+    },
+    "facing=south,pointer=25": {
+      "model": "scarlet:block/spirit/board_25",
+      "y": 180
+    },
+    "facing=south,pointer=26": {
+      "model": "scarlet:block/spirit/board_26",
+      "y": 180
+    },
+    "facing=south,pointer=27": {
+      "model": "scarlet:block/spirit/board_27",
+      "y": 180
+    },
+    "facing=west,pointer=0": {
+      "model": "scarlet:block/spirit/board_0",
+      "y": 270
+    },
+    "facing=west,pointer=1": {
+      "model": "scarlet:block/spirit/board_1",
+      "y": 270
+    },
+    "facing=west,pointer=2": {
+      "model": "scarlet:block/spirit/board_2",
+      "y": 270
+    },
+    "facing=west,pointer=3": {
+      "model": "scarlet:block/spirit/board_3",
+      "y": 270
+    },
+    "facing=west,pointer=4": {
+      "model": "scarlet:block/spirit/board_4",
+      "y": 270
+    },
+    "facing=west,pointer=5": {
+      "model": "scarlet:block/spirit/board_5",
+      "y": 270
+    },
+    "facing=west,pointer=6": {
+      "model": "scarlet:block/spirit/board_6",
+      "y": 270
+    },
+    "facing=west,pointer=7": {
+      "model": "scarlet:block/spirit/board_7",
+      "y": 270
+    },
+    "facing=west,pointer=8": {
+      "model": "scarlet:block/spirit/board_8",
+      "y": 270
+    },
+    "facing=west,pointer=9": {
+      "model": "scarlet:block/spirit/board_9",
+      "y": 270
+    },
+    "facing=west,pointer=10": {
+      "model": "scarlet:block/spirit/board_10",
+      "y": 270
+    },
+    "facing=west,pointer=11": {
+      "model": "scarlet:block/spirit/board_11",
+      "y": 270
+    },
+    "facing=west,pointer=12": {
+      "model": "scarlet:block/spirit/board_12",
+      "y": 270
+    },
+    "facing=west,pointer=13": {
+      "model": "scarlet:block/spirit/board_13",
+      "y": 270
+    },
+    "facing=west,pointer=14": {
+      "model": "scarlet:block/spirit/board_14",
+      "y": 270
+    },
+    "facing=west,pointer=15": {
+      "model": "scarlet:block/spirit/board_15",
+      "y": 270
+    },
+    "facing=west,pointer=16": {
+      "model": "scarlet:block/spirit/board_16",
+      "y": 270
+    },
+    "facing=west,pointer=17": {
+      "model": "scarlet:block/spirit/board_17",
+      "y": 270
+    },
+    "facing=west,pointer=18": {
+      "model": "scarlet:block/spirit/board_18",
+      "y": 270
+    },
+    "facing=west,pointer=19": {
+      "model": "scarlet:block/spirit/board_19",
+      "y": 270
+    },
+    "facing=west,pointer=20": {
+      "model": "scarlet:block/spirit/board_20",
+      "y": 270
+    },
+    "facing=west,pointer=21": {
+      "model": "scarlet:block/spirit/board_21",
+      "y": 270
+    },
+    "facing=west,pointer=22": {
+      "model": "scarlet:block/spirit/board_22",
+      "y": 270
+    },
+    "facing=west,pointer=23": {
+      "model": "scarlet:block/spirit/board_23",
+      "y": 270
+    },
+    "facing=west,pointer=24": {
+      "model": "scarlet:block/spirit/board_24",
+      "y": 270
+    },
+    "facing=west,pointer=25": {
+      "model": "scarlet:block/spirit/board_25",
+      "y": 270
+    },
+    "facing=west,pointer=26": {
+      "model": "scarlet:block/spirit/board_26",
+      "y": 270
+    },
+    "facing=west,pointer=27": {
+      "model": "scarlet:block/spirit/board_27",
+      "y": 270
+    }
+  }
+}

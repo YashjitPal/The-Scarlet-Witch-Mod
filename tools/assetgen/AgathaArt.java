@@ -34,7 +34,17 @@ final class AgathaArt {
             "gGgvVweVewwVvgGg", "gGgvweeVeewevgGg", ".gGgweeweewVgGg.", ".gGgvVeeeeVvgGg.",
             "..gGgvvVVvvgGg..", "...gGggggggGg...", "....gGGGGGGg....", "......gggg......"
     };
-    private static final String[] CAMEO = {".gGGg.", "GvwevG", "gwvewg", "geweeg", "GveevG", ".gGGg."};
+    private static final String[] CAMEO = {".gGGg.", "GvZevg", "Gvewvg", "gevweg", "gveewG", ".ggGg."};
+    // A moth wing inlaid in the two hinged pieces of each train panel.
+    private static final String[] WING = {
+            "qjXuuuuXjq", "qjXUFFUXjq", "qjXUuuUXjq", "qjUujjuUjq",
+            "qXUjXXjUXq", "qXuXuuXuXq", "qXuUjjUuXq", "qXUjXXjUXq",
+            "qUjXuuXjUq", "quXUFFUXuq", "qUXFYYFXUq", "qUuYzzYuUq",
+            "qUuYzzYuUq", "qUXFYYFXUq", "quXUFFUXuq", "qUjXuuXjUq",
+            "qXUjXXjUXq", "qjUXjjXUjq", "qjXUFFUXjq", "qjXuUUuXjq",
+            "quXjuujXuq", "jUuXjjXuUj", ".jUFFffUj.", "...jUUj..."
+    };
+    private static final String[] SPRIG = {"..w.", ".eMe", "..M.", "fa..", ".a..", "..a.", "...a"};
 
     public static void main(String[] args) throws IOException {
         generate(Path.of("common/src/main/resources/assets/scarlet"));
@@ -70,7 +80,7 @@ final class AgathaArt {
                     robePanels(texture, false);
                 } else {
                     box(texture, new CostumeArt.Box(0, 77, 5, 7, 5), (side, x, y, w, h) ->
-                            y == h - 1 ? 'T' : y == h - 2 ? 'e' : plaid(x, y));
+                            y == h - 1 ? 'T' : y == h - 2 ? 'e' : y == h - 3 && x % 4 < 2 ? 'L' : plaid(x, y));
                 }
                 cameo(texture);
                 AssetGen.writePng(texture, assets.resolve("textures/entity/costume/" + form + (slim ? "_slim" : "") + ".png"));
@@ -99,6 +109,10 @@ final class AgathaArt {
             if (cap) return outer ? 0 : color(side == CostumeArt.Side.TOP ? 'b' : 'n');
             if (side == CostumeArt.Side.FRONT) {
                 char pixel = FRONT[y].charAt(x);
+                int edge = Math.min(x, w - 1 - x);
+                if (edge <= 3 && y == 16 - edge / 2) pixel = 'v';
+                if (edge <= 3 && y == 17 - edge / 2) pixel = edge == 3 ? 'G' : 'c';
+                if (edge == 1 && y == 18) pixel = 'n';
                 return outer && "vVew".indexOf(pixel) < 0 ? 0 : color(pixel);
             }
             if (outer) return 0;
@@ -132,7 +146,7 @@ final class AgathaArt {
 
     private static char tail(CostumeArt.Side side, int x, int y, int w, int h) {
         if (side == CostumeArt.Side.TOP || side == CostumeArt.Side.BOTTOM) return 'n';
-        if (side == CostumeArt.Side.FRONT) return y == h - 2 ? 'V' : 'v';
+        if (side == CostumeArt.Side.FRONT) return y == h - 2 ? 'V' : (x + y / 2) % 6 < 2 ? 'p' : 'v';
         if (y + 1 == h) return 'n';
         if (y + 2 == h) return 'v';
         return x == w - 2 ? 'c' : x < 2 ? 'n' : 'b';
@@ -182,6 +196,10 @@ final class AgathaArt {
             if (y > 20) return color(plaid(x, y));
             if (y >= 18) return color(front && y == 19 && edge == 7 ? 'G' : 'r');
             if (front && edge == 7) return color(x == 8 && y % 5 == 2 ? 'w' : 'r');
+            if (front && x >= 2 && x <= 5 && y >= 9 && y <= 15) {
+                char sprig = SPRIG[y - 9].charAt(x - 2);
+                if (sprig != '.') return color(sprig);
+            }
             return color(edge < 2 ? 'r' : x % 6 == 1 && y % 5 == 2 ? 'M' : 'f');
         }
         boolean arm = part == CostumeArt.Part.LEFT_ARM || part == CostumeArt.Part.RIGHT_ARM;
@@ -246,7 +264,18 @@ final class AgathaArt {
             }
             return light ? (pixel == 'F' ? 'U' : '.') : pixel;
         };
-        box(image, new CostumeArt.Box(22, 78, 5, 12, 1), petals);
+        for (int half = 0; half < 2; half++) {
+            int firstRow = half * 12;
+            box(image, new CostumeArt.Box(half == 0 ? 22 : 50, 78, 5, 6, 1), (side, x, y, w, h) -> {
+                if (cap(side) || w < 10) return light ? '.' : 'j';
+                char thread = WING[firstRow + y].charAt(x);
+                if (side == CostumeArt.Side.FRONT) {
+                    if (thread == '.') return '.';
+                    return light ? '.' : x == 1 || x == 8 ? 'a' : (x + (firstRow + y) / 4) % 6 < 2 ? 'v' : 'p';
+                }
+                return light ? (thread == 'z' ? 'U' : '.') : thread;
+            });
+        }
         box(image, new CostumeArt.Box(0, 92, 5, 10, 5), petals);
         box(image, new CostumeArt.Box(28, 94, 3, 8, 1), petals);
         box(image, new CostumeArt.Box(40, 78, 3, 4, 1), petals);

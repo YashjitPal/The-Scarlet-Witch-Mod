@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:string",
+    "minecraft:gray_wool",
+    "minecraft:apple"
+  ],
+  "result": {
+    "id": "scarlet:hag_costume"
+  }
+}

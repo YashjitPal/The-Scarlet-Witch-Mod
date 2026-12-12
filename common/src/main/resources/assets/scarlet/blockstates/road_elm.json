@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "scarlet:block/road_elm"
+    },
+    "axis=x": {
+      "model": "scarlet:block/road_elm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "scarlet:block/road_elm",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:sweet_berries",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "scarlet:wine_service",
+    "count": 1
+  }
+}

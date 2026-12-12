@@ -190,7 +190,7 @@ public final class Dreamwalk {
      */
     public static boolean hold(ServerPlayer player, long now) {
         Session session = SESSIONS.get(player.getUUID());
-        if (session == null || (!session.astral && !Darkhold.carries(player))) {
+        if (session == null || (!session.astral && !Darkhold.grantsSpells(player))) {
             return false;
         }
         return session.away ? stayAway(player, session, now) : rise(player, session, now);
@@ -456,7 +456,7 @@ public final class Dreamwalk {
     /**
      * Hostile creatures that catch sight of a body sat alone go for it.
      */
-    private static void rouse(DreamBody body) {
+    public static void rouse(DreamBody body) {
         ServerLevel level = (ServerLevel) body.level();
         for (Mob mob : level.getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(NOTICE_RANGE),
                 mob -> mob instanceof Enemy && mob.isAlive() && mob.getTarget() == null && !MindControl.steers(mob))) {

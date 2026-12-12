@@ -9,6 +9,38 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
 }
 
+fabricApi.configureTests {
+    createSourceSet = true
+    modId = 'scarlet_client_tests'
+    enableGameTests = false
+    enableClientGameTests = true
+}
+
+tasks.named('check') {
+    dependsOn 'runClientGameTest'
+}
+
+tasks.named('jar', Jar) {
+    doLast { jarTask ->
+        new java.util.zip.ZipFile(jarTask.archiveFile.get().asFile).withCloseable { archive ->
+            def json = new groovy.json.JsonSlurper()
+            def readJson = { path ->
+                archive.getInputStream(archive.getEntry(path)).withCloseable { json.parse(it) }
+            }
+            def mod = readJson('fabric.mod.json')
+            def classes = mod.entrypoints.values().flatten()
+            mod.mixins.each { config ->
+                def mixin = readJson(config)
+                ['mixins', 'client', 'server'].each { side ->
+                    (mixin[side] ?: []).each { classes.add(mixin.package + '.' + it) }
+                }
+            }
+            def missing = classes.findAll { archive.getEntry(it.replace('.', '/') + '.class') == null }
+            if (missing) throw new GradleException("Fabric jar is missing required classes: " + missing.join(', '))
+        }
+    }
+}
+
 loom {
     def aw = rootProject.file("common/src/main/resources/${mod_id}.accesswidener")
     if (aw.exists()) {

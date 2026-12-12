@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:glow_berries",
+    "minecraft:yellow_dye"
+  ],
+  "result": {
+    "id": "scarlet:cabin_garland",
+    "count": 1
+  }
+}

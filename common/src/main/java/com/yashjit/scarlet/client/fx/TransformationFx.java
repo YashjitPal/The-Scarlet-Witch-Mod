@@ -38,6 +38,15 @@ public final class TransformationFx {
                 continue;
             }
             CostumeView view = CostumeView.of(player, 0.0F);
+            float spin = com.yashjit.scarlet.client.costume.SpeedLook.spin(player, 0);
+            if (spin > 0 && !ScarletFx.isFirstPersonViewOf(player)) {
+                for (int i = 0; i < Math.round(5 * ScarletFx.density()); i++) {
+                    float a = spin * 12.56F - i * 0.29F;
+                    Vec3 at = player.position().add(0.48 * Math.cos(a), 0.28 + 1.12 * spin + i * 0.035, 0.48 * Math.sin(a));
+                    ScarletFx.spark(at, new Vec3(-0.04 * Math.sin(a), 0.01, 0.04 * Math.cos(a)), 5, 0.026F, Pixels.Ramp.TEAL,
+                            i == 0 ? Pixels.HOT : Pixels.BRIGHT, 0, 0.86F);
+                }
+            }
             if (view == null) {
                 LAST_PHASE.remove(player.getId());
                 continue;

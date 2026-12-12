@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:honey_bottle",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "scarlet:coastal_honey_jar",
+    "count": 1
+  }
+}

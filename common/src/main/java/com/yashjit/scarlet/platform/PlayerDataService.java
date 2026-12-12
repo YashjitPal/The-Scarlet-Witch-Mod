@@ -10,6 +10,8 @@ import net.minecraft.world.entity.player.Player;
  * Per-player state, saved with the player and synced to every client that can see them.
  */
 public interface PlayerDataService {
+    com.yashjit.scarlet.magic.TrialClothing trialClothing(Player p);
+    void setTrialClothing(Player p, com.yashjit.scarlet.magic.TrialClothing look);
 
     ScarletPlayerData get(Player player);
 

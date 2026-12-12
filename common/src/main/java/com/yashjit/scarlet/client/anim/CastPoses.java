@@ -3,6 +3,9 @@ package com.yashjit.scarlet.client.anim;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.yashjit.scarlet.client.fx.ShieldFx;
+import com.yashjit.scarlet.client.costume.CostumeView;
+import com.yashjit.scarlet.client.costume.SpeedLook;
+import com.yashjit.scarlet.magic.Magic;
 import com.yashjit.scarlet.client.fx.ShockwaveFx;
 import com.yashjit.scarlet.client.hex.Founding;
 import com.yashjit.scarlet.client.hex.HexClient;
@@ -60,8 +63,14 @@ public final class CastPoses {
         float raise = 0.0F;
         float read = 0.0F;
         boolean beamRight = true;
+        CastPoseState sorcery = (CastPoseState) state;
+        sorcery.scarlet$setSorcery(SpellMotion.REST, 0, 0, 0);
         if (avatar instanceof Player player) {
             double now = player.level().getGameTime() + partialTick;
+            CostumeView view = CostumeView.of(player, partialTick);
+            float weave = view == null ? 0 : Ease.pulse(view.phase(), 0, 1);
+            sorcery.scarlet$setSorcery(SpellMotion.of(player, now), SpellMotion.pulse(Magic.state(player), now), weave,
+                    SpeedLook.spin(player, partialTick));
             right = CastGestures.extension(player, HumanoidArm.RIGHT, now);
             left = CastGestures.extension(player, HumanoidArm.LEFT, now);
             PoseBlends.Blend blend = PoseBlends.of(player);
@@ -150,7 +159,43 @@ public final class CastPoses {
         if (burst > 0.001F) {
             burst(model, burst);
         }
-        strikes(model, pose.scarlet$rightStrike() * weight, pose.scarlet$leftStrike() * weight);
+        float rightStrike = pose.scarlet$rightStrike() * weight;
+        float leftStrike = pose.scarlet$leftStrike() * weight;
+        if (rightStrike > 0) pose(model.leftArm, -0.53F, 0.18F, -0.96F, Math.min(1, rightStrike));
+        if (leftStrike > 0) pose(model.rightArm, -0.53F, -0.18F, 0.96F, Math.min(1, leftStrike));
+        strikes(model, rightStrike, leftStrike);
+        float gesture = pose.scarlet$gesture() * weight;
+        switch (pose.scarlet$motion()) {
+            case DEAL -> {
+                pose(model.leftArm,-1.12F,0.66F,-0.30F,gesture);
+                pose(model.rightArm,-1.45F,-0.74F+0.42F*gesture,0.52F,gesture);
+            }
+            case POUR -> {
+                pose(model.leftArm,-1.54F,0.52F,-0.70F,gesture);
+                pose(model.rightArm,-0.92F,-0.38F,0.27F,gesture);
+            }
+            case STRUM -> {
+                pose(model.leftArm,-1.12F,0.57F,-0.48F,gesture);
+                pose(model.rightArm,-0.82F,-0.76F+0.52F*gesture,0.72F,gesture);
+            }
+            case TRACE -> {
+                float arc = Mth.sin(age * 0.38F);
+                pose(model.rightArm, -1.5F + 0.28F * arc, -0.36F + 0.36F * Mth.cos(age * 0.38F), 0.18F, gesture);
+                pose(model.leftArm, -0.93F, 0.18F, -0.48F, gesture);
+            }
+            case SHELTER -> {
+                pose(model.rightArm, -1.30F, -0.65F, 0.23F, gesture);
+                pose(model.leftArm, -0.98F, 0.71F, -0.12F, gesture);
+            }
+            case INVOKE -> raise(model, gesture, age);
+            default -> {}
+        }
+        float weave = pose.scarlet$weaving() * weight;
+        if (weave > 0) {
+            pose(model.rightArm, -0.68F, -0.22F, 1.16F, weave);
+            pose(model.leftArm, -0.68F, 0.22F, -1.16F, weave);
+            model.head.xRot -= 0.28F * weave;
+        }
     }
 
     /**
@@ -158,6 +203,7 @@ public final class CastPoses {
      */
     public static void rotate(AvatarRenderState state, PoseStack poseStack) {
         CastPoseState pose = (CastPoseState) state;
+        if (pose.scarlet$spin() > 0) poseStack.rotateDegrees(Axis.YP, pose.scarlet$spin() * 720);
         if (pose.scarlet$sit() > 0.001F) {
             // sat down on the ground, then risen above it
             poseStack.translate(0.0F, pose.scarlet$meditationOffset(), 0.0F);
@@ -199,6 +245,10 @@ public final class CastPoses {
         pose(model.leftArm, armX - breathe * 0.04F, -0.12F + speed * 0.1F, -spread, weight);
         pose(model.rightLeg, 0.08F + speed * 0.25F + breathe * 0.03F, 0.0F, 0.04F, weight);
         pose(model.leftLeg, 0.24F + speed * 0.2F - breathe * 0.03F, 0.0F, -0.04F, weight);
+        float fast = Ease.inOutCubic((speed - 0.35F) / 0.55F) * weight;
+        pose(model.rightArm, -2.70F, -0.08F, 0.12F, fast);
+        pose(model.leftArm, 0.34F, 0.04F, -0.13F, fast);
+        model.head.xRot -= 0.88F * fast;
     }
 
     private static void shield(PlayerModel model, float weight, float recoil, float age) {

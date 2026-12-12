@@ -16,6 +16,7 @@ abstract class PlayerModelMixin {
 
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))
     private void scarlet$castPose(AvatarRenderState state, CallbackInfo ci) {
+        com.yashjit.scarlet.client.costume.RioProps.poseFlower((PlayerModel) (Object) this, state);
         CastPoses.apply((PlayerModel) (Object) this, state);
         SpeedLook.pose((PlayerModel) (Object) this, state);
         ResidentRenderer.gesture((PlayerModel) (Object) this, state);

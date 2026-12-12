@@ -43,7 +43,9 @@ public final class ScarletCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        com.yashjit.scarlet.player.MindspaceCommands.register(dispatcher);
         com.yashjit.scarlet.magic.DreamCircle.register(dispatcher);
+        com.yashjit.scarlet.entity.CovenRitual.register(dispatcher);
         dispatcher.register(Commands.literal("scarlet")
                 .then(Commands.literal("hex")
                         .then(Commands.literal("era")
@@ -54,7 +56,8 @@ public final class ScarletCommands {
                         .then(Commands.literal("build")
                                 .then(Commands.argument("what", StringArgumentType.word())
                                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                                Arrays.stream(HexBuild.values()).map(HexBuild::getSerializedName), builder))
+                                                Arrays.stream(HexBuild.values()).filter(build -> build.in(context.getSource().getLevel()) == build)
+                                                        .map(HexBuild::getSerializedName), builder))
                                         .executes(context -> build(context.getSource(), StringArgumentType.getString(context, "what")))))
                         .then(Commands.literal("size")
                                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -117,6 +120,14 @@ public final class ScarletCommands {
         if (build == null || player == null) {
             source.sendFailure(Component.translatable("command.scarlet.hex.no_such_build", name));
             return 0;
+        }
+        if (!HexBuild.allowsBuilding(player.level())) {
+            if (build != HexBuild.NOTHING) {
+                source.sendFailure(Component.translatable("command.scarlet.hex.build_unavailable"));
+                return 0;
+            }
+            source.sendSuccess(() -> Component.translatable("command.scarlet.hex.build", HexBuild.NOTHING.displayName()), false);
+            return 1;
         }
         Services.PLAYER_DATA.set(player, Services.PLAYER_DATA.get(player).withHexBuild(build));
         source.sendSuccess(() -> Component.translatable("command.scarlet.hex.build", build.displayName()), false);

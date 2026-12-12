@@ -104,7 +104,7 @@ final class SpeedArt {
         return 0xff000000 | rgb;
     }
 
-    private static void hair(BufferedImage img) {
+    static void hair(BufferedImage img) {
         String[] top = {"bbccdddc","bccdeeed","ccdeeedc","cdeeedcb","deeedcbb","eeedccbc","eedccbcc","ddccbccd"};
         String[] front = {"ccdddeed","cdddeedc","dddeedcb","ddeedcbb","dc..c..b","b......."};
         String[] temple = {"ccddeeed","cddeeedc","ddeeedcb","deeedccc","eedccbbb","ddccbb..","ccbbb...","bbb....."};
@@ -165,7 +165,7 @@ final class SpeedArt {
         box(pieces, dir > 0 ? x0 : -x1, y0, z, dir > 0 ? x1 : -x0, y1, -4.66, color);
     }
 
-    private static void box(List<String> pieces, double x0, double y0, double z0, double x1, double y1, double z1, int color) {
+    static void box(List<String> pieces, double x0, double y0, double z0, double x1, double y1, double z1, int color) {
         int u = color * 2;
         pieces.add(AssetGen.Crown.element(x0, y0, z0, x1, y1, z1, "[" + u + ",2," + (u + 1) + ",3]"));
     }

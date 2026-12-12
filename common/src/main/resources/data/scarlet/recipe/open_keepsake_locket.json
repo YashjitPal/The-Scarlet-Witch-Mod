@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "scarlet:keepsake_locket",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "scarlet:open_keepsake_locket",
+    "count": 1
+  }
+}

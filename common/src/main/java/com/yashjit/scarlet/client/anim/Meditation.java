@@ -55,8 +55,8 @@ public final class Meditation {
      * How far through the rise, 0 to 1: forward while the spell gathers, backward once it is over.
      */
     public static float rise(Entity entity, double now) {
-        if (entity instanceof DreamBody) {
-            return 1.0F;
+        if (entity instanceof DreamBody body) {
+            return body.mindspace() ? 0.0F : 1.0F;
         }
         if (!(entity instanceof Player player)) {
             return 0.0F;

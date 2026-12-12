@@ -81,7 +81,7 @@ final class WiccanRayFx {
             Player p = (Player) world.getEntity(id);
             if (p == null || p.isInvisible()) return;
             Vector3f start = Hands.raisedPalm(p, p.getMainArm(), partial).subtract(camera).toVector3f();
-            Vector3f end = beam.tip(now).subtract(camera).toVector3f();
+            Vector3f end = BeamClashes.end(id, beam.tip(now)).subtract(camera).toVector3f();
             float life = (float) (now - beam.began);
             float fade = Mth.clamp((float) (7 - (now - beam.sample)) / 3, 0, 1);
             GlowPass.submitPixels(collector, stack, (pose, buffer) -> beam(buffer, pose, start, end, life, fade, beam));
@@ -118,6 +118,14 @@ final class WiccanRayFx {
             }
         }
         sprite.draw(buffer);
+    }
+
+    static void rays(ClientLevel level, double now, float partial, List<BeamClashes.Ray> rays) {
+        if (world != level) return;
+        BEAMS.forEach((id, beam) -> {
+            if (now - beam.sample <= 7 && level.getEntity(id) instanceof Player p && !p.isInvisible())
+                rays.add(new BeamClashes.Ray(id, Hands.raisedPalm(p, p.getMainArm(), partial), beam.tip(now), BLUE));
+        });
     }
 
     private static void beam(VertexConsumer buffer, PoseStack.Pose pose, Vector3f from, Vector3f end, float age, float fade, Beam beam) {

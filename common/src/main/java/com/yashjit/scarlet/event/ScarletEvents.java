@@ -45,6 +45,7 @@ public final class ScarletEvents {
      * @return false to cancel the damage
      */
     public static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
+        if (amount > 0 && com.yashjit.scarlet.magic.RoadMagic.catchesProjectile(entity,source)) return false;
         if (entity instanceof Mob mob) {
             Residents.struck(mob, source.getEntity());
         }
@@ -75,7 +76,9 @@ public final class ScarletEvents {
     }
 
     public static void onServerTick(MinecraftServer server) {
+        com.yashjit.scarlet.player.Mindspace.prepare(server);
         com.yashjit.scarlet.entity.WanderingCoven.tick(server.overworld());
+        com.yashjit.scarlet.entity.SalemCoven.tick(server.overworld());
         for (ServerLevel level : server.getAllLevels()) {
             // what the Hex does to the world itself is no part of the scene its tape records
             HexTape.offTape(() -> {
@@ -91,7 +94,10 @@ public final class ScarletEvents {
     }
 
     public static void onPlayerTick(ServerPlayer player) {
+        com.yashjit.scarlet.player.RioForm.updateHealth(player);
         Speed.tick(player);
+        com.yashjit.scarlet.player.VisionSystems.tick(player);
+        com.yashjit.scarlet.player.Mindspace.tick(player);
         // Equipment events miss some inventory paths, so re-check once a second.
         if (player.tickCount % 20 == 0 && Services.PLAYER_DATA.get(player).suited() && !CrownItem.isWearingCrown(player)) {
             SuitUp.setSuited(player, false);
@@ -99,6 +105,7 @@ public final class ScarletEvents {
         Magic.tick(player);
         Dreamwalk.tick(player);
         Darkhold.tick(player);
+        com.yashjit.scarlet.world.WundagoreWatch.visit(player);
         Hexes.syncIfNeeded(player);
         Residents.syncIfNeeded(player);
         HexRipples.watch(player);

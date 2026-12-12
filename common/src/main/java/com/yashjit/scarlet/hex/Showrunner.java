@@ -25,6 +25,9 @@ public final class Showrunner {
             return;
         }
         if (payload.action() == ShowrunnerPayload.BUILD) {
+            if (!HexBuild.allowsBuilding(player.level())) {
+                return;
+            }
             HexBuild build = HexBuild.byIndex(payload.value());
             Services.PLAYER_DATA.set(player, Services.PLAYER_DATA.get(player).withHexBuild(build));
             // a Hex standing now becomes it too

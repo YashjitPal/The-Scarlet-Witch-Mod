@@ -1,0 +1,8 @@
+{
+  "textures":{"particle":"minecraft:block/spruce_log","bark":"minecraft:block/spruce_log","end":"minecraft:block/spruce_log_top"},
+  "elements":[{"from":[0,0,3],"to":[16,8,13],"faces":{
+    "up":{"texture":"#bark","rotation":90},"down":{"texture":"#bark","rotation":90},
+    "north":{"texture":"#bark","rotation":90},"south":{"texture":"#bark","rotation":90},
+    "west":{"texture":"#end"},"east":{"texture":"#end"}
+  }}]
+}

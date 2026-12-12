@@ -84,7 +84,12 @@ final class HudArt {
 
     static Map<String, BufferedImage> spellIcons() {
         Map<String, BufferedImage> icons = new LinkedHashMap<>();
-        icons.put("chaos_bolt", chaosBolt());
+        icons.put("chaos_bolt", orb(CORE, BRIGHT, SCARLET, CRIMSON, SHADOW));
+        icons.put("starfire", orb(0xE5F8FF, 0x50B8FF, 0x3378EE, 0x274AB7, 0x0D1633));
+        var violet = orb(0xFFF0E2, 0xD392FF, 0xA45CE3, 0x7338AF, 0x221329);
+        icons.put("agatha_violet_blast", violet);
+        icons.put("agatha_starfire", violet);
+        icons.put("grave_light", orb(0xEDFFCA, 0x8FD681, 0x509963, 0x326C53, 0x17282A));
         icons.put("chaos_shield", chaosShield());
         icons.put("levitation", levitation());
         icons.put("telekinesis", telekinesis());
@@ -133,16 +138,16 @@ final class HudArt {
         return c.outlined(SHADOW);
     }
 
-    private static BufferedImage chaosBolt() {
+    private static BufferedImage orb(int core, int bright, int body, int tail, int outline) {
         Canvas c = new Canvas(16);
-        c.segment(2.6, 13.4, 7.6, 8.4, 1.3, CRIMSON);
-        c.segment(4.6, 11.6, 9.6, 6.6, 2.0, SCARLET);
-        c.disc(10.6, 5.4, 2.7, BRIGHT);
-        c.disc(10.9, 5.1, 1.35, CORE);
-        c.disc(13.6, 2.6, 0.65, CORE);
-        c.disc(6.8, 3.6, 0.6, BRIGHT);
-        c.disc(13.0, 9.6, 0.6, SCARLET);
-        return c.outlined(SHADOW);
+        c.segment(2.6, 13.4, 7.6, 8.4, 1.3, tail);
+        c.segment(4.6, 11.6, 9.6, 6.6, 2.0, body);
+        c.disc(10.6, 5.4, 2.7, bright);
+        c.disc(10.9, 5.1, 1.35, core);
+        c.disc(13.6, 2.6, 0.65, core);
+        c.disc(6.8, 3.6, 0.6, bright);
+        c.disc(13.0, 9.6, 0.6, body);
+        return c.outlined(outline);
     }
 
     private static BufferedImage chaosShield() {

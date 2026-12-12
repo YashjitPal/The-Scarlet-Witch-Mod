@@ -88,11 +88,11 @@ public final class HexEjection {
     private static final double CRASH_STEP = 0.4;
     private static final int CRASHES = 20;
 
-    private static final Map<UUID, Seize> SEIZED = new HashMap<>();
+    private final Map<UUID, Seize> seized = new HashMap<>();
     /** Everything thrown, in the air or down, by entity id. */
-    private static final Int2ObjectMap<Flight> FLIGHTS = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectMap<Flight> flights = new Int2ObjectOpenHashMap<>();
 
-    private HexEjection() {
+    HexEjection() {
     }
 
     /**
@@ -120,8 +120,9 @@ public final class HexEjection {
         LivingEntity target = (LivingEntity) hit.getEntity();
         long now = level.getGameTime();
         Vec3 from = target.position().add(0.0, LIFT, 0.0);
-        SEIZED.put(caster.getUUID(), new Seize(target.getId(), now, from));
-        FLIGHTS.remove(target.getId());
+        HexEjection state = HexData.of(level).ejections;
+        state.seized.put(caster.getUUID(), new Seize(target.getId(), now, from));
+        state.flights.remove(target.getId());
         announce(caster, target, EjectPayload.at(caster.getId(), target.getId(), EjectPayload.SEIZED, from));
         play(level, target.position(), SoundEvents.BEACON_POWER_SELECT, 1.0F, 0.6F);
         play(level, target.position(), SoundEvents.BREEZE_CHARGE, 0.9F, 0.7F);
@@ -134,13 +135,14 @@ public final class HexEjection {
      * @return false once the hold has ended by itself, and they should be thrown
      */
     public static boolean hold(ServerPlayer caster) {
-        Seize seize = SEIZED.get(caster.getUUID());
+        HexEjection state = HexData.of(caster.level()).ejections;
+        Seize seize = state.seized.get(caster.getUUID());
         if (seize == null) {
             return false;
         }
         Entity target = caster.level().getEntity(seize.targetId);
         if (!(target instanceof LivingEntity living) || !living.isAlive()) {
-            SEIZED.remove(caster.getUUID());
+            state.seized.remove(caster.getUUID());
             return false;
         }
         long now = caster.level().getGameTime();
@@ -162,7 +164,8 @@ public final class HexEjection {
      * The caster lets go: whoever they held is thrown out through the wall.
      */
     public static void fling(ServerPlayer caster) {
-        Seize seize = SEIZED.remove(caster.getUUID());
+        HexEjection state = HexData.of(caster.level()).ejections;
+        Seize seize = state.seized.remove(caster.getUUID());
         if (seize == null) {
             return;
         }
@@ -194,7 +197,7 @@ public final class HexEjection {
         double skid = Math.min(LONGEST_SKID, (2.0F - LAUNCH) * distance / ticks * SKID / 2.0);
         Vec3 rest = skidTo(level, landing, away, skid);
         Vec3 crossing = from.add(away.scale(exit));
-        FLIGHTS.put(living.getId(), new Flight(level, from, landing, rest, control, level.getGameTime(), ticks,
+        state.flights.put(living.getId(), new Flight(from, landing, rest, control, level.getGameTime(), ticks,
                 (float) Mth.clamp(exit / distance, 0.0, 1.0), crossing, living instanceof Player));
         announce(caster, living, new EjectPayload(caster.getId(), living.getId(), EjectPayload.FLUNG, from, landing, rest, control, ticks));
         play(level, from, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, 0.6F);
@@ -206,17 +209,16 @@ public final class HexEjection {
      * ground, they lie winded until they get up.
      */
     public static void tick(ServerLevel level) {
-        if (FLIGHTS.isEmpty()) {
+        HexEjection state = HexData.of(level).ejections;
+        state.seized.keySet().removeIf(id -> level.getPlayerByUUID(id) == null);
+        if (state.flights.isEmpty()) {
             return;
         }
         long now = level.getGameTime();
-        var iterator = FLIGHTS.int2ObjectEntrySet().iterator();
+        var iterator = state.flights.int2ObjectEntrySet().iterator();
         while (iterator.hasNext()) {
             var entry = iterator.next();
             Flight flight = entry.getValue();
-            if (flight.level != level) {
-                continue;
-            }
             Entity entity = level.getEntity(entry.getIntKey());
             float elapsed = now - flight.start;
             if (entity == null || !entity.isAlive() || elapsed > flight.ticks + SKID + DOWN + RISE) {
@@ -362,11 +364,15 @@ public final class HexEjection {
      * Whether a creature is held or thrown, so it does nothing of its own accord meanwhile.
      */
     public static boolean carries(Mob mob) {
-        if (FLIGHTS.containsKey(mob.getId())) {
+        return mob.level() instanceof ServerLevel level && HexData.of(level).ejections.carries(mob.getId());
+    }
+
+    private boolean carries(int id) {
+        if (flights.containsKey(id)) {
             return true;
         }
-        for (Seize seize : SEIZED.values()) {
-            if (seize.targetId == mob.getId()) {
+        for (Seize seize : seized.values()) {
+            if (seize.targetId == id) {
                 return true;
             }
         }
@@ -480,13 +486,9 @@ public final class HexEjection {
     }
 
     private static boolean canThrow(ServerPlayer caster, LivingEntity living) {
-        if (!living.isAlive() || living == caster || living.isSpectator() || living.typeHolder().is(MindControl.RESISTS) || FLIGHTS.containsKey(living.getId())) {
+        if (!living.isAlive() || living == caster || living.isSpectator() || living.typeHolder().is(MindControl.RESISTS)
+                || HexData.of(caster.level()).ejections.carries(living.getId())) {
             return false;
-        }
-        for (Seize seize : SEIZED.values()) {
-            if (seize.targetId == living.getId()) {
-                return false;
-            }
         }
         return !(living instanceof Player other) || !other.isCreative();
     }
@@ -527,7 +529,6 @@ public final class HexEjection {
     }
 
     private static final class Flight {
-        final ServerLevel level;
         final Vec3 from;
         final Vec3 to;
         final Vec3 rest;
@@ -542,8 +543,7 @@ public final class HexEjection {
         boolean landed;
         int crashes;
 
-        Flight(ServerLevel level, Vec3 from, Vec3 to, Vec3 rest, double control, long start, int ticks, float crossingAt, Vec3 crossing, boolean player) {
-            this.level = level;
+        Flight(Vec3 from, Vec3 to, Vec3 rest, double control, long start, int ticks, float crossingAt, Vec3 crossing, boolean player) {
             this.from = from;
             this.to = to;
             this.rest = rest;

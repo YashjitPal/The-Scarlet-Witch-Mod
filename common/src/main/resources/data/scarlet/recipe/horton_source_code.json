@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "VEV",
+    " R "
+  ],
+  "key": {
+    "C": "minecraft:paper",
+    "V": "scarlet:vibranium_ingot",
+    "E": "minecraft:echo_shard",
+    "R": "minecraft:comparator"
+  },
+  "result": {
+    "id": "scarlet:horton_source_code"
+  }
+}

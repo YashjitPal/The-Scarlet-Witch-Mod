@@ -10,6 +10,9 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.resources.Identifier;
 
 /**
  * Visual and accessibility settings. Stored as JSON so both loaders share one format, and edited in game on the mod's
@@ -32,6 +35,17 @@ public final class ScarletClientConfig {
     public boolean cinematicFounding = true;
     /** Inside a Hex in an older era, everything sounds as if through an old television's speaker. */
     public boolean eraAudio = true;
+    private Map<String, EyeAlignment> eyeAlignments = new HashMap<>();
+
+    public EyeAlignment eyeAlignment(Identifier skin) {
+        return eyeAlignments.getOrDefault(skin.toString(), EyeAlignment.DEFAULT);
+    }
+
+    public void setEyeAlignment(Identifier skin, EyeAlignment alignment) {
+        if (alignment.equals(EyeAlignment.DEFAULT)) eyeAlignments.remove(skin.toString());
+        else eyeAlignments.put(skin.toString(), alignment);
+        save();
+    }
 
     public static ScarletClientConfig get() {
         return instance;
@@ -65,6 +79,8 @@ public final class ScarletClientConfig {
     }
 
     private ScarletClientConfig sanitized() {
+        if (eyeAlignments == null) eyeAlignments = new HashMap<>();
+        eyeAlignments.values().removeIf(java.util.Objects::isNull);
         if (effectsQuality == null) {
             effectsQuality = EffectsQuality.HIGH;
         }

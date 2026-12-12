@@ -20,5 +20,8 @@ public interface PlatformHelper {
     /**
      * Builds a creative tab. Each loader positions mod tabs itself, so the vanilla row/column builder is not usable.
      */
-    CreativeModeTab createCreativeTab(Component title, Supplier<ItemStack> icon, Supplier<List<ItemStack>> items);
+    default CreativeModeTab createCreativeTab(Component title, Supplier<ItemStack> icon, Supplier<List<ItemStack>> items) {
+        return createCreativeTab(title, icon, parameters -> items.get());
+    }
+    CreativeModeTab createCreativeTab(Component title, Supplier<ItemStack> icon, java.util.function.Function<CreativeModeTab.ItemDisplayParameters,List<ItemStack>> items);
 }

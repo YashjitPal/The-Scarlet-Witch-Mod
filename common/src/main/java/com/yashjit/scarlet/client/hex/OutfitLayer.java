@@ -3,6 +3,7 @@ package com.yashjit.scarlet.client.hex;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.yashjit.scarlet.client.costume.CostumeModel;
 import com.yashjit.scarlet.client.costume.CostumeModels;
+import com.yashjit.scarlet.client.costume.SpeedLook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.player.PlayerModel;
@@ -33,9 +34,12 @@ public final class OutfitLayer extends RenderLayer<AvatarRenderState, PlayerMode
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (state.isInvisible || minecraft.level == null || !(minecraft.level.getEntity(state.id) instanceof Player player)) {
+        if (state.isInvisible || ((SpeedLook.Pose)state).scarlet$speedSuit()
+                || ((com.yashjit.scarlet.client.costume.WiccanWardrobe.Preview)state).scarlet$wiccanPreview() != null || minecraft.level == null
+                || !(minecraft.level.getEntity(state.id) instanceof Player player)) {
             return;
         }
+        if (com.yashjit.scarlet.magic.TrialClothing.visibleOn(player)!=com.yashjit.scarlet.magic.TrialClothing.NONE) return;
         boolean isSlim = state.skin.model() == PlayerModelType.SLIM;
         Identifier outfit = Outfits.outfit(player, isSlim, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         if (outfit == null) {

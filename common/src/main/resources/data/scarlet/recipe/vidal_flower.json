@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:wither_rose",
+    "minecraft:moss_block",
+    "minecraft:green_dye",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "scarlet:vidal_flower"
+  }
+}

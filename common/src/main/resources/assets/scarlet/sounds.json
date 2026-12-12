@@ -1,4 +1,16 @@
 {
+  "agatha.siphon_stereo": {
+    "subtitle": "subtitles.scarlet.agatha.siphon",
+    "sounds": [
+      { "name": "scarlet:agatha/siphon_stereo" }
+    ]
+  },
+  "agatha.siphon": {
+    "subtitle": "subtitles.scarlet.agatha.siphon",
+    "sounds": [
+      { "name": "scarlet:agatha/siphon", "attenuation_distance": 28 }
+    ]
+  },
   "darkhold.whisper": {
     "subtitle": "subtitles.scarlet.darkhold.whisper",
     "sounds": [

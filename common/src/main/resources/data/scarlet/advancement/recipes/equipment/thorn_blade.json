@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_rose": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:wither_rose" }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipes": "scarlet:thorn_blade" }
+    }
+  },
+  "requirements": [["has_rose", "has_the_recipe"]],
+  "rewards": { "recipes": ["scarlet:thorn_blade"] }
+}

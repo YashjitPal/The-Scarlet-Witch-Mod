@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "VCV",
+    "VLV",
+    " V "
+  ],
+  "key": {
+    "V": "scarlet:vibranium_ingot",
+    "C": "scarlet:mind_stone",
+    "L": "minecraft:yellow_wool"
+  },
+  "result": {
+    "id": "scarlet:mind_stone_vision_suit"
+  }
+}

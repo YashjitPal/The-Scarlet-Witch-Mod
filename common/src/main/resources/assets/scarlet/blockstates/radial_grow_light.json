@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "angle=0,lit=false": {
+      "model": "scarlet:block/radial_spent_0"
+    },
+    "angle=0,lit=true": {
+      "model": "scarlet:block/radial_tube_0"
+    },
+    "angle=1,lit=false": {
+      "model": "scarlet:block/radial_spent_1"
+    },
+    "angle=1,lit=true": {
+      "model": "scarlet:block/radial_tube_1"
+    },
+    "angle=2,lit=false": {
+      "model": "scarlet:block/radial_spent_2"
+    },
+    "angle=2,lit=true": {
+      "model": "scarlet:block/radial_tube_2"
+    },
+    "angle=3,lit=false": {
+      "model": "scarlet:block/radial_spent_3"
+    },
+    "angle=3,lit=true": {
+      "model": "scarlet:block/radial_tube_3"
+    },
+    "angle=4,lit=false": {
+      "model": "scarlet:block/radial_spent_4"
+    },
+    "angle=4,lit=true": {
+      "model": "scarlet:block/radial_tube_4"
+    },
+    "angle=5,lit=false": {
+      "model": "scarlet:block/radial_spent_5"
+    },
+    "angle=5,lit=true": {
+      "model": "scarlet:block/radial_tube_5"
+    },
+    "angle=6,lit=false": {
+      "model": "scarlet:block/radial_spent_6"
+    },
+    "angle=6,lit=true": {
+      "model": "scarlet:block/radial_tube_6"
+    },
+    "angle=7,lit=false": {
+      "model": "scarlet:block/radial_spent_7"
+    },
+    "angle=7,lit=true": {
+      "model": "scarlet:block/radial_tube_7"
+    }
+  }
+}

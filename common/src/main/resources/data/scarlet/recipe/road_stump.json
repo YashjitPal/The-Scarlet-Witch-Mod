@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "scarlet:road_elm",
+    "minecraft:dark_oak_slab"
+  ],
+  "result": {
+    "id": "scarlet:road_stump",
+    "count": 1
+  }
+}

@@ -19,6 +19,7 @@ public final class GrimoireLeaf extends Item {
     public GrimoireLeaf(Properties properties, Spell spell) { super(properties); this.spell = spell; }
 
     public static boolean learned(Player player, Spell spell) {
+        if (spell.ordinal() >= Integer.SIZE) return false;
         boolean agatha = com.yashjit.scarlet.player.AgathaForm.worn(player);
         return (agatha || CrownItem.isWiccan(player) || COVEN_SPELLS.contains(spell) && CrownItem.hasScarletMagic(player)) && ((agatha ? player.getOffhandItem() : player.getItemBySlot(EquipmentSlot.HEAD))
                 .getOrDefault(ScarletDataComponents.GRIMOIRE.get(), 0) & 1 << spell.ordinal()) != 0;

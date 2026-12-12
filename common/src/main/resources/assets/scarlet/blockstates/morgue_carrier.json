@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=south,slide=0": {
+      "model": "scarlet:block/cabinet_runner",
+      "y": 0
+    },
+    "facing=south,slide=1": {
+      "model": "scarlet:block/cabinet_bag",
+      "y": 0
+    },
+    "facing=south,slide=2": {
+      "model": "scarlet:block/cabinet_bag",
+      "y": 0
+    },
+    "facing=south,slide=3": {
+      "model": "scarlet:block/cabinet_runner",
+      "y": 0
+    },
+    "facing=west,slide=0": {
+      "model": "scarlet:block/cabinet_runner",
+      "y": 90
+    },
+    "facing=west,slide=1": {
+      "model": "scarlet:block/cabinet_bag",
+      "y": 90
+    },
+    "facing=west,slide=2": {
+      "model": "scarlet:block/cabinet_bag",
+      "y": 90
+    },
+    "facing=west,slide=3": {
+      "model": "scarlet:block/cabinet_runner",
+      "y": 90
+    },
+    "facing=north,slide=0": {
+      "model": "scarlet:block/cabinet_runner",
+      "y": 180
+    },
+    "facing=north,slide=1": {
+      "model": "scarlet:block/cabinet_bag",
+      "y": 180
+    },
+    "facing=north,slide=2": {
+      "model": "scarlet:block/cabinet_bag",
+      "y": 180
+    },
+    "facing=north,slide=3": {
+      "model": "scarlet:block/cabinet_runner",
+      "y": 180
+    },
+    "facing=east,slide=0": {
+      "model": "scarlet:block/cabinet_runner",
+      "y": 270
+    },
+    "facing=east,slide=1": {
+      "model": "scarlet:block/cabinet_bag",
+      "y": 270
+    },
+    "facing=east,slide=2": {
+      "model": "scarlet:block/cabinet_bag",
+      "y": 270
+    },
+    "facing=east,slide=3": {
+      "model": "scarlet:block/cabinet_runner",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:iron_door",
+    "minecraft:iron_bars",
+    "minecraft:black_dye"
+  ],
+  "result": {
+    "id": "scarlet:castle_iron_maiden",
+    "count": 1
+  }
+}

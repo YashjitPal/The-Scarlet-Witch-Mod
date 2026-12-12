@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:brown_dye",
+    "minecraft:rabbit_hide"
+  ],
+  "result": {
+    "id": "scarlet:braided_binding",
+    "count": 1
+  }
+}

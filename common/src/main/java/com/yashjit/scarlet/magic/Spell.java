@@ -30,10 +30,10 @@ public enum Spell {
     SECOND_SIGHT("second_sight", 2, Input.TAP, 12, 60),
     ASTRAL("astral", 5, Input.TOGGLE, 0.25F, 160),
     WAYGATE("waygate", 4, Input.TAP, 22, 45),
-    DEMIURGE("demiurge", 10, Input.TAP, 45, 2400),
-    FATE("fate", 10, Input.TAP, 18, 80),
-    RUNIC_DOMAIN("runic_domain", 10, Input.TAP, 32, 120),
-    WITCHES_ROAD("witches_road", 10, Input.TAP, 25, 40),
+    DEMIURGE("demiurge", 9, Input.TOGGLE, 45, 2400),
+    FATE("fate", 9, Input.TAP, 18, 80),
+    RUNIC_DOMAIN("runic_domain", 9, Input.TAP, 32, 120),
+    WITCHES_ROAD("witches_road", 9, Input.TAP, 25, 40),
     DREAMBIND("dreambind", 5, Input.TAP, 20, 60),
     TRANSMUTE("transmute", 3, Input.TAP, 12, 28),
     GLAMOUR("glamour", 4, Input.TAP, 22, 140),
@@ -46,7 +46,37 @@ public enum Spell {
     DOUBLE("double", 3, Input.TAP, 24, 180),
     NIGHTMARE("nightmare", 5, Input.TAP, 23, 140),
     FAMILIAR("familiar", 4, Input.TAP, 28, 240),
-    WITCH_SIGHT("witch_sight", 1, Input.TAP, 12, 80);
+    WITCH_SIGHT("witch_sight", 1, Input.TAP, 12, 80),
+    // Append spells here. Saved selections and grimoire knowledge use their ordinal.
+    MEND("mend", 1, Input.TAP, 16, 80),
+    GROUND_INTO_GLUE("ground_into_glue", 2, Input.TAP, 20, 180),
+    STOP_MOVING("stop_moving", 2, Input.TAP, 14, 90),
+    GO_TO_SLEEP("go_to_sleep", 3, Input.TAP, 22, 240),
+    EMBER_CHORD("ember_chord", 1, Input.TAP, 6, 10),
+    WARDING_VERSE("warding_verse", 1, Input.TAP, 15, 100),
+    CINDER_STEP("cinder_step", 2, Input.TAP, 14, 90),
+    COUNTERMELODY("countermelody", 3, Input.TAP, 19, 125),
+    RING_OF_FIRE("ring_of_fire", 4, Input.TAP, 26, 110),
+    BALLAD_WARD("ballad_ward", 5, Input.TAP, 34, 220),
+    CAUSTIC_SPLASH("caustic_splash", 1, Input.TAP, 8, 14),
+    HEALING_DRAUGHT("healing_draught", 1, Input.TAP, 13, 65),
+    MOONWATER("moonwater", 2, Input.TAP, 15, 80),
+    SLEEPING_MIST("sleeping_mist", 3, Input.TAP, 21, 130),
+    QUICKSILVER("quicksilver", 4, Input.TAP, 19, 130),
+    UNBINDING_BATH("unbinding_bath", 5, Input.TAP, 34, 200),
+    ACE_OF_SWORDS("ace_of_swords", 1, Input.TAP, 7, 10),
+    HIGH_PRIESTESS("high_priestess", 1, Input.TAP, 12, 95),
+    THREE_OF_PENTACLES("three_of_pentacles", 2, Input.TAP, 16, 125),
+    REVERSED_TOWER("reversed_tower", 3, Input.TAP, 23, 105),
+    WHEEL_OF_FORTUNE("wheel_of_fortune", 4, Input.TAP, 21, 140),
+    DEATH_REVERSED("death_reversed", 5, Input.TAP, 37, 300),
+    THORN_KNIFE("thorn_knife", 1, Input.TAP, 6, 9),
+    GREEN_BIND("green_bind", 1, Input.TAP, 13, 70),
+    GRAVE_BLOOM("grave_bloom", 2, Input.TAP, 17, 100),
+    REAPING_TOUCH("reaping_touch", 3, Input.TAP, 20, 68),
+    WILD_GROWTH("wild_growth", 4, Input.TAP, 22, 120),
+    DEATHS_HARVEST("deaths_harvest", 5, Input.TAP, 36, 180),
+    GRAVE_LIGHT("grave_light", 1, Input.TAP, 7, 8);
 
     private static final Spell[] VALUES = values();
 
@@ -54,12 +84,14 @@ public enum Spell {
      * The spells on the wheel, clockwise from the top. Levitation is not among them: it is a gift of the crown itself,
      * there to be used at any time alongside whatever spell is chosen.
      */
-    public static final List<Spell> WHEEL = Arrays.stream(VALUES).filter(spell -> spell != LEVITATION && !spell.billyOnly() && !spell.agathaOnly()).toList();
+    public static final List<Spell> WHEEL = Arrays.stream(VALUES).filter(spell -> spell != LEVITATION && !spell.billyOnly() && !spell.agathaOnly() && !spell.roadOnly()).toList();
 
-    public boolean agathaOnly() { return ordinal() >= VIOLET_BLAST.ordinal(); }
+    public boolean roadOnly() { return ordinal() >= EMBER_CHORD.ordinal(); }
+
+    public boolean agathaOnly() { return ordinal() >= VIOLET_BLAST.ordinal() && ordinal() <= WITCH_SIGHT.ordinal(); }
 
     public boolean billyOnly() {
-        return ordinal() >= STARFIRE.ordinal() && !agathaOnly();
+        return ordinal() >= STARFIRE.ordinal() && !agathaOnly() && !roadOnly();
     }
 
     private final String id;
@@ -115,7 +147,11 @@ public enum Spell {
      * Whether casting it throws a hand forward. The others move the whole body, each in its own way.
      */
     public boolean strikes() {
-        return this == CHAOS_BOLT || this == RUNE_TRAP || this == STARFIRE || this == VIOLET_BLAST;
+        return this == RUNE_TRAP || orb();
+    }
+
+    public boolean orb() {
+        return this == CHAOS_BOLT || this == STARFIRE || this == VIOLET_BLAST || this == GRAVE_LIGHT;
     }
 
     /**

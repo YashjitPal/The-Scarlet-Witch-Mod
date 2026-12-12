@@ -6,6 +6,7 @@ import com.yashjit.scarlet.client.fx.BoltVisuals;
 import com.yashjit.scarlet.client.magic.Hands;
 import com.yashjit.scarlet.client.render.Glow;
 import com.yashjit.scarlet.client.render.GlowPass;
+import com.yashjit.scarlet.client.render.Pixels;
 import com.yashjit.scarlet.entity.ChaosBolt;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -42,8 +43,8 @@ public final class ChaosBoltRenderer extends EntityRenderer<ChaosBolt, ChaosBolt
         state.direction.set((float) direction.x, (float) direction.y, (float) direction.z);
         state.age = bolt.tickCount + partialTicks;
         state.seed = bolt.getId();
-        state.coven = bolt.getOwner() instanceof com.yashjit.scarlet.entity.WanderingWitch w
-                ? com.yashjit.scarlet.client.render.Pixels.Ramp.ofCaster(w) : null;
+        state.ramp = Pixels.Ramp.ofBolt(bolt.appearance());
+        state.coven = bolt.appearance() == ChaosBolt.Appearance.COVEN_TEAL || bolt.appearance() == ChaosBolt.Appearance.COVEN_GOLD;
         state.darkness = CorruptionClient.darkness(bolt.getOwner());
         state.flown = flown(bolt, direction, partialTicks);
     }
@@ -75,25 +76,26 @@ public final class ChaosBoltRenderer extends EntityRenderer<ChaosBolt, ChaosBolt
         int seed = state.seed;
         float darkness = state.darkness;
         try (Glow.Darkening ignored = Glow.darkening(darkness)) {
-            var coven = state.coven;
+            boolean coven = state.coven;
+            Pixels.Ramp ramp = state.ramp;
             GlowPass.submitPixels(collector, poseStack, (pose, buffer) -> {
-                if (coven==null) BoltVisuals.blast(buffer, pose, direction, age, flown, seed);
+                if (!coven) BoltVisuals.blast(buffer, pose, direction, age, flown, seed, ramp);
                 else {
                     var sprite = new com.yashjit.scarlet.client.render.PixelSprite(pose,0,0,0);
                     var axes = Glow.planeAxes(direction);
                     var tail = new Vector3f(direction).mul(-Math.min(flown,1.45F));
-                    sprite.line(tail,new Vector3f(),coven.opaque(4),1,2);
+                    sprite.line(tail,new Vector3f(),ramp.opaque(4),1,2);
                     for(int j=0;j<2;j++) {
                         Vector3f last=new Vector3f();
                         for(int i=0;i<=12;i++) {
                             double a=Math.PI*i/6+age*0.22+j;
                             var p=new Vector3f(axes[0]).mul(0.23F*(float)Math.cos(a))
                                     .fma(0.23F*(float)Math.sin(a),j==0?axes[1]:direction);
-                            if(i>0) sprite.line(last,p,coven.opaque(j==0?2:3),2,1);
+                            if(i>0) sprite.line(last,p,ramp.opaque(j==0?2:3),2,1);
                             last=p;
                         }
                     }
-                    sprite.plot(0,0,0,coven.opaque(0),3,3);
+                    sprite.plot(0,0,0,ramp.opaque(0),3,3);
                     sprite.draw(buffer);
                 }
             });
@@ -102,7 +104,8 @@ public final class ChaosBoltRenderer extends EntityRenderer<ChaosBolt, ChaosBolt
     }
 
     public static final class State extends EntityRenderState {
-        com.yashjit.scarlet.client.render.Pixels.Ramp coven;
+        Pixels.Ramp ramp = Pixels.Ramp.CHAOS;
+        boolean coven;
         final Vector3f direction = new Vector3f(0, 0, 1);
         float age;
         float flown;

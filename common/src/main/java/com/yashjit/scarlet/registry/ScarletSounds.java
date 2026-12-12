@@ -7,8 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 
 /**
- * The mod's own sound events. What each one plays is chosen in {@code sounds.json}, from the game's own recordings
- * pitched and mixed for the purpose.
+ * The mod's own sound events, backed by the recordings selected in {@code sounds.json}.
  */
 public final class ScarletSounds {
 
@@ -24,6 +23,8 @@ public final class ScarletSounds {
     public static final Supplier<SoundEvent> DARKHOLD_DREAD = register("darkhold.dread");
     /** A note of a car's horn, sounded two at once a third apart. */
     public static final Supplier<SoundEvent> CAR_HORN = register("car.horn");
+    public static final Supplier<SoundEvent> AGATHA_SIPHON = register("agatha.siphon");
+    public static final Supplier<SoundEvent> AGATHA_SIPHON_STEREO = register("agatha.siphon_stereo");
 
     private ScarletSounds() {
     }

@@ -12,6 +12,8 @@ final class CovenSkins {
     private static final Path DEST = Path.of("common/src/main/resources/assets/scarlet/textures/entity/coven");
 
     public static void main(String[] args) throws Exception {
+        clasps();
+        if (args.length==1 && args[0].equals("clasps")) return;
         for (int dye=0;dye<2;dye++) for (int tier=1;tier<=3;tier++) for (int face=0;face<3;face++) {
             BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
             Graphics2D g=im.createGraphics();
@@ -20,6 +22,27 @@ final class CovenSkins {
             g.dispose();
             String file=(dye==1?"gold_":"teal_")+tier+(face==0?"":"_"+face)+".png";
             ImageIO.write(im,"PNG",DEST.resolve(file).toFile());
+        }
+    }
+
+    private static void clasps() throws Exception {
+        for (String kind : new String[]{"protection", "nature"}) {
+            var image = new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
+            var g = image.createGraphics();
+            // Front of the jacket overlay on the left lapel, three texels across.
+            if (kind.equals("protection")) {
+                rect(g,24,37,3,2,0xA56140);
+                rect(g,25,39,1,1,0x754A41);
+                rect(g,24,37,3,1,0xFBD5A1);
+                rect(g,25,38,1,1,0xE59A65);
+            } else {
+                rect(g,26,36,1,2,0xB8CD77);
+                rect(g,25,37,1,2,0xA1B966);
+                rect(g,24,38,1,1,0x638957);
+                rect(g,24,39,1,1,0x886443);
+            }
+            g.dispose();
+            ImageIO.write(image,"PNG",DEST.resolve("clasp_"+kind+".png").toFile());
         }
     }
 

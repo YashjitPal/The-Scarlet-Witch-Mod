@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientLevel.class)
 abstract class ClientLevelMixin {
-
     /**
      * A block the server changes is what it really is now, whatever a slip of the town is showing there.
      */

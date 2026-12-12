@@ -4,6 +4,7 @@ import com.yashjit.scarlet.Scarlet;
 import com.yashjit.scarlet.darkhold.Corruption;
 import com.yashjit.scarlet.darkhold.DreamwalkState;
 import com.yashjit.scarlet.magic.MagicState;
+import com.yashjit.scarlet.magic.TrialClothing;
 import com.yashjit.scarlet.platform.PlayerDataService;
 import com.yashjit.scarlet.player.ScarletPlayerData;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -12,6 +13,10 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.world.entity.player.Player;
 
 public final class FabricPlayerDataService implements PlayerDataService {
+    private static final AttachmentType<TrialClothing> TRIAL_CLOTHING=AttachmentRegistry.create(Scarlet.id("trial_clothing"),
+            builder -> builder.persistent(TrialClothing.CODEC).syncWith(TrialClothing.STREAM_CODEC,AttachmentSyncPredicate.all()));
+    @Override public TrialClothing trialClothing(Player p) { return p.getAttachedOrElse(TRIAL_CLOTHING,TrialClothing.NONE); }
+    @Override public void setTrialClothing(Player p,TrialClothing look) { p.setAttached(TRIAL_CLOTHING,look); }
 
     private static final AttachmentType<ScarletPlayerData> PLAYER_DATA = AttachmentRegistry.create(Scarlet.id("player_data"),
             builder -> builder

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:red_wool",
+    "minecraft:white_carpet",
+    "minecraft:blue_carpet"
+  ],
+  "result": {
+    "id": "scarlet:cabin_quilt",
+    "count": 1
+  }
+}

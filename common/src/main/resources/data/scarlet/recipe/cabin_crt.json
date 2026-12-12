@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:black_concrete",
+    "minecraft:glass_pane",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "scarlet:cabin_crt",
+    "count": 1
+  }
+}

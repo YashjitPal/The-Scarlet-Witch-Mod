@@ -5,6 +5,7 @@ import com.yashjit.scarlet.network.MagicEventPayload;
 import com.yashjit.scarlet.platform.Services;
 import com.yashjit.scarlet.registry.ScarletDamageTypes;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,7 +61,7 @@ public final class SpellCasts {
 
     static void perform(ServerPlayer player, Spell spell, boolean offHand) {
         switch (spell) {
-            case CHAOS_BOLT -> chaosBolt(player, offHand);
+            case CHAOS_BOLT, STARFIRE, VIOLET_BLAST, GRAVE_LIGHT -> chaosBolt(player, offHand, spell);
             case SHOCKWAVE -> shockwave(player);
             case RED_MIST -> redMist(player);
             case RUNE_TRAP -> {
@@ -189,12 +190,12 @@ public final class SpellCasts {
                 || entity instanceof OwnableEntity pet && pet.getOwner() == player;
     }
 
-    private static void chaosBolt(ServerPlayer player, boolean offHand) {
+    private static void chaosBolt(ServerPlayer player, boolean offHand, Spell spell) {
         Vec3 hand = handPosition(player, offHand);
         // fly from the hand to whatever is under the crosshair, so bolts from either hand converge on it
         Vec3 toTarget = aimPoint(player).subtract(hand);
         Vec3 direction = toTarget.lengthSqr() < 4.0 ? player.getLookAngle() : toTarget.normalize();
-        ChaosBolt.fire(player, hand, direction);
+        ChaosBolt.fire(player, hand, direction, spell);
         float pitch = 1.45F + player.getRandom().nextFloat() * 0.2F;
         play(player, hand, SoundEvents.BREEZE_SHOOT, 0.4F, pitch);
         play(player, hand, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.35F, pitch + 0.3F);
@@ -255,12 +256,16 @@ public final class SpellCasts {
     }
 
     private static Vec3 aimPoint(ServerPlayer player) {
+        return aim(player, AIM_RANGE, target -> target.isPickable() && !target.isSpectator() && target != player).getLocation();
+    }
+
+    static HitResult aim(ServerPlayer player, double range, Predicate<Entity> targets) {
         Vec3 eye = player.getEyePosition();
-        Vec3 end = eye.add(player.getLookAngle().scale(AIM_RANGE));
+        Vec3 end = eye.add(player.getLookAngle().scale(range));
         BlockHitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         Vec3 limit = block.getType() == HitResult.Type.MISS ? end : block.getLocation();
         EntityHitResult entity = ProjectileUtil.getEntityHitResult(player, eye, limit, new AABB(eye, limit).inflate(1.0),
-                target -> target.isPickable() && !target.isSpectator() && target != player, eye.distanceToSqr(limit));
-        return entity != null ? entity.getLocation() : limit;
+                targets, eye.distanceToSqr(limit));
+        return entity != null ? entity : block;
     }
 }

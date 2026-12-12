@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,limb=false": {
+      "model": "scarlet:block/road_bough",
+      "y": 0
+    },
+    "facing=north,limb=true": {
+      "model": "scarlet:block/road_limb",
+      "y": 0
+    },
+    "facing=east,limb=false": {
+      "model": "scarlet:block/road_bough",
+      "y": 90
+    },
+    "facing=east,limb=true": {
+      "model": "scarlet:block/road_limb",
+      "y": 90
+    },
+    "facing=south,limb=false": {
+      "model": "scarlet:block/road_bough",
+      "y": 180
+    },
+    "facing=south,limb=true": {
+      "model": "scarlet:block/road_limb",
+      "y": 180
+    },
+    "facing=west,limb=false": {
+      "model": "scarlet:block/road_bough",
+      "y": 270
+    },
+    "facing=west,limb=true": {
+      "model": "scarlet:block/road_limb",
+      "y": 270
+    }
+  }
+}

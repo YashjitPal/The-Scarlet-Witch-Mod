@@ -2,7 +2,6 @@ package com.yashjit.scarlet.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.yashjit.scarlet.ScarletPalette;
 import com.yashjit.scarlet.client.anim.PoseBlends;
 import com.yashjit.scarlet.client.darkhold.CorruptionClient;
 import com.yashjit.scarlet.client.magic.Hands;
@@ -194,7 +193,7 @@ public final class TelekinesisFx {
         PixelSprite sprite = PixelSprite.inWorld(pose, c.x, c.y, c.z);
         float rx = (draw.width() * 0.5F + 0.25F) / Pixels.SIZE;
         float ry = (draw.height() * 0.5F + 0.25F) / Pixels.SIZE;
-        int color = GlowPass.tint(draw.ramp() == Pixels.Ramp.WICCAN ? 0x418DFF : ScarletPalette.GLASS, 0.5F * draw.presence());
+        int color = GlowPass.tint(draw.ramp().color(Pixels.SCARLET), 0.5F * draw.presence());
         int reachX = (int) Math.ceil(rx);
         int reachY = (int) Math.ceil(ry);
         for (int i = -reachX; i < reachX; i++) {

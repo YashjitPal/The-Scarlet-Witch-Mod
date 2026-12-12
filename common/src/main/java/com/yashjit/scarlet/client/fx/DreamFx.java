@@ -128,10 +128,13 @@ public final class DreamFx {
 
     // ---------------------------------------------------------------- every tick
 
+    static void clear() {
+        BURSTS.clear();
+    }
+
     public static void tick(Minecraft minecraft) {
         ClientLevel level = minecraft.level;
         if (level == null) {
-            BURSTS.clear();
             return;
         }
         double now = level.getGameTime();

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gold_nugget",
+    "minecraft:cracked_stone_bricks"
+  ],
+  "result": {
+    "id": "scarlet:reversed_tower_card",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:iron_sword",
+    "minecraft:iron_chain"
+  ],
+  "result": {
+    "id": "scarlet:castle_ceiling_sword",
+    "count": 1
+  }
+}

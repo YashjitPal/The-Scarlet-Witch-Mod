@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:lantern",
+    "minecraft:orange_wool",
+    "minecraft:spruce_slab"
+  ],
+  "result": {
+    "id": "scarlet:cabin_lamp",
+    "count": 1
+  }
+}

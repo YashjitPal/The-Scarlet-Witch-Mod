@@ -4,6 +4,7 @@ import com.yashjit.scarlet.Scarlet;
 import com.yashjit.scarlet.darkhold.Corruption;
 import com.yashjit.scarlet.darkhold.DreamwalkState;
 import com.yashjit.scarlet.magic.MagicState;
+import com.yashjit.scarlet.magic.TrialClothing;
 import com.yashjit.scarlet.platform.PlayerDataService;
 import com.yashjit.scarlet.player.ScarletPlayerData;
 import java.util.function.Supplier;
@@ -16,6 +17,10 @@ public final class NeoForgePlayerDataService implements PlayerDataService {
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Scarlet.MOD_ID);
+    private static final Supplier<AttachmentType<TrialClothing>> TRIAL_CLOTHING=ATTACHMENTS.register("trial_clothing",
+            () -> AttachmentType.builder(() -> TrialClothing.NONE).serialize(TrialClothing.CODEC.fieldOf("look")).sync(TrialClothing.STREAM_CODEC).build());
+    @Override public TrialClothing trialClothing(Player p) { return p.getData(TRIAL_CLOTHING); }
+    @Override public void setTrialClothing(Player p,TrialClothing look) { p.setData(TRIAL_CLOTHING,look); }
 
     private static final Supplier<AttachmentType<ScarletPlayerData>> PLAYER_DATA = ATTACHMENTS.register("player_data",
             () -> AttachmentType.builder(() -> ScarletPlayerData.DEFAULT)

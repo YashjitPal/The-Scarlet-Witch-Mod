@@ -2,7 +2,6 @@ package com.yashjit.scarlet.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.yashjit.scarlet.ScarletPalette;
 import com.yashjit.scarlet.client.anim.Ease;
 import com.yashjit.scarlet.client.darkhold.CorruptionClient;
 import com.yashjit.scarlet.client.render.Glow;
@@ -50,24 +49,25 @@ public final class BoltFx {
         RandomSource random = ScarletFx.random();
         Vec3 at = payload.position();
         Vec3 normal = payload.normal();
+        Pixels.Ramp ramp = Pixels.Ramp.ofBolt(payload.appearance());
         float darkness = CorruptionClient.darkness(minecraft.level.getEntity(payload.caster()));
         IMPACTS.add(new Impact(at, normal, payload.direction(), payload.hitEntity(), minecraft.level.getGameTime() + partialTick(), darkness,
-                random.nextInt()));
+                random.nextInt(), ramp));
         float density = ScarletFx.density();
         try (Glow.Darkening ignored = Glow.darkening(darkness)) {
             for (int i = 0, n = Math.round(40 * density); i < n; i++) {
                 Vec3 direction = normal.scale(0.85).add(randomUnit(random)).normalize();
-                int core = random.nextFloat() < 0.35F ? ScarletPalette.CORE : ScarletPalette.BRIGHT_SCARLET;
+                int core = random.nextFloat() < 0.35F ? Pixels.HOT : Pixels.BRIGHT;
                 ScarletFx.spark(at, direction.scale(0.14 + random.nextDouble() * 0.32), 7 + random.nextInt(10), 0.026F + random.nextFloat() * 0.03F,
-                        core, ScarletPalette.SCARLET, 0.012F, 0.84F);
+                        ramp, core, 0.012F, 0.84F);
             }
             for (int i = 0, n = Math.round(12 * density); i < n; i++) {
                 Vec3 direction = normal.scale(0.5).add(randomUnit(random).scale(0.6)).normalize();
                 ScarletFx.spark(at, direction.scale(0.04 + random.nextDouble() * 0.06), 20 + random.nextInt(14), 0.035F,
-                        ScarletPalette.CRIMSON, ScarletPalette.WINE, 0.004F, 0.9F);
+                        ramp, Pixels.CRIMSON, 0.004F, 0.9F);
             }
             for (int i = 0, n = Math.round(14 * density); i < n; i++) {
-                ChaosDust.spawn(at, normal.scale(0.06).add(randomUnit(random).scale(0.08)));
+                ChaosDust.spawn(at, normal.scale(0.06).add(randomUnit(random).scale(0.08)), ramp);
             }
         }
         // a corrupted caster's blast leaves a pall of black smoke where it burst
@@ -110,13 +110,13 @@ public final class BoltFx {
         }
     }
 
+    static void clear() {
+        IMPACTS.clear();
+        RELEASES.clear();
+    }
+
     public static void tick(Minecraft minecraft) {
-        if (minecraft.level == null) {
-            IMPACTS.clear();
-            RELEASES.clear();
-            return;
-        }
-        if (minecraft.isPaused()) {
+        if (minecraft.level == null || minecraft.isPaused()) {
             return;
         }
         double now = minecraft.level.getGameTime();
@@ -131,22 +131,23 @@ public final class BoltFx {
             }
             Vec3 velocity = bolt.getDeltaMovement();
             float darkness = CorruptionClient.darkness(bolt.getOwner());
+            Pixels.Ramp ramp = Pixels.Ramp.ofBolt(bolt.appearance());
             try (Glow.Darkening ignored = Glow.darkening(darkness)) {
                 for (int i = 0, n = Math.round(2 * density); i < n; i++) {
                     Vec3 at = bolt.position().subtract(velocity.scale(random.nextDouble())).add(randomUnit(random).scale(0.15));
-                    int core = random.nextFloat() < 0.25F ? ScarletPalette.CORE : ScarletPalette.BRIGHT_SCARLET;
+                    int core = random.nextFloat() < 0.25F ? Pixels.HOT : Pixels.BRIGHT;
                     ScarletFx.spark(at, randomUnit(random).scale(0.035).subtract(velocity.scale(0.03)), 6 + random.nextInt(6), 0.026F,
-                            core, ScarletPalette.SCARLET, 0.0F, 0.88F);
+                            ramp, core, 0.0F, 0.88F);
                 }
                 // embers left hanging in the air behind it, cooling as they drift
                 if (random.nextFloat() < 0.8F * density) {
                     Vec3 at = bolt.position().subtract(velocity.scale(0.5 + random.nextDouble())).add(randomUnit(random).scale(0.2));
                     ScarletFx.spark(at, randomUnit(random).scale(0.012).add(0, 0.006, 0), 14 + random.nextInt(10), 0.032F,
-                            ScarletPalette.SCARLET, ScarletPalette.CRIMSON, -0.0005F, 0.9F);
+                            ramp, Pixels.SCARLET, -0.0005F, 0.9F);
                 }
                 if (random.nextFloat() < 0.5F * density) {
                     ChaosDust.spawn(bolt.position().subtract(velocity.scale(random.nextDouble() * 0.8)).add(randomUnit(random).scale(0.12)),
-                            randomUnit(random).scale(0.02));
+                            randomUnit(random).scale(0.02), ramp);
                 }
             }
             if (random.nextFloat() < darkness * density) {
@@ -192,11 +193,12 @@ public final class BoltFx {
         Vector3f at = impact.position().subtract(camera).toVector3f();
         Vector3f normal = impact.normal().toVector3f();
         int seed = impact.seed();
+        Pixels.Ramp ramp = impact.ramp();
         if (t < TAIL_TICKS) {
             // the stream catches up with its head and is gone
             Vector3f direction = impact.direction().toVector3f();
             BoltVisuals.trail(buffer, pose, at, direction, BoltVisuals.TRAIL_LENGTH * (1.0F - Ease.outCubic(t / TAIL_TICKS)), t,
-                    1.0F - t / TAIL_TICKS, seed);
+                    1.0F - t / TAIL_TICKS, seed, ramp);
         }
         Vector3f u;
         Vector3f v;
@@ -208,25 +210,25 @@ public final class BoltFx {
             Vector3f[] plane = Glow.planeAxes(normal);
             u = plane[0];
             v = plane[1];
-            scorch(buffer, pose, new Vector3f(normal).mul(0.02F).add(at), u, v, t, seed);
+            scorch(buffer, pose, new Vector3f(normal).mul(0.02F).add(at), u, v, t, seed, ramp);
         }
         if (t > IMPACT_TICKS) {
             return;
         }
         Vector3f lifted = new Vector3f(normal).mul(0.04F).add(at);
-        shockRing(buffer, pose, lifted, u, v, t / 9.0F, 0.2F, 2.1F, Pixels.BRIGHT, seed);
-        shockRing(buffer, pose, lifted, u, v, (t - 2.0F) / 8.0F, 0.1F, 1.3F, Pixels.PINK, seed + 1);
+        shockRing(buffer, pose, lifted, u, v, t / 9.0F, 0.2F, 2.1F, Pixels.BRIGHT, seed, ramp);
+        shockRing(buffer, pose, lifted, u, v, (t - 2.0F) / 8.0F, 0.1F, 1.3F, Pixels.PINK, seed + 1, ramp);
 
         // the blast itself, drawn a little out from the surface and toward you so the surface does not cut it in half
         float distance = at.length();
         Vector3f toward = distance > 1.0E-3F ? new Vector3f(at).mul(-Math.min(0.6F, distance * 0.15F) / distance) : new Vector3f();
         Vector3f center = new Vector3f(normal).mul(0.2F).add(at).add(toward);
         PixelSprite sprite = new PixelSprite(pose, center.x, center.y, center.z);
-        burst(sprite, t, seed);
+        burst(sprite, t, seed, ramp);
         if (t < 3.0F) {
-            star(sprite, 15.0F * (1.0F - t / 3.0F), 4);
+            star(sprite, 15.0F * (1.0F - t / 3.0F), 4, ramp);
         }
-        tendrils(sprite, at, normal, t, seed);
+        tendrils(sprite, at, normal, t, seed, ramp);
         sprite.draw(buffer);
     }
 
@@ -234,7 +236,7 @@ public final class BoltFx {
      * A ball of energy blooming out from the point of impact, white-hot at first, then hollowing out from the middle into
      * a ring of red smoke that burns down the ramp and breaks up.
      */
-    private static void burst(PixelSprite sprite, float t, int seed) {
+    private static void burst(PixelSprite sprite, float t, int seed, Pixels.Ramp ramp) {
         if (t > 9.0F) {
             return;
         }
@@ -267,8 +269,8 @@ public final class BoltFx {
                 if (!Pixels.shows(heat * 1.6F, i, j)) {
                     continue;
                 }
-                int color = heat > 0.95F ? Pixels.opaque(Pixels.HOT) : heat > 0.8F ? Pixels.opaque(Pixels.PINK) : heat > 0.62F ? Pixels.opaque(Pixels.BRIGHT)
-                        : heat > 0.45F ? Pixels.opaque(Pixels.SCARLET) : heat > 0.3F ? Pixels.ramp(Pixels.CRIMSON, 0.75F) : Pixels.ramp(Pixels.WINE, 0.5F);
+                int color = heat > 0.95F ? ramp.opaque(Pixels.HOT) : heat > 0.8F ? ramp.opaque(Pixels.PINK) : heat > 0.62F ? ramp.opaque(Pixels.BRIGHT)
+                        : heat > 0.45F ? ramp.opaque(Pixels.SCARLET) : heat > 0.3F ? ramp.color(Pixels.CRIMSON, 0.75F) : ramp.color(Pixels.WINE, 0.5F);
                 sprite.cell(i, j, color, 1);
             }
         }
@@ -277,10 +279,6 @@ public final class BoltFx {
     /**
      * A star of light: a white-hot heart with four arms {@code arm} pixels long and four shorter diagonal ones.
      */
-    private static void star(PixelSprite sprite, float length, int priority) {
-        star(sprite, length, priority, Pixels.Ramp.CHAOS);
-    }
-
     private static void star(PixelSprite sprite, float length, int priority, Pixels.Ramp ramp) {
         int arm = Math.round(length);
         if (arm < 1) {
@@ -307,7 +305,7 @@ public final class BoltFx {
      * Tendrils of the blast splashing out from where it struck, each arcing up off the surface and curling around as it
      * goes, its tail chasing its head until it is gone.
      */
-    private static void tendrils(PixelSprite sprite, Vector3f at, Vector3f normal, float t, int seed) {
+    private static void tendrils(PixelSprite sprite, Vector3f at, Vector3f normal, float t, int seed, Pixels.Ramp ramp) {
         if (t > 11.0F) {
             return;
         }
@@ -335,7 +333,7 @@ public final class BoltFx {
                 float y = at.y + plane[0].y * ox + plane[1].y * oy + normal.y * rise;
                 float z = at.z + plane[0].z * ox + plane[1].z * oy + normal.z * rise;
                 int step = (s > 0.8F ? Pixels.PINK : s > 0.5F ? Pixels.BRIGHT : s > 0.25F ? Pixels.SCARLET : Pixels.CRIMSON) + cool;
-                sprite.plot(x, y, z, Pixels.ramp(Math.min(step, Pixels.WINE), step >= Pixels.WINE ? 0.75F : 1.0F), 2, s > 0.7F && t < 6.0F ? 2 : 1);
+                sprite.plot(x, y, z, ramp.color(Math.min(step, Pixels.WINE), step >= Pixels.WINE ? 0.75F : 1.0F), 2, s > 0.7F && t < 6.0F ? 2 : 1);
             }
         }
     }
@@ -344,11 +342,6 @@ public final class BoltFx {
      * A ring racing outward across a plane from {@code from} to {@code to} blocks, cooling down the ramp from
      * {@code step} and thinning out as {@code progress} goes 0 to 1.
      */
-    private static void shockRing(VertexConsumer buffer, PoseStack.Pose pose, Vector3f at, Vector3f u, Vector3f v, float progress, float from,
-                                  float to, int step, int seed) {
-        shockRing(buffer, pose, at, u, v, progress, from, to, step, seed, Pixels.Ramp.CHAOS);
-    }
-
     private static void shockRing(VertexConsumer buffer, PoseStack.Pose pose, Vector3f at, Vector3f u, Vector3f v, float progress, float from,
                                   float to, int step, int seed, Pixels.Ramp ramp) {
         if (progress < 0.0F || progress >= 1.0F) {
@@ -374,7 +367,7 @@ public final class BoltFx {
      * The burn a blast leaves on what it struck: a scorched ring with a churned blot inside it and four marks across
      * it like a rune, glowing scarlet at first and cooling to wine before it thins away.
      */
-    private static void scorch(VertexConsumer buffer, PoseStack.Pose pose, Vector3f at, Vector3f u, Vector3f v, float t, int seed) {
+    private static void scorch(VertexConsumer buffer, PoseStack.Pose pose, Vector3f at, Vector3f u, Vector3f v, float t, int seed, Pixels.Ramp ramp) {
         if (t > SCORCH_TICKS) {
             return;
         }
@@ -397,7 +390,7 @@ public final class BoltFx {
                     continue;
                 }
                 int s = blot ? step + 1 : step;
-                Pixels.cell(buffer, pose, at, u, v, i, j, Pixels.SIZE, Pixels.ramp(Math.min(s, Pixels.WINE), alpha));
+                Pixels.cell(buffer, pose, at, u, v, i, j, Pixels.SIZE, ramp.color(Math.min(s, Pixels.WINE), alpha));
             }
         }
     }
@@ -420,7 +413,7 @@ public final class BoltFx {
         return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
-    private record Impact(Vec3 position, Vec3 normal, Vec3 direction, boolean hitEntity, double start, float darkness, int seed) {
+    private record Impact(Vec3 position, Vec3 normal, Vec3 direction, boolean hitEntity, double start, float darkness, int seed, Pixels.Ramp ramp) {
     }
 
     private record Release(Vec3 position, Vec3 forward, double start, float darkness, Pixels.Ramp ramp) {

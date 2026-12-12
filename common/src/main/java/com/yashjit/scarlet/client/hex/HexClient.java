@@ -42,6 +42,8 @@ public final class HexClient {
 
     private static final Map<UUID, Wall> WALLS = new HashMap<>();
     private static final Map<UUID, Double> BURSTS = new HashMap<>();
+    private static final Map<UUID, Long> CASTS = new HashMap<>();
+    public static final int CAST_EFFECT_TICKS = 56;
     private static final List<Ripple> RIPPLES = new ArrayList<>();
     private static @Nullable ClientLevel seenLevel;
     private static long lastNanos;
@@ -87,6 +89,9 @@ public final class HexClient {
             boolean bursting = hex.phaseValue() == Hex.Phase.FOUNDING || hex.phaseValue() == Hex.Phase.SPREADING;
             if (entered && bursting && now - hex.phaseSince() < 10) {
                 BURSTS.put(hex.caster(), (double) hex.phaseSince());
+                if (old == null) {
+                    CASTS.put(hex.caster(), hex.phaseSince());
+                }
             }
         }
     }
@@ -96,6 +101,7 @@ public final class HexClient {
         if (minecraft.level != null) {
             double now = minecraft.level.getGameTime();
             BURSTS.values().removeIf(at -> now - at > BURST_TICKS + 5);
+            CASTS.values().removeIf(at -> now - at >= CAST_EFFECT_TICKS);
         }
     }
 
@@ -105,8 +111,19 @@ public final class HexClient {
             Hexes.clearClient();
             WALLS.clear();
             BURSTS.clear();
+            CASTS.clear();
             RIPPLES.clear();
         }
+    }
+
+    public static void leaveLevel() {
+        forgetIfLeft(null);
+        HexClock.forget(null);
+        HexScreen.leaveLevel();
+    }
+
+    public static long castAt(Player player) {
+        return CASTS.getOrDefault(player.getUUID(), -1L);
     }
 
     /**

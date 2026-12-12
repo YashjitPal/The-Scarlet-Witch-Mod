@@ -2,6 +2,9 @@ package com.yashjit.scarlet.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.yashjit.scarlet.client.anim.ThrownPose;
+import com.yashjit.scarlet.client.costume.CostumeRendering;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,12 +19,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(LivingEntityRenderer.class)
 abstract class LivingEntityRendererMixin {
+    @Inject(method = "getRenderType", at = @At("HEAD"), cancellable = true)
+    private void scarlet$replaceVisionBody(LivingEntityRenderState state, boolean visible, boolean transparent,
+                                           boolean glowing, CallbackInfoReturnable<RenderType> ci) {
+        if (visible && state instanceof CostumeRendering.VisionState vision && vision.scarlet$visionAppearance() != null) ci.setReturnValue(null);
+        else if (visible && state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar
+                && net.minecraft.client.Minecraft.getInstance().level.getEntity(avatar.id) instanceof net.minecraft.world.entity.player.Player player
+                && com.yashjit.scarlet.player.VisionPhase.active(player) && com.yashjit.scarlet.player.VisionPower.human(player)) ci.setReturnValue(null);
+    }
 
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
             at = @At("TAIL"))
     private void scarlet$thrown(LivingEntity entity, LivingEntityRenderState state, float partialTick, CallbackInfo ci) {
         ThrownPose.extract(entity, state, partialTick);
-        ((com.yashjit.scarlet.client.fx.AshState)state).scarlet$setAsh(com.yashjit.scarlet.client.fx.AgathaFx.ash(entity.getId()));
+        if (!(entity instanceof net.minecraft.world.entity.player.Player || entity instanceof com.yashjit.scarlet.entity.DreamBody)
+                && com.yashjit.scarlet.crown.CrownItem.hasScarletMagic(entity)) state.headItem.clear();
+        ((com.yashjit.scarlet.client.fx.AshState)state).scarlet$setAsh(com.yashjit.scarlet.client.fx.AgathaFx.ash(entity));
     }
 
     @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",

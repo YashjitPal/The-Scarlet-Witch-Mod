@@ -10,9 +10,8 @@ import com.yashjit.scarlet.magic.Magic;
 import com.yashjit.scarlet.magic.MagicState;
 import com.yashjit.scarlet.magic.Spell;
 import com.yashjit.scarlet.registry.ScarletItems;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.client.multiplayer.ClientLevel;
+import com.google.common.collect.MapMaker;
+import java.util.Map;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 
@@ -24,15 +23,15 @@ import net.minecraft.world.entity.player.Player;
 public final class PoseBlends {
 
     /** Degrees of forward lean at full flying speed. */
-    public static final float MAX_LEAN = 22.0F;
+    public static final float MAX_LEAN = 64.0F;
 
-    private static final Int2ObjectMap<Blend> BLENDS = new Int2ObjectOpenHashMap<>();
+    private static final Map<Player, Blend> BLENDS = new MapMaker().weakKeys().makeMap();
 
     private PoseBlends() {
     }
 
     public static Blend of(Player player) {
-        Blend blend = BLENDS.computeIfAbsent(player.getId(), id -> new Blend());
+        Blend blend = BLENDS.computeIfAbsent(player, ignored -> new Blend());
         long nanos = Util.getNanos();
         float seconds = blend.lastNanos == 0 ? 0.0F : Math.min(0.1F, (nanos - blend.lastNanos) / 1.0E9F);
         blend.lastNanos = nanos;
@@ -61,13 +60,10 @@ public final class PoseBlends {
         blend.levitate = Ease.damp(blend.levitate, levitating ? 1.0F : 0.0F, levitating ? 5.0F : 6.0F, seconds);
         double yaw = Math.toRadians(player.yBodyRot);
         double forward = -(player.getX() - player.xo) * Math.sin(yaw) + (player.getZ() - player.zo) * Math.cos(yaw);
-        float lean = levitating ? (float) Math.clamp(forward / 0.6, -0.4, 1.0) * MAX_LEAN : 0.0F;
+        float combat = Math.max(blend.beam, Math.max(blend.shield, blend.hold));
+        float lean = levitating ? (float) Math.clamp(forward / 0.48, -0.18, 1.0) * MAX_LEAN * (1 - combat * 0.76F) : 0.0F;
         blend.lean = Ease.damp(blend.lean, lean, 4.0F, seconds);
         return blend;
-    }
-
-    public static void prune(ClientLevel level) {
-        BLENDS.int2ObjectEntrySet().removeIf(entry -> level.getEntity(entry.getIntKey()) == null);
     }
 
     public static final class Blend {

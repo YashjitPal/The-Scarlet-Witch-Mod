@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:spruce_slab",
+    "minecraft:book",
+    "minecraft:flower_pot"
+  ],
+  "result": {
+    "id": "scarlet:cabin_shelf",
+    "count": 1
+  }
+}

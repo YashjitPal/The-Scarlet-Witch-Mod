@@ -54,7 +54,8 @@ public interface ClientPlatform {
     /**
      * Draws above the crosshair.
      */
-    void registerHud(Identifier id, HudLayer layer);
+    default void registerHud(Identifier id, HudLayer layer) { registerHud(id, layer, false); }
+    void registerHud(Identifier id, HudLayer layer, boolean aboveChat);
 
     /**
      * Moves vanilla's status bars up by however many GUI pixels {@code lift} asks for, to make room beneath them.

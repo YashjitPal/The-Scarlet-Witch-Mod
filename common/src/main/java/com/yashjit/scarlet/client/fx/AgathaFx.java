@@ -20,10 +20,8 @@ import org.joml.Vector3f;
 
 /** World-space spell shapes snapped to the same screen-facing texel grid as Wanda's magic. */
 public final class AgathaFx {
-    private record Mark(WitchEffect event, long born, Vec3 palm, Pixels.Ramp source) {}
+    private record Mark(WitchEffect event, long born, Vec3 palm, Pixels.Ramp source, Vec3 facing) {}
     private static final List<Mark> MARKS = new ArrayList<>();
-    private record Ash(long until, float strength) {}
-    private static final Map<Integer, Ash> ASH = new HashMap<>();
     private static ClientLevel world;
     private static final Pixels.Ramp V = Pixels.Ramp.AGATHA;
     private static final float TAU = 2 * Mth.PI;
@@ -31,35 +29,42 @@ public final class AgathaFx {
     private AgathaFx() {}
 
     private static void world(ClientLevel level) {
-        if (world != level) { MARKS.clear(); ASH.clear(); world = level; }
+        if (world != level) { MARKS.clear(); world = level; }
     }
 
     public static void receive(WitchEffect e) {
         world(Minecraft.getInstance().level);
         if (world == null) return;
+        if (e.kind() == Kind.ASH) {
+            if (world.getEntity(e.target()) instanceof com.yashjit.scarlet.magic.AgathaMagic.Ashen ash)
+                ash.scarlet$setAshUntil(world.getGameTime()+e.ticks());
+            return;
+        }
         if (world.getEntity(e.caster()) instanceof com.yashjit.scarlet.entity.WanderingWitch witch) {
             if (MARKS.size() >= 160) MARKS.removeFirst();
-            MARKS.add(new Mark(e,world.getGameTime(),witch.getEyePosition(),Pixels.Ramp.ofCaster(witch)));
+            Vec3 facing = Vec3.ZERO;
+            Entity member = e.kind()==Kind.COVEN_SHIELD ? world.getEntity(e.target()) : null;
+            if (member != null) {
+                facing = e.at().subtract(member.getBoundingBox().getCenter()).normalize();
+            }
+            MARKS.add(new Mark(e,world.getGameTime(),witch.getEyePosition(),Pixels.Ramp.ofCaster(witch),facing));
             return;
         }
         if (!(world.getEntity(e.caster()) instanceof Player caster)) return;
         long now = world.getGameTime();
-        if (e.kind() == Kind.ASH) {
-            ASH.put(e.target(), new Ash(now + e.ticks(), Math.min(1, ash(e.target()) + 0.31F)));
-            return;
-        }
         if (e.kind() == Kind.RELEASE) {
-            MARKS.removeIf(m -> m.event.kind() == Kind.SIPHON && m.event.caster() == e.caster());
+            MARKS.removeIf(m -> m.event.kind() == Kind.SIPHON && m.event.caster() == e.caster() && m.event.target() == e.target());
             return;
         }
         if (e.kind() == Kind.RIM) MARKS.removeIf(m -> m.event.kind() == Kind.RIM && m.event.caster() == e.caster());
         if (e.kind() == Kind.RUNE || e.kind() == Kind.SIPHON || e.kind() == Kind.CHAINS || e.kind() == Kind.RITUAL) {
-            MARKS.removeIf(m -> m.event.kind() == e.kind() && m.event.caster() == e.caster() && (e.kind() != Kind.CHAINS || m.event.target() == e.target()));
+            boolean byTarget = e.kind() == Kind.CHAINS || e.kind() == Kind.SIPHON;
+            MARKS.removeIf(m -> m.event.kind() == e.kind() && m.event.caster() == e.caster() && (!byTarget || m.event.target() == e.target()));
         }
         Entity victim = world.getEntity(e.target());
         Pixels.Ramp source = victim instanceof Player || victim instanceof com.yashjit.scarlet.entity.WanderingWitch ? Pixels.Ramp.ofCaster(victim) : V;
         if (MARKS.size() >= 160) MARKS.removeFirst();
-        MARKS.add(new Mark(e, now, Hands.raisedPalm(caster, Magic.castArm(caster, Magic.state(caster).castCount()), 1), source));
+        MARKS.add(new Mark(e, now, Hands.raisedPalm(caster, Magic.castArm(caster, Magic.state(caster).castCount()), 1), source, Vec3.ZERO));
     }
 
     public static boolean shared(MagicEventPayload e) {
@@ -79,10 +84,12 @@ public final class AgathaFx {
         return true;
     }
 
-    public static float ash(int id) {
-        Ash a = ASH.get(id);
-        if (world == null || world != Minecraft.getInstance().level || a == null) return 0;
-        return a.strength * Math.clamp((a.until - world.getGameTime()) / 18F, 0, 1);
+    public static float ash(Entity entity) {
+        if (!(entity instanceof com.yashjit.scarlet.magic.AgathaMagic.Ashen ash)) return 0;
+        long remaining = ash.scarlet$ashUntil() - entity.level().getGameTime();
+        if (remaining <= 0) return 0;
+        float depth = 0.32F + 0.68F * Math.clamp((remaining-1200)/1200F,0,1);
+        return depth * Math.min(1, remaining/240F);
     }
 
     public static Player doubleOf(int id) {
@@ -98,19 +105,34 @@ public final class AgathaFx {
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         double now = world.getGameTime() + partial;
         MARKS.removeIf(m -> now - m.born >= m.event.ticks());
-        ASH.values().removeIf(a -> now >= a.until);
         Vec3 camera = mc.gameRenderer.mainCamera().position();
         for (Mark m : MARKS) {
             WitchEffect e = m.event;
             if (e.kind().ordinal() >= Kind.COVEN_GATHER.ordinal()) {
                 Vec3 at = e.kind()==Kind.COVEN_GATHER ? m.palm : e.at();
+                Vec3 origin = m.palm;
+                if (e.kind()==Kind.COVEN_OATH && world.getEntity(e.caster()) instanceof com.yashjit.scarlet.entity.WanderingWitch witch) {
+                    float yaw = witch.yBodyRot * Mth.DEG_TO_RAD;
+                    origin = witch.getPosition(partial).add(-0.17*Mth.sin(yaw)+0.10*Mth.cos(yaw),1.34,
+                            0.17*Mth.cos(yaw)+0.10*Mth.sin(yaw));
+                }
+                if (e.kind()==Kind.COVEN_ROOTS && e.target()>=0) {
+                    Entity victim = world.getEntity(e.target());
+                    if (victim==null || !victim.isAlive() || victim.position().distanceToSqr(e.at())>16) continue;
+                    at = victim.getPosition(partial);
+                }
                 if (at.distanceToSqr(camera)<96*96) {
-                    var end = at.subtract(camera).toVector3f();
-                    var start = m.palm.subtract(camera).toVector3f();
+                    var end = (e.kind() == Kind.COVEN_BEAM ? BeamClashes.end(e.caster(), at) : at).subtract(camera).toVector3f();
+                    var start = origin.subtract(camera).toVector3f();
                     float age = (float)(now-m.born);
                     GlowPass.submitPixels(collector,poses,(pose,buffer) -> {
                         PixelSprite sprite = PixelSprite.inWorld(pose,end.x,end.y,end.z);
-                        coven(sprite,start,end,e,age,m.source);
+                        switch (e.kind()) {
+                            case COVEN_OATH -> CovenSpellFx.oath(sprite,end,start,age,m.source);
+                            case COVEN_SHIELD -> CovenSpellFx.shield(sprite,end,m.facing.toVector3f(),age,m.source);
+                            case COVEN_ROOTS -> CovenSpellFx.roots(sprite,start,end,age,e.ticks());
+                            default -> coven(sprite,start,end,e,age,m.source);
+                        }
                         sprite.draw(buffer);
                     });
                 }
@@ -124,6 +146,7 @@ public final class AgathaFx {
             Vec3 at = !ray && target != null ? target.getPosition(partial).add(0, target.getBbHeight() * 0.5, 0) : e.at();
             if (camera.distanceToSqr(at) > 96 * 96) continue;
             Vec3 palm = ray ? m.palm : Hands.raisedPalm(caster, caster.getMainArm(), partial);
+            if (e.kind() == Kind.SIPHON) at = BeamClashes.end(e.caster(), e.target(), at);
             Vector3f start = palm.subtract(camera).toVector3f(), end = at.subtract(camera).toVector3f();
             float age = (float)(now - m.born);
             float fade = Math.clamp((e.ticks() - age) / 5, 0, 1);
@@ -167,6 +190,35 @@ public final class AgathaFx {
     }
 
     private static int ink(int step, float alpha) { return Glow.withAlpha(V.color(step), alpha); }
+
+    // Two stepped forewings and a lower pair around a single bright body pixel.
+    static void moth(PixelSprite s, Vector3f c, float span, float wingbeat, float fade) {
+        float spread = span * (0.55F + 0.45F * Mth.cos(wingbeat));
+        for (int side = -1; side <= 1; side += 2) {
+            Vector3f tip = new Vector3f(c).fma(side * spread, s.right()).fma(span * 0.60F, s.up());
+            Vector3f low = new Vector3f(c).fma(side * spread * 0.64F, s.right()).fma(-span * 0.54F, s.up());
+            Vector3f root = new Vector3f(c).fma(side * spread * 0.36F, s.right());
+            s.line(low, root, ink(4, fade), 1, 1);
+            s.line(root, tip, ink(3, fade), 2, 2);
+            s.plot(tip.x, tip.y, tip.z, ink(2, fade), 3);
+        }
+        s.plot(c.x, c.y, c.z, ink(1, fade), 3);
+    }
+
+    static void rays(ClientLevel level, double now, float partial, List<BeamClashes.Ray> rays) {
+        if (world != level) return;
+        for (Mark m : MARKS) {
+            WitchEffect e = m.event;
+            if (now - m.born >= e.ticks()) continue;
+            Entity caster = level.getEntity(e.caster());
+            if (caster == null || caster.isInvisible()) continue;
+            if (e.kind() == Kind.COVEN_BEAM) rays.add(new BeamClashes.Ray(e.caster(), m.palm, e.at(), m.source));
+            Entity target = level.getEntity(e.target());
+            if (e.kind() == Kind.SIPHON && caster instanceof Player p && target != null)
+                rays.add(new BeamClashes.Ray(p.getId(), e.target(), Hands.raisedPalm(p, p.getMainArm(), partial),
+                        target.getPosition(partial).add(0, target.getBbHeight() * 0.5F, 0), V));
+        }
+    }
 
     private static void coven(PixelSprite s, Vector3f from, Vector3f to,WitchEffect e,float age,Pixels.Ramp ramp) {
         float fade=Math.clamp((e.ticks()-age)/4,0,1);
@@ -227,9 +279,24 @@ public final class AgathaFx {
                 last=curl;
             }
         }
-        loop(s,head,axes[0],axes[1],0.17F,0.17F,6,age*0.6F,ink(0,fade),2);
+        Vector3f axis = new Vector3f(to).sub(from).normalize();
+        if (age <= flight) {
+            Vector3f shoulder = new Vector3f(head).fma(-0.26F * t, axis);
+            // Three swept barbs frame the bright point of the bolt.
+            for (int i = 0; i < 3; i++) {
+                float a = age * 0.28F + i * TAU / 3;
+                Vector3f barb = around(shoulder, axes[0], axes[1], 0.24F, 0.24F, a);
+                s.line(head, barb, ink(2, fade), 3, 2);
+                s.line(barb, new Vector3f(barb).fma(-0.18F, axis), ink(5, fade), 2, 1);
+            }
+            s.plot(head.x, head.y, head.z, ink(0, fade), 4, 2);
+        }
         float after=age-flight;
         if (hit && after>=0) {
+            if (after < 6) {
+                float rim = 0.14F + 0.10F * after;
+                loop(s, to, axes[0], axes[1], rim, rim, 8, TAU / 16, ink(4, fade * (1 - after / 6)), 1);
+            }
             for (int i=0;i<8;i++) {
                 float a=i*TAU/8+0.16F;
                 float r=0.14F+after*0.095F;
@@ -247,19 +314,36 @@ public final class AgathaFx {
             Vector3f previous=victim;
             for (int i=1;i<=steps;i++) {
                 float t=i/(float)steps, a=t*8-age*0.22F+j*TAU/3;
-                float radius=Mth.sin(t*Mth.PI)*(0.17F+0.12F*Mth.sin(age*0.11F+t*4))+0.035F;
+                float radius=Mth.sin(t*Mth.PI)*(0.21F+0.10F*Mth.sin(age*0.11F+t*4));
                 Vector3f center=new Vector3f(victim).lerp(palm,t);
                 center.y+=Mth.sin(t*Mth.PI)*0.31F;
                 Vector3f next=around(center,axes[0],axes[1],radius,radius,a);
                 float bead=t*3-age*0.105F+j*0.23F;
                 bead-=Math.floor(bead);
-                int step=bead<0.14F?1:j==0?3:5;
+                int step=bead<0.10F?2:j==0?3:5;
                 int col=t<0.29F?source.color(step):V.color(kind==Kind.DARK&&step==5?6:step);
-                s.line(previous,next,Glow.withAlpha(col,fade),bead<0.14F?3:1,bead<0.14F?3:1);
+                s.line(previous,next,Glow.withAlpha(col,fade),bead<0.10F?3:1,j==0?2:1);
                 previous=next;
             }
         }
-        loop(s,palm,axes[0],axes[1],0.18F,0.18F,6,-age*0.15F,ink(2,fade),1);
+        // Splinters peel away from the victim. Each bright knot follows the braid into the palm.
+        for (int i = 0; i < 3; i++) {
+            float peel = (age / 19F + i / 3F) % 1;
+            float angle = i * TAU / 3 + peel * 1.2F;
+            Vector3f root = new Vector3f(victim).lerp(palm, 0.12F * peel);
+            float spread = (1 - peel) * 0.51F;
+            Vector3f shard = around(root, axes[0], axes[1], spread, spread, angle);
+            Vector3f tail = around(root, axes[0], axes[1], spread + 0.12F, spread + 0.12F, angle - 0.19F);
+            s.line(tail, shard, Glow.withAlpha(source.color(3), fade * Mth.sin(peel * Mth.PI)), 2, 1);
+            float travel = (age / 25F + i / 3F) % 1;
+            Vector3f knot = new Vector3f(victim).lerp(palm, travel);
+            knot.y += Mth.sin(travel * Mth.PI) * 0.31F;
+            float aperture = 0.10F + 0.035F * Mth.sin(travel * Mth.PI);
+            loop(s, knot, s.right(), s.up(), aperture, aperture, 4, 0, ink(2, fade), 1);
+            s.plot(knot.x, knot.y, knot.z, ink(0, fade), 4);
+        }
+        float aperture = 0.19F + 0.045F * Mth.cos(age * TAU / 10);
+        loop(s,palm,axes[0],axes[1],aperture,aperture,6,-age*0.10F,ink(3,fade),2);
         if (kind == Kind.THEFT) {
             float travel = Math.clamp(age / 20, 0, 1);
             Vector3f seal = new Vector3f(victim).lerp(palm, travel);
@@ -274,12 +358,14 @@ public final class AgathaFx {
         float radius=width*0.65F + 0.22F*Math.max(0,1-age/8);
         for (int i=0;i<23;i++) {
             float t=i/22F, angle=t*TAU*2.25F;
+            if (age + 1 < t * 7) continue;
             Vector3f link=around(center,X,Z,radius,radius,angle);
             link.y+=(t-0.5F)*height*0.8F;
             Vector3f tangent=new Vector3f(-Mth.sin(angle),0.23F,Mth.cos(angle)).normalize();
             Vector3f side=i%2==0?Y:new Vector3f(Mth.cos(angle),0.5F,Mth.sin(angle)).normalize();
-            loop(s,link,tangent,side,0.13F,0.077F,4,0,ink(i%2==0?2:4,fade),1);
-            s.plot(link.x,link.y+0.075F,link.z,ink(1,fade),2);
+            float pulse = (age * 0.036F - t + 1) % 1;
+            loop(s,link,tangent,side,0.16F,0.095F,4,0,ink(pulse < 0.09F ? 1 : i%2==0?3:5,fade),2);
+            s.plot(link.x,link.y+0.09F,link.z,ink(2,fade),2);
         }
     }
 
@@ -299,8 +385,16 @@ public final class AgathaFx {
     }
 
     private static void eye(PixelSprite s, Vector3f c, float width, float blink, float fade) {
-        loop(s,c,s.right(),s.up(),width,Math.max(0.02F,width*0.5F*blink),4,0,ink(2,fade),2);
-        s.line(new Vector3f(c).fma(-width*0.24F*blink,s.up()),new Vector3f(c).fma(width*0.24F*blink,s.up()),ink(0,fade),3,2);
+        float lid = Math.max(0.012F, width * 0.52F * blink);
+        for (int sign = -1; sign <= 1; sign += 2) {
+            Vector3f corner = new Vector3f(c).fma(sign * width, s.right());
+            Vector3f brow = new Vector3f(c).fma(sign * width * 0.48F, s.right()).fma(lid, s.up());
+            s.line(corner, brow, ink(3, fade), 2, 2);
+            s.line(brow, new Vector3f(c).fma(lid, s.up()), ink(2, fade), 2, 1);
+            s.line(corner, new Vector3f(c).fma(-lid, s.up()), ink(4, fade), 1, 1);
+            s.line(brow, new Vector3f(brow).fma(lid * 0.9F, s.up()).fma(sign * 0.06F, s.right()), ink(4, fade), 1, 1);
+        }
+        s.line(new Vector3f(c).fma(-lid*0.78F,s.up()),new Vector3f(c).fma(lid*0.78F,s.up()),ink(1,fade),3,1);
     }
     private static void nightmare(PixelSprite s, Vector3f c, float age, float fade, float height) {
         for (int i=0;i<3;i++) {
@@ -316,10 +410,16 @@ public final class AgathaFx {
             Vector3f last=offset(c,0,-h/2,0);
             for(int i=0;i<10;i++) {
                 float t=i/9F,a=t*5+vine*Mth.PI-age*0.032F;
+                if (t > Math.min(1, (age + 1) / 8)) break;
                 Vector3f thorn=around(c,X,Z,0.4F,0.4F,a);
                 thorn.y+=(t-0.48F)*h;
                 s.line(last,thorn,ink(4,fade),1,2);
-                if(i%2==0) s.line(thorn,offset(thorn,Mth.cos(a)*0.18F,0.17F,Mth.sin(a)*0.18F),ink(2,fade),2,1);
+                if(i%2==0) {
+                    Vector3f tip = offset(thorn,Mth.cos(a)*0.23F,0.20F,Mth.sin(a)*0.23F);
+                    Vector3f hook = offset(thorn,Mth.cos(a)*0.16F,0.04F,Mth.sin(a)*0.16F);
+                    s.line(thorn,hook,ink(4,fade),2,2);
+                    s.line(hook,tip,ink(2,fade),3,1);
+                }
                 last=thorn;
             }
         }
@@ -331,15 +431,19 @@ public final class AgathaFx {
             Vector3f shard=around(c,X,Z,0.49F+aperture*0.4F,0.49F+aperture*0.4F,a);
             shard.y+=h*0.43F*Mth.sin(a*2);
             loop(s,shard,s.right(),Y,0.05F+aperture*0.08F,0.12F+aperture*0.18F,4,0,ink(2,fade*(0.35F+aperture*0.65F)),1);
+            if (age < 12) {
+                Vector3f glint = new Vector3f(shard).fma(0.09F * aperture, s.right());
+                s.line(glint, new Vector3f(shard).fma(0.20F * aperture, Y), ink(1, fade * aperture), 2, 1);
+            }
         }
     }
     private static void familiar(PixelSprite s, Vector3f c, float age, float fade, float h) {
         if (age<18) rune(s,offset(c,0,-h/2,0),age,fade*(1-age/18),0.82F);
-        for (int i=0;i<5;i++) {
-            float t=(age*0.035F+i*0.2F)%1, a=t*3+i*1.7F;
-            Vector3f w=around(c,X,Z,0.42F,0.42F,a);
-            w.y+=t*h*0.85F;
-            s.line(w,offset(w,0,0.11F,-0.04F),ink(t<0.4F?2:4,fade*(1-t)),2,2);
+        for (int i=0;i<2;i++) {
+            float a = age * 0.079F + i * Mth.PI;
+            Vector3f w = around(c,X,Z,0.54F,0.54F,a);
+            w.y += h * 0.36F + 0.16F * Mth.sin(a * 2 + i);
+            moth(s, w, i == 0 ? 0.17F : 0.13F, a * 4, fade * 0.85F);
         }
     }
     private static void sight(PixelSprite s, Vector3f hand, Vector3f c, float age, float fade) {
@@ -365,12 +469,28 @@ public final class AgathaFx {
         }
     }
     private static void ward(PixelSprite s, Vector3f c,float age,float fade,boolean shell) {
-        if (!shell) { loop(s,c,s.right(),s.up(),0.12F+age*0.025F,0.12F+age*0.025F,6,age*0.08F,ink(2,fade),2); return; }
+        if (!shell) {
+            float radius = 0.12F + age * 0.025F;
+            loop(s,c,s.right(),s.up(),radius,radius,6,age*0.08F,ink(3,fade),2);
+            for (int i = 0; i < 3; i++) {
+                float a = age * 0.08F + i * TAU / 3;
+                s.line(around(c,s.right(),s.up(),radius*0.55F,radius*0.55F,a-0.25F),
+                       around(c,s.right(),s.up(),radius,radius,a),ink(1,fade),3,1);
+            }
+            return;
+        }
         for(int i=0;i<4;i++) {
             float a=i*Mth.PI/4;
             Vector3f u=new Vector3f(Mth.cos(a),0,Mth.sin(a));
             Wisps.ring(s,c,u,Y,1.28F,0,0.5F,ink(i%2==0?2:4,fade*0.7F),1,1);
         }
         loop(s,c,X,Z,1.28F,1.28F,8,0,ink(3,fade),1);
+        for (int i = 0; i < 8; i++) {
+            float a = i * TAU / 8;
+            Vector3f seal = around(c, X, Z, 1.18F, 1.18F, a);
+            seal.y += 0.48F;
+            Vector3f tangent = new Vector3f(-Mth.sin(a), 0, Mth.cos(a));
+            loop(s, seal, tangent, Y, 0.12F, 0.22F, 4, 0, ink(2, fade), 1);
+        }
     }
 }

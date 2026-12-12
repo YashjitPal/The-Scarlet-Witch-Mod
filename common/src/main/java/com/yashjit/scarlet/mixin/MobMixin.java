@@ -4,6 +4,7 @@ import com.yashjit.scarlet.hex.HexEjection;
 import com.yashjit.scarlet.hex.HexRipples;
 import com.yashjit.scarlet.hex.Residents;
 import com.yashjit.scarlet.magic.MindControl;
+import com.yashjit.scarlet.magic.Incantations;
 import com.yashjit.scarlet.magic.AgathaMagic;
 import com.yashjit.scarlet.magic.RuneTraps;
 import net.minecraft.server.level.ServerLevel;
@@ -59,7 +60,9 @@ abstract class MobMixin implements AgathaMagic.InnateMagic {
     @Inject(method = "serverAiStep", at = @At("HEAD"), cancellable = true)
     private void scarlet$heldMind(CallbackInfo ci) {
         Mob self = (Mob) (Object) this;
-        if (MindControl.steers(self)) {
+        if (Incantations.hold(self)) {
+            ci.cancel();
+        } else if (MindControl.steers(self)) {
             MindControl.steer(self);
             ci.cancel();
         } else if (RuneTraps.binds(self)) {

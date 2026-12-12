@@ -1,0 +1,25 @@
+{
+ "variants": {
+  "part=record": {
+   "model": "scarlet:block/studio_record"
+  },
+  "part=chalk": {
+   "model": "scarlet:block/studio_chalk"
+  },
+  "part=drums": {
+   "model": "scarlet:block/studio_drums"
+  },
+  "part=bass": {
+   "model": "scarlet:block/studio_bass"
+  },
+  "part=piano,open=false": {
+   "model": "scarlet:block/studio_piano"
+  },
+  "part=piano,open=true": {
+   "model": "scarlet:block/studio_piano_open"
+  },
+  "part=moon": {
+   "model": "scarlet:block/studio_moon"
+  }
+ }
+}

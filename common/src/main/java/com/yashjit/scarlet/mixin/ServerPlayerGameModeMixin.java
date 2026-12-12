@@ -21,10 +21,11 @@ import org.spongepowered.asm.mixin.Mixin;
  */
 @Mixin(ServerPlayerGameMode.class)
 abstract class ServerPlayerGameModeMixin {
-
     @WrapMethod(method = "useItemOn")
     private InteractionResult scarlet$tapeUseOn(ServerPlayer player, Level level, ItemStack itemStack, InteractionHand hand, BlockHitResult hitResult,
                                                 Operation<InteractionResult> original) {
+        if (hand == InteractionHand.MAIN_HAND && com.yashjit.scarlet.player.TowerInterior.use(player,hitResult))
+            return InteractionResult.SUCCESS;
         AbstractContainerMenu menuBefore = player.containerMenu;
         HexTape.Use use = HexTape.using(player);
         try {

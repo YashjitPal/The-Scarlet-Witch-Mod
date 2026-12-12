@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "scarlet:block/spirit/box",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "scarlet:block/spirit/box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "scarlet:block/spirit/box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "scarlet:block/spirit/box",
+      "y": 270
+    }
+  }
+}

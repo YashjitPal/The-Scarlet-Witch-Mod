@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "scarlet:violet_grow_tube",
+    "scarlet:violet_grow_tube",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "scarlet:radial_grow_light",
+    "count": 1
+  }
+}

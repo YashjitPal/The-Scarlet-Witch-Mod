@@ -75,7 +75,7 @@ public final class HexScreen {
     // through a wall, the boxes and slips of the homes fallen Hexes have left standing, and where the camera is in the
     // world's grid of blocks
     private static final int UNIFORM_SIZE = 64 + MAX_HEXES * 16 * 2 + 16 * 2 + MAX_RIPPLES * 16 + MAX_RIPPLES / 4 * 16 + MAX_HEXES * 16 + 16 + 16
-            + MAX_REMNANTS * 16 * 3 + 16 + 16;
+            + MAX_REMNANTS * 16 * 3 + 16 + 16 + 16;
     /** The camera's place in the world's grid of blocks is passed modulo this, which keeps it precise as a float. */
     private static final double GRID_WRAP = 256.0;
     private static final float ENTER_RATE = 5.0F;
@@ -104,6 +104,14 @@ public final class HexScreen {
     private static @Nullable Vec3 lastCamera;
 
     private HexScreen() {
+    }
+
+    static void leaveLevel() {
+        seenLevel = null;
+        lastCamera = null;
+        inside = 0.0F;
+        wanted = false;
+        crossedAt = -1.0E9;
     }
 
     /**
@@ -158,8 +166,8 @@ public final class HexScreen {
             inside = 0.0F;
         }
         List<RemnantSnapshot> remnants = remnantsNear(now, reach);
-        wanted = !hexes.isEmpty() || !remnants.isEmpty();
-        if (hexes.isEmpty() && inside == 0.0F && !crossingNow && remnants.isEmpty()) {
+        wanted = !hexes.isEmpty() || !remnants.isEmpty() || com.yashjit.scarlet.client.fx.ManifestationFx.storm() > 0.005F;
+        if (!wanted && inside == 0.0F && !crossingNow) {
             return;
         }
         RenderPipeline compiled = PIPELINE;
@@ -177,16 +185,22 @@ public final class HexScreen {
         writeUniforms(uniforms, hexes, around, width, height, now, crossingNow ? crossing : -1.0F, remnants);
 
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-        encoder.copyTextureToTexture(main.getColorTexture(), copy.getColorTexture(), 0, 0, 0, 0, 0, width, height);
         GpuSampler nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         GpuSampler linear = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-        try (RenderPass pass = encoder.createRenderPass(() -> "Scarlet hex", main.getColorTextureView(), Optional.empty())) {
+        // Sample the world directly. OpenGL's shared read framebuffer can still have GL_NONE selected after a depth readback.
+        try (RenderPass pass = encoder.createRenderPass(() -> "Scarlet hex", copy.getColorTextureView(), Optional.empty())) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(compiled));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("HexView", uniforms.currentBuffer());
-            pass.setUniform("InSampler", copy.getColorTextureView(), linear);
+            pass.setUniform("InSampler", main.getColorTextureView(), linear);
             pass.setUniform("DepthSampler", main.getDepthTextureView(), nearest);
             pass.setUniform("HandDepthSampler", hand.getDepthTextureView(), nearest);
+            pass.draw(3, 1, 0, 0);
+        }
+        try (RenderPass pass = encoder.createRenderPass(() -> "Scarlet hex to screen", main.getColorTextureView(), Optional.empty())) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT));
+            RenderSystem.bindDefaultUniforms(pass);
+            pass.setUniform("InSampler", copy.getColorTextureView(), nearest);
             pass.draw(3, 1, 0, 0);
         }
         uniforms.rotate();
@@ -378,6 +392,9 @@ public final class HexScreen {
             float partial = (float) (now - Math.floor(now));
             builder.putVec4(RewindClient.amount(partial), RewindClient.speed(now), RewindClient.seconds(now),
                     ResidentsClient.unwatched() * (config.reduceFlashing ? 0.6F : 1.0F));
+            Vec3 source = com.yashjit.scarlet.client.fx.ManifestationFx.stormCenter().subtract(cameraPos);
+            builder.putVec4((float)source.x, (float)source.y, (float)source.z,
+                    com.yashjit.scarlet.client.fx.ManifestationFx.signedStorm() * (config.reduceFlashing ? 0.45F : 1));
         }
     }
 

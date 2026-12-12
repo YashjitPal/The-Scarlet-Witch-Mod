@@ -2,6 +2,8 @@ package com.yashjit.scarlet.entity;
 
 import com.yashjit.scarlet.darkhold.Darkhold;
 import com.yashjit.scarlet.darkhold.Dreamwalk;
+import com.yashjit.scarlet.player.Mindspace;
+import com.yashjit.scarlet.player.VisionAppearance;
 import com.yashjit.scarlet.platform.Services;
 import com.yashjit.scarlet.registry.ScarletEntities;
 import java.util.UUID;
@@ -38,6 +40,9 @@ public class DreamBody extends Avatar {
     private static final EntityDataAccessor<Float> CORRUPTION = SynchedEntityData.defineId(DreamBody.class, EntityDataSerializers.FLOAT);
     /** Whether its owner was suited up, so the costume stays on it. */
     private static final EntityDataAccessor<Boolean> SUITED = SynchedEntityData.defineId(DreamBody.class, EntityDataSerializers.BOOLEAN);
+    // Zero is a dreamwalker, one is Vision in player skin, higher values identify the visible suit.
+    private static final EntityDataAccessor<Integer> VISION = SynchedEntityData.defineId(DreamBody.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> MASK = SynchedEntityData.defineId(DreamBody.class, EntityDataSerializers.BOOLEAN);
     /** Sitting cross-legged in the air: from the ground beneath it to the top of its head. */
     private static final EntityDimensions SITTING = EntityDimensions.scalable(0.7F, 1.6F).withEyeHeight(1.33F);
     private static final int SYNC_EVERY = 20;
@@ -60,11 +65,21 @@ public class DreamBody extends Avatar {
      * Leaves a body where a dreamwalker sits, looking like them and wearing what they wear.
      */
     public static DreamBody leave(ServerPlayer player) {
-        DreamBody body = new DreamBody(ScarletEntities.DREAM_BODY.get(), player.level());
+        return place(player,player.level(),player.position(),player.getYRot(),0,null,false);
+    }
+
+    public static DreamBody place(ServerPlayer player, ServerLevel level, Vec3 at, float yaw, float pitch,
+                                 @Nullable VisionAppearance vision, boolean human) {
+        DreamBody body = new DreamBody(ScarletEntities.DREAM_BODY.get(), level);
         body.owner = player.getUUID();
-        body.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
-        body.setYHeadRot(player.getYRot());
-        body.setYBodyRot(player.getYRot());
+        if (vision != null) {
+            body.entityData.set(VISION,human ? 1 : 2+vision.outfit().ordinal());
+            body.entityData.set(MASK,vision.mask());
+            body.refreshDimensions();
+        }
+        body.snapTo(at,yaw,pitch);
+        body.setYHeadRot(yaw);
+        body.setYBodyRot(yaw);
         body.entityData.set(PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
         body.entityData.set(DATA_PLAYER_MODE_CUSTOMISATION, player.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION));
         body.entityData.set(SUITED, Services.PLAYER_DATA.get(player).suited());
@@ -76,8 +91,15 @@ public class DreamBody extends Avatar {
                 body.setItemSlot(slot, player.getItemBySlot(slot).copy());
             }
         }
-        player.level().addFreshEntity(body);
+        if (!level.addFreshEntity(body)) body.discard();
         return body;
+    }
+
+    public boolean mindspace() { return entityData.get(VISION) != 0; }
+
+    public @Nullable VisionAppearance appearance() {
+        int index = entityData.get(VISION)-2;
+        return index < 0 ? null : new VisionAppearance(VisionAppearance.Outfit.values()[index],entityData.get(MASK));
     }
 
     public @Nullable UUID owner() {
@@ -103,6 +125,8 @@ public class DreamBody extends Avatar {
         entityData.define(PROFILE, ResolvableProfile.Static.EMPTY);
         entityData.define(CORRUPTION, 0.0F);
         entityData.define(SUITED, false);
+        entityData.define(VISION,0);
+        entityData.define(MASK,true);
     }
 
     @Override
@@ -113,8 +137,10 @@ public class DreamBody extends Avatar {
             return;
         }
         ServerPlayer player = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
-        if (player == null || Dreamwalk.bodyOf(player) != this) {
+        if (player == null || (mindspace() ? Mindspace.bodyOf(player) : Dreamwalk.bodyOf(player)) != this) {
             discard();
+        } else if (mindspace()) {
+            if (tickCount % SYNC_EVERY == 0) Dreamwalk.rouse(this);
         } else if (tickCount % SYNC_EVERY == 0) {
             entityData.set(CORRUPTION, Darkhold.corruption(player, level.getGameTime()));
         }
@@ -128,13 +154,14 @@ public class DreamBody extends Avatar {
         if (isRemoved() || isInvulnerableTo(level, source)) {
             return false;
         }
+        if (mindspace()) return Mindspace.bodyStruck(this,level,source,amount);
         Dreamwalk.bodyStruck(this, source, amount);
         return true;
     }
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
-        return SITTING;
+        return mindspace() ? super.getDefaultDimensions(pose) : SITTING;
     }
 
     @Override

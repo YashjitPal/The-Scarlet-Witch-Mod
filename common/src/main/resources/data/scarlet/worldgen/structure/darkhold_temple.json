@@ -1,0 +1,6 @@
+{
+  "type": "scarlet:darkhold_temple",
+  "biomes": "scarlet:mount_wundagore",
+  "step": "surface_structures",
+  "spawn_overrides": {}
+}

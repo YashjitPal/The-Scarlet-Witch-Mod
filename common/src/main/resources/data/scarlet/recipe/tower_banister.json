@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dark_oak_fence",
+    "minecraft:stripped_dark_oak_log",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "scarlet:tower_banister",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "sg",
+    "gd"
+  ],
+  "key": {
+    "s": "minecraft:string",
+    "g": "minecraft:gold_nugget",
+    "d": "minecraft:dandelion"
+  },
+  "result": {
+    "id": "scarlet:keepsake_locket",
+    "count": 1
+  }
+}

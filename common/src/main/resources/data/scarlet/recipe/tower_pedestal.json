@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dark_oak_log",
+    "minecraft:dark_oak_slab",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "scarlet:tower_pedestal",
+    "count": 1
+  }
+}

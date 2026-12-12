@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:coarse_dirt",
+    "minecraft:deepslate"
+  ],
+  "result": {
+    "id": "scarlet:cracked_earth_bed",
+    "count": 1
+  }
+}

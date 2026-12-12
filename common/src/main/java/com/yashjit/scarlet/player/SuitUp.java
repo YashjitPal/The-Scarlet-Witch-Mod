@@ -23,6 +23,17 @@ public final class SuitUp {
     }
 
     public static void requestToggle(ServerPlayer player) {
+        if (VisionForm.worn(player)!=null) {
+            VisionSystems.toggleSuit(player);
+            return;
+        }
+        if (com.yashjit.scarlet.magic.RoadWitch.worn(player) != null) {
+            var focus = player.getOffhandItem();
+            boolean equip = !RoadAppearance.equipped(focus);
+            focus.set(ScarletDataComponents.ROAD_DRESSED.get(), equip);
+            playTransformation(player, equip);
+            return;
+        }
         if (AgathaForm.worn(player)) {
             if (player.isCreative() || com.yashjit.scarlet.magic.Mastery.rank(player) >= 5) {
                 AgathaForm next = AgathaForm.of(player).next();

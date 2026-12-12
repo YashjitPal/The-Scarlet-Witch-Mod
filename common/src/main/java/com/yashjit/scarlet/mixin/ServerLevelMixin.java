@@ -23,6 +23,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(ServerLevel.class)
 abstract class ServerLevelMixin {
+    @Inject(method="explode",at=@At("HEAD"),cancellable=true)
+    private void scarlet$quietRoad(CallbackInfo ci) {
+        if (((ServerLevel)(Object)this).dimension()==com.yashjit.scarlet.magic.WiccanMagic.ROAD) ci.cancel();
+    }
+
+    @Inject(method="addEntity",at=@At("HEAD"),cancellable=true)
+    private void scarlet$roadSpawn(Entity entity,CallbackInfoReturnable<Boolean> ci) {
+        if (com.yashjit.scarlet.magic.RoadRules.excludedMob((ServerLevel)(Object)this,entity)) ci.setReturnValue(false);
+    }
+
+    @Inject(method="tickNonPassenger",at=@At("HEAD"),cancellable=true)
+    private void scarlet$oldRoadMob(Entity entity,CallbackInfo ci) {
+        if (com.yashjit.scarlet.magic.RoadRules.excludedMob((ServerLevel)(Object)this,entity)) {
+            entity.discard();
+            ci.cancel();
+        }
+    }
 
     @Inject(method = "tickNonPassenger", at = @At("TAIL"))
     private void scarlet$rewriteWhatCameIn(Entity entity, CallbackInfo ci) {

@@ -47,6 +47,7 @@ layout(std140) uniform HexView {
     // the Hex around the camera winding back, x: how strongly (0 for not), y: how fast, 1 to 4 times, z: seconds since
     // it began; w: how far the stopped show has set in around the camera, out past where the Hex's caster can see
     vec4 Rewind;
+    vec4 MagicStorm;
 };
 
 // Seconds the view takes to come through a wall.
@@ -154,20 +155,27 @@ float vignette(vec2 uv, float strength) {
     return 1.0 - strength * smoothstep(0.2, 0.8, length(d));
 }
 
-vec3 eraLook(vec3 color, int era, vec2 uv, vec2 screen, float time) {
+// Keep Minecraft's shadow detail in dim rooms. Fade in the film contrast and grain as the scene gets brighter.
+float filmLuma(float luma, float contrast, float grain) {
+    return mix(luma, contrast, smoothstep(0.1, 0.5, luma)) + grain * 0.045 * smoothstep(0.0, 0.15, luma);
+}
+
+vec3 filmLook(vec3 color, int era, vec2 uv, vec2 screen, float time) {
     vec2 pixel = uv * screen;
     float grain = hash12(floor(pixel) + floor(time * 24.0) * vec2(37.0, 17.0)) - 0.5;
     if (era == 0) {
         // 1950s: black and white like a brightly lit sitcom stage on film: deep blacks, bright whites rolling off softly,
         // a little grain and a gentle vignette
-        float l = smoothstep(0.03, 0.97, dot(color, LUMA));
+        float luma = dot(color, LUMA);
+        float l = smoothstep(0.03, 0.97, luma);
         l = mix(l, l * l * (3.0 - 2.0 * l), 0.4);
-        return (vec3(l) * vec3(1.0, 0.99, 0.96) + grain * 0.045) * vignette(uv, 0.4);
+        return filmLuma(luma, l, grain) * vec3(1.0, 0.99, 0.96) * vignette(uv, 0.4);
     }
     if (era == 1) {
         // 1960s: crisp, high-contrast black and white
-        float l = clamp((dot(color, LUMA) - 0.5) * 1.4 + 0.5, 0.0, 1.0);
-        return (vec3(l) + grain * 0.045) * vignette(uv, 0.25);
+        float luma = dot(color, LUMA);
+        float l = clamp((luma - 0.5) * 1.4 + 0.5, 0.0, 1.0);
+        return vec3(filmLuma(luma, l, grain)) * vignette(uv, 0.25);
     }
     if (era == 2) {
         // 1970s: warm, saturated film
@@ -194,6 +202,18 @@ vec3 eraLook(vec3 color, int era, vec2 uv, vec2 screen, float time) {
         return desaturate(flattened, 0.9) * vec3(0.98, 1.0, 1.03);
     }
     return color;
+}
+
+vec3 eraLook(vec3 scene, int era, vec2 uv, vec2 screen, float time) {
+    if (era == 5) {
+        return scene;
+    }
+    vec3 film = clamp(filmLook(scene, era, uv, screen, time), 0.0, 1.0);
+    // The grade and vignette can both lower the brightness of a finished Minecraft frame.
+    // Mix back just enough white to retain its original luma, including at the edges of the picture.
+    float graded = dot(film, LUMA);
+    float lift = max(0.0, dot(scene, LUMA) - graded) / max(1.0 - graded, 0.00001);
+    return mix(film, vec3(1.0), lift);
 }
 
 // Winding back, as the set an era is played on would throw the picture about: 1950s film yanked back through the
@@ -888,6 +908,18 @@ void main() {
     int insideEra = int(Camera.z + 0.5);
 
     vec3 color = scene;
+    if (abs(MagicStorm.w) > 0.001 && !hand) {
+        vec3 toCaster = MagicStorm.xyz - eye;
+        float rayDistance = clamp(dot(toCaster, dir), 0.0, dist);
+        float radius = length(toCaster - dir * rayDistance);
+        float veil = abs(MagicStorm.w) * (1.0 - smoothstep(1.0, 16.0, radius)) * smoothstep(2.0, 18.0, dist);
+        vec3 hue = MagicStorm.w > 0.0 ? vec3(0.23, 0.31, 0.57) : vec3(0.50, 0.13, 0.23);
+        float band = sin(floor(pixel.y / 5.0) * 0.19 - time * 4.0);
+        vec2 offset = vec2(round(band * 2.0), 0.0) / screen;
+        color = mix(color, texture(InSampler, clamp(uv + offset, 0.0, 1.0)).rgb, veil * 0.46);
+        color = mix(color, hue, 0.28 * veil);
+        scene = color;
+    }
     if (insideAmount > 0.0) {
         // everything in a Hex is in its era, magic and all: grey in a black and white world, its colors the era's own in
         // the rest. Out through where the wall stands open, the world is seen as it really is.

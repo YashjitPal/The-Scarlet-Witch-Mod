@@ -38,6 +38,9 @@ Chaos magic inspired by the Scarlet Witch, for Minecraft 26.3 on Fabric and NeoF
 
 - Worn in the helmet slot, a crown protects like a diamond helmet and never breaks. The two Scarlet crowns can be swapped in the crafting grid, keeping everything on them.
 - **Mastery** grows as you cast and is stored on the crown, so a stolen crown carries everything its owner learned.
+- With the Scarlet Witch's tiara equipped, **Sneak + G** opens Wanda's wardrobe. Choose Scarlet Witch, Sokovian Avenger, Westview Halloween, or Wundagore Robes. **Wanda's hair** switches on the matching 3D hairstyle. Each tiara remembers its outfit and hair, and **G** manifests the selected look.
+- **Glowing eyes** in the wardrobe gives Wanda scarlet eyes, Agatha violet eyes, or Billy blue eyes. The setting starts off and is saved on the equipped tiara, brooch, or crown separately from the outfit and hair.
+- **Align…** beside **Glowing eyes** opens your skin's face. Drag an outline, or focus it and use the arrow keys. Turn off **Mirror** to place each eye independently. Hold the preview button to see the glow, then press **Done** to save the alignment for this skin across all three wardrobes on your client.
 - **In creative**, a Scarlet crown has every power at once, at full strength, and its magic never runs dry. Mastery only grows in survival.
 
 ### Wiccan
@@ -56,6 +59,8 @@ Craft Billy's crown with **iron ingot, amethyst shard, iron ingot** across the t
 
 Equip **Speed's Goggles** in the head slot and press <kbd>G</kbd> to pull them down. Sprint to accelerate over half a second, jump higher, or mine faster with an empty main hand. With **Speed's Running Suit** in your inventory, the same key changes you into Tommy's green-and-white kit in a scuff of dust. Press it again to raise the visor and return to your own clothes.
 
+With the goggles equipped, **Sneak + G** opens Speed's wardrobe. Choose **Young Avengers**, **Westview Relay**, **Silverline Racer**, or **Midnight Courier**. Uncheck **Tommy's silver hair** to use your own skin's hair with any outfit. Each pair of goggles remembers both choices. Young Avengers also picks up the local era's clothes inside a Hex.
+
 Both items appear in the Scarlet creative tab. For the goggles, place leather at each end of the top row, then an orange stained glass pane, an iron ingot and another pane below. For the suit, use green and white wool in the pattern `GWG / WGW / G G`.
 
 ### Agatha Harkness
@@ -64,19 +69,21 @@ Both items appear in the Scarlet creative tab. For the goggles, place leather at
 
 Equip **Agatha's Cameo Brooch** in your offhand and leave your head free of character crowns and Speed goggles. Hold **R** for the violet combat wheel, or **Shift + R** for witchcraft. Point at a spell and release **R** to select it. Right-click with an empty main hand to cast. From rank II, double-tap jump to fly while using another spell.
 
-**Energy Absorption** is available from rank I. Hits from attackers fill the segmented siphon meter above your casting energy. Aim at an enemy spellcaster or player within 16 blocks and hold right-click. Even an empty meter gives you a brief drain. A full one sustains it for up to six seconds. Releasing, losing sight of the target, or moving too far away breaks the link. Each pulse damages the target and heals Agatha. A target that runs out of mastery starts turning grey and takes heavier damage.
+**Energy Absorption** is available from rank I. When a witch or opposing player hits Agatha, she has five seconds to start a siphon on that attacker. Select Energy Absorption and hold right-click to catch every recent attacker she can see within 16 blocks, in any direction. Hits that deal damage charge the siphon meter. An empty meter gives a brief drain, and a full meter sustains it for up to six seconds. Release to end the channel. An attacker who gets behind cover or moves beyond 18 blocks breaks their own link. Each pulse heals Agatha and leaves the victim visibly grey for one to two minutes, depending on how much was drained. An empty reserve makes subsequent pulses deal more damage.
 
-The brooch gains mastery by draining another wearer's crown or brooch, or the innate magic of witches and other magical mobs. A lethal siphon also teaches compatible techniques the victim knew. A witch can teach Glamour and an evoker can teach Weave. Reading the **Darkhold** strengthens Agatha's native combat spells, lengthens her siphon and lets her leech health and casting energy on damaging hits.
+The brooch gains mastery by draining another wearer's focus, or the innate magic of witches and other magical mobs. A lethal siphon also teaches compatible techniques the victim knew. A witch can teach Glamour and an evoker can teach Weave. Reading the **Darkhold** strengthens Agatha's native combat spells, lengthens her siphon and lets her leech health and casting energy when she damages a recent attacker.
 
 ![Agatha's purple wheel, binding chains, absorption, exhausted witch, nightmare eyes and protective rune circle in game](docs/media/features/agatha-magic.webp)
 
-The combat wheel also holds Violet Blast, Binding Chains, Telekinesis, Circle of Runes, Malediction, Mirror Double, Nightmare and Spirit Familiar. Cast a rune on the ground to protect and empower Agatha inside it and bind and silence intruders. Witch Sight marks nearby magical creatures, undead and dropped enchanted items. Agatha shares Billy's grimoire leaves for learning witchcraft early. For a psychic conversation, cast **Dreambinding** within eight blocks of a sleeping player with four lit candle blocks around their bed. The sleeper uses `/wiccan dream accept`, either player can use `/wiccan dream say <message>`, and `/wiccan dream leave` ends the link.
+The combat wheel opens with Violet Orb, a thrown burst that briefly interrupts a target's magic on impact. It also holds Binding Chains, Telekinesis, Circle of Runes, Malediction, Mirror Double, Nightmare and Spirit Familiar. Cast a rune on the ground to protect and empower Agatha inside it and bind and silence intruders. Witch Sight marks nearby magical creatures, undead and dropped enchanted items. Agatha shares Billy's grimoire leaves for learning witchcraft early. For a psychic conversation, cast **Dreambinding** within eight blocks of a sleeping player with four lit candle blocks around their bed. The sleeper uses `/wiccan dream accept`, either player can use `/wiccan dream say <message>`, and `/wiccan dream leave` ends the link.
 
 While Agatha stands within the five-block radius of her Circle of Runes, hostile chaos bolts, witch potions and aimed spell beams extinguish at the boundary. The nearest standing rune flares at impact. Agatha and her teammates can cast outward. Stepping outside suspends this protection until she returns or the inscription expires.
 
 A fresh brooch shows Agatha's traveling coat with your own skin's hair. **G** cycles unlocked outfits. **Shift + G** opens the wardrobe to choose an outfit and toggle **Agatha's hair** independently at any rank. The brooch remembers both choices. Agnes unlocks at rank V and the *WandaVision* finale robes appear when Agatha reaches rank IX. Creative opens all three immediately. Find the brooch in the Scarlet creative tab or use `/give @s scarlet:agatha_brooch`.
 
 ### Wandering Covens
+
+Alice Wu-Gulliver, Jennifer Kale, and Lilia Calderu can visit with wandering covens and join yours. Equip a witch's craftable focus to wear her outfit and open her six-spell wheel. Rio Vidal is playable through her Black Flower. As Death, she has the largest magic reserve and immunity to Agatha's absorption. [Witches of the Road guide](docs/ROAD_WITCHES.md)
 
 ![Five human coven witches wearing teal and pale-gold mantles in Minecraft](docs/media/features/wandering-coven.webp)
 
@@ -85,6 +92,13 @@ Groups of two to five human witches can visit the Overworld while you explore. L
 An apprentice casts Starfire orbs. An adept also uses Arc Beam, and an elder can mark the ground with a binding rune. Step clear of the inscription before it closes. When a player defeats a witch, there is a one-in-three chance of finding the book for her tier. The same grimoires can appear in unopened structure chests. Look for Starfire in mineshafts and dungeons, Arc Beam in desert pyramids and jungle temples, and Binding Runes in stronghold libraries and woodland mansions.
 
 Use a grimoire while wearing Wanda's or Billy's crown, or with Agatha's brooch equipped, to learn its spell on that item. Agatha can also take a coven member's signature spell by finishing her with Energy Absorption. The usual charge, range, line of sight and channel duration apply.
+
+#### Found a coven
+
+1. Equip a Scarlet crown, Wiccan's crown, or Agatha's offhand brooch. Interact with a peaceful wandering witch with an **amethyst shard** to learn her specialty. Hold the shard to lead her to your chosen home site.
+2. Leave the center block clear. Place one candle block **two blocks away in each cardinal direction**, at the same height, and light all four. Stand in the middle and use the witch's offering on her. **Protection** takes a copper ingot and intercepts arrows aimed at nearby coven members. **Nature** takes a flowering azalea and roots grounded enemies. Recruits keep their original tier and offensive spells.
+3. The first circle becomes headquarters. Use `/coven name <name>` to name it. Sneak and interact with a recruit to choose **Follow**, **Guard Here**, or **Return Home** in chat. Up to two witches can follow. Additional recruits guard their circle until a traveling slot opens. Followers catch up within the same dimension. Return Home needs safe ground in the founding dimension.
+4. To invite a player, stand together at a lit circle and use `/coven invite <player>`. They can click **Accept invitation** or use `/coven accept` within 30 seconds. Members receive Protection shields and are safe from Agatha's siphon. Players can leave at any time with `/coven leave`.
 
 ## Chaos magic
 
@@ -203,6 +217,8 @@ Every power is drawn as hard-edged pixel art in stepped shades of scarlet, match
 
 ## The Darkhold
 
+Mount Wundagore rises as its own snowy peak among the biome's Overworld mountains. Look for the broken circular crown and follow the snowy shelf to the carved doorway between the two braziers. Inside, a relief of Wanda overlooks the throne. A side passage leads down to the tomb. Entering the biome in the Scarlet Witch's tiara permanently teaches you Dreamwalking, even at rank I. You can cast it anywhere while wearing the tiara, and casting still incurs corruption. To find the summit in newly generated terrain, use `/locate structure scarlet:darkhold_temple`.
+
 <img src="docs/media/icons/darkhold.png" width="20" align="absmiddle" alt=""> A late-game grimoire of carved stone and bronze. Read it and it rises out of your hand and floats open before you, turning its own pages.
 
 <table>
@@ -289,6 +305,8 @@ With JDK 25 installed:
 ```
 
 The jars land in `fabric/build/libs` and `neoforge/build/libs`. `./gradlew :fabric:runClient` and `./gradlew :neoforge:runClient` open a development copy of the game.
+
+The Fabric build runs a client test that opens Options and Scarlet's settings before joining a world. It needs a graphics-capable environment. Run it on its own with `./gradlew :fabric:runClientGameTest`.
 
 </details>
 

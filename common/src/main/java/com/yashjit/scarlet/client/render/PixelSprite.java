@@ -4,6 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.Arrays;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -22,13 +25,14 @@ public final class PixelSprite {
     /** The camera's right and up, a block long as seen, in the pose's space. */
     private final Vector3f right;
     private final Vector3f up;
-    private final Vector3f normal;
+    private final Vector3f cameraX, cameraY, cameraZ;
     private final Vector3f eye;
     private final Vector3f anchor;
     private final float size;
-    private final float rightLength2;
-    private final float upLength2;
+    private final float anchorX, anchorY;
     private final float anchorDepth;
+    private final float cellDepth;
+    private final float nearRatio;
 
     private final float[] at = new float[3];
     private final float[] from = new float[3];
@@ -62,26 +66,27 @@ public final class PixelSprite {
         Glow.Billboard axes = Glow.billboard(pose);
         this.right = axes.right();
         this.up = axes.up();
-        this.normal = new Vector3f(right).cross(up);
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        // These covectors measure distances in camera space even on mirrored or non-uniformly scaled model parts.
+        Matrix3f transpose = new Matrix3f(pose.pose()).transpose();
+        this.cameraX = transpose.transform(new Vector3f(camera.leftVector()).negate());
+        this.cameraY = transpose.transform(new Vector3f(camera.upVector()));
+        this.cameraZ = transpose.transform(new Vector3f(camera.forwardVector()));
         this.eye = new Matrix4f(pose.pose()).invert().transformPosition(0.0F, 0.0F, 0.0F, new Vector3f());
         this.anchor = new Vector3f(x, y, z);
         this.size = size;
-        this.rightLength2 = right.lengthSquared();
-        this.upLength2 = up.lengthSquared();
-        if (nearest > 0.0F) {
-            // the camera's right and up cross to point back at whoever is looking
-            Vector3f forward = new Vector3f(normal).negate().normalize();
-            float ahead = new Vector3f(anchor).sub(eye).dot(forward);
-            if (ahead < nearest) {
-                if (ahead > 1.0E-3F) {
-                    anchor.sub(eye).mul(nearest / ahead).add(eye);
-                } else {
-                    anchor.set(forward).mul(nearest).add(eye);
-                }
-            }
+        Vector3f offset = new Vector3f(anchor).sub(eye);
+        float sourceDepth = offset.dot(cameraZ);
+        this.anchorDepth = Math.max(sourceDepth, Math.max(nearest, Camera.PROJECTION_Z_NEAR));
+        if (sourceDepth < anchorDepth) {
+            if (sourceDepth >= Camera.PROJECTION_Z_NEAR) offset.mul(anchorDepth / sourceDepth);
+            else new Matrix3f(pose.pose()).invert().transform(offset.set(camera.forwardVector())).mul(anchorDepth);
+            anchor.set(eye).add(offset);
         }
-        float depth = new Vector3f(anchor).sub(eye).dot(normal);
-        this.anchorDepth = Math.abs(depth) < 1.0E-5F ? 1.0E-5F : depth;
+        this.anchorX = offset.dot(cameraX);
+        this.anchorY = offset.dot(cameraY);
+        this.cellDepth = sourceDepth / anchorDepth;
+        this.nearRatio = Camera.PROJECTION_Z_NEAR / anchorDepth;
         index.defaultReturnValue(-1);
     }
 
@@ -109,25 +114,23 @@ public final class PixelSprite {
     }
 
     /**
-     * Where a point falls on the grid, as seen, in pixels: {@code out} gets its two grid coordinates, then its depth as
-     * a ratio to the grid's own. False if it is behind the camera.
+     * Homogeneous grid coordinates. Dividing the first two values by the depth ratio yields grid pixels.
      */
-    private boolean locate(float x, float y, float z, float[] out) {
+    private void project(float x, float y, float z, float[] out) {
         float px = x - eye.x;
         float py = y - eye.y;
         float pz = z - eye.z;
-        float depth = px * normal.x + py * normal.y + pz * normal.z;
-        float lambda = depth / anchorDepth;
-        if (lambda <= 1.0E-3F) {
-            return false;
-        }
-        // where its line of sight crosses the grid
-        float qx = eye.x + px / lambda - anchor.x;
-        float qy = eye.y + py / lambda - anchor.y;
-        float qz = eye.z + pz / lambda - anchor.z;
-        out[0] = (qx * right.x + qy * right.y + qz * right.z) / rightLength2 / size;
-        out[1] = (qx * up.x + qy * up.y + qz * up.z) / upLength2 / size;
+        float lambda = (px * cameraZ.x + py * cameraZ.y + pz * cameraZ.z) / anchorDepth;
+        out[0] = (px * cameraX.x + py * cameraX.y + pz * cameraX.z - anchorX * lambda) / size;
+        out[1] = (px * cameraY.x + py * cameraY.y + pz * cameraY.z - anchorY * lambda) / size;
         out[2] = lambda;
+    }
+
+    private boolean locate(float x, float y, float z, float[] out) {
+        project(x, y, z, out);
+        if (out[2] < nearRatio) return false;
+        out[0] /= out[2];
+        out[1] /= out[2];
         return true;
     }
 
@@ -145,11 +148,15 @@ public final class PixelSprite {
         if (!locate(x, y, z, at)) {
             return;
         }
-        int i0 = (int) Math.floor(at[0] - thickness * 0.5F + 0.5F);
-        int j0 = (int) Math.floor(at[1] - thickness * 0.5F + 0.5F);
+        stamp(at[0], at[1], at[2], argb, priority, thickness);
+    }
+
+    private void stamp(float x, float y, float depth, int argb, int priority, int thickness) {
+        int i0 = (int) Math.floor(x - thickness * 0.5F + 0.5F);
+        int j0 = (int) Math.floor(y - thickness * 0.5F + 0.5F);
         for (int di = 0; di < thickness; di++) {
             for (int dj = 0; dj < thickness; dj++) {
-                put(i0 + di, j0 + dj, at[2], argb, priority);
+                put(i0 + di, j0 + dj, depth, argb, priority);
             }
         }
     }
@@ -171,23 +178,54 @@ public final class PixelSprite {
      * Plots a line of pixels from a to b, with no gaps in it, its color and thickness at each end.
      */
     public void line(Vector3f a, Vector3f b, int argb, int priority, int thickness) {
-        if (!locate(a.x, a.y, a.z, from) || !locate(b.x, b.y, b.z, to)) {
-            plot(a.x, a.y, a.z, argb, priority, thickness);
-            return;
+        project(a.x, a.y, a.z, from);
+        project(b.x, b.y, b.z, to);
+        if (from[2] < nearRatio && to[2] < nearRatio) return;
+        if (from[2] < nearRatio) clipNear(from, to);
+        else if (to[2] < nearRatio) clipNear(to, from);
+        float x = from[0] / from[2], y = from[1] / from[2];
+        float dx = to[0] / to[2] - x, dy = to[1] / to[2] - y;
+        float span = Math.max(Math.abs(dx), Math.abs(dy));
+        // A near-plane intersection can project far off screen. Spend the sample budget on visible cells.
+        float start = 0, end = 1;
+        if (span > 255) {
+            Minecraft mc = Minecraft.getInstance();
+            float halfHeight = anchorDepth * (float) Math.tan(Math.toRadians(Math.max(Camera.BASE_HUD_FOV, mc.gameRenderer.mainCamera().getFov())) * 0.5) / size;
+            float halfWidth = halfHeight * mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
+            for (int axis = 0; axis < 2; axis++) {
+                float center = -(axis == 0 ? anchorX : anchorY) / size;
+                float extent = (axis == 0 ? halfWidth : halfHeight) * 1.15F + thickness;
+                float pos = axis == 0 ? x : y, delta = axis == 0 ? dx : dy;
+                if (delta == 0) {
+                    if (Math.abs(pos - center) > extent) return;
+                } else {
+                    float t0 = (center - extent - pos) / delta, t1 = (center + extent - pos) / delta;
+                    start = Math.max(start, Math.min(t0, t1));
+                    end = Math.min(end, Math.max(t0, t1));
+                }
+            }
+            if (start > end) return;
         }
-        int steps = Math.min(512, (int) Math.ceil(Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1])) * 2.0F) + 1);
+        int steps = Math.max(1, (int) Math.min(512, Math.ceil(span * (end - start) * 2)));
         for (int k = 0; k <= steps; k++) {
-            float t = k / (float) steps;
-            plot(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t, argb, priority, thickness);
+            float t = k == steps ? end : start + (end - start) * k / steps;
+            float depth = 1 / ((1 - t) / from[2] + t / to[2]);
+            stamp(x + dx * t, y + dy * t, depth, argb, priority, thickness);
         }
     }
 
+    private void clipNear(float[] outside, float[] inside) {
+        float t = (nearRatio - outside[2]) / (inside[2] - outside[2]);
+        outside[0] += t * (inside[0] - outside[0]);
+        outside[1] += t * (inside[1] - outside[1]);
+        outside[2] = nearRatio;
+    }
+
     /**
-     * Sets pixel (i, j) of the grid itself, pixel (0, 0) just up and to the right of where it is pinned, at the depth
-     * it is pinned at.
+     * Sets a pixel of the sprite at its source depth, even when its projection grid was moved away from the camera.
      */
     public void cell(int i, int j, int argb, int priority) {
-        put(i, j, 1.0F, argb, priority);
+        if (cellDepth >= nearRatio) put(i, j, cellDepth, argb, priority);
     }
 
     /**

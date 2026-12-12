@@ -14,7 +14,7 @@ public final class ScarletNetwork {
     /**
      * Bump whenever a payload's format changes, so mismatched clients and servers refuse to connect.
      */
-    public static final String VERSION = "31";
+    public static final String VERSION = "42";
 
     private ScarletNetwork() {
     }
@@ -22,6 +22,22 @@ public final class ScarletNetwork {
     public static void registerPayloads(PayloadRegistry registry) {
         registry.serverbound(ToggleSuitPayload.TYPE, ToggleSuitPayload.STREAM_CODEC, (payload, player) -> SuitUp.requestToggle(player));
         registry.serverbound(AgathaOutfitPayload.TYPE, AgathaOutfitPayload.STREAM_CODEC, AgathaOutfitPayload::apply);
+        registry.serverbound(WandaOutfitPayload.TYPE, WandaOutfitPayload.STREAM_CODEC, WandaOutfitPayload::apply);
+        registry.serverbound(SpeedOutfitPayload.TYPE, SpeedOutfitPayload.STREAM_CODEC, SpeedOutfitPayload::apply);
+        registry.serverbound(VisionOutfitPayload.TYPE, VisionOutfitPayload.STREAM_CODEC, VisionOutfitPayload::apply);
+        registry.serverbound(RoadOutfitPayload.TYPE, RoadOutfitPayload.STREAM_CODEC, RoadOutfitPayload::apply);
+        registry.serverbound(VisionPowerPayload.TYPE, VisionPowerPayload.STREAM_CODEC,
+                (packet, player) -> com.yashjit.scarlet.player.VisionSystems.request(player, packet));
+        registry.clientbound(VisionPulsePayload.TYPE, VisionPulsePayload.STREAM_CODEC);
+        registry.clientbound(MindspaceImpactPayload.TYPE,MindspaceImpactPayload.STREAM_CODEC);
+        registry.clientbound(VisionPhasePayload.TYPE, VisionPhasePayload.CODEC);
+        registry.clientbound(MindspaceEntryPayload.TYPE, MindspaceEntryPayload.CODEC);
+        registry.serverbound(MindspaceEntryPayload.Reply.TYPE, MindspaceEntryPayload.Reply.CODEC,
+                (packet, player) -> com.yashjit.scarlet.player.Mindspace.reply(player, packet));
+        registry.serverbound(MindspacePayload.TYPE, MindspacePayload.CODEC,
+                (packet, player) -> com.yashjit.scarlet.player.Mindspace.act(player, packet.action()));
+        registry.serverbound(WiccanOutfitPayload.TYPE, WiccanOutfitPayload.STREAM_CODEC, WiccanOutfitPayload::apply);
+        registry.serverbound(GlowingEyesPayload.TYPE, GlowingEyesPayload.STREAM_CODEC, GlowingEyesPayload::apply);
         registry.serverbound(CastPayload.TYPE, CastPayload.STREAM_CODEC, (payload, player) -> Magic.handleCast(player, payload.start(), payload.spell()));
         registry.serverbound(SelectSpellPayload.TYPE, SelectSpellPayload.STREAM_CODEC, (payload, player) -> Magic.select(player, payload.spell()));
         registry.serverbound(TelekinesisPayload.TYPE, TelekinesisPayload.STREAM_CODEC, (payload, player) -> Telekinesis.handle(player, payload));
@@ -44,6 +60,15 @@ public final class ScarletNetwork {
         registry.clientbound(ChaosImpactPayload.TYPE, ChaosImpactPayload.STREAM_CODEC);
         registry.clientbound(MagicEventPayload.TYPE, MagicEventPayload.STREAM_CODEC);
         registry.clientbound(WitchEffect.TYPE, WitchEffect.STREAM_CODEC);
+        registry.clientbound(RoadPortalPayload.TYPE, RoadPortalPayload.CODEC);
+        registry.clientbound(RoadCoastPayload.TYPE,RoadCoastPayload.CODEC);
+        registry.clientbound(DivinationViewPayload.TYPE,DivinationViewPayload.CODEC);
+        registry.clientbound(RoadPortalPayload.Chunk.TYPE, RoadPortalPayload.Chunk.CODEC);
+        registry.clientbound(RoadPortalPayload.Cross.TYPE, RoadPortalPayload.Cross.CODEC);
+        registry.clientbound(RoadPortalPayload.Close.TYPE, RoadPortalPayload.Close.CODEC);
+        registry.clientbound(RoadPortalPayload.Passage.TYPE, RoadPortalPayload.Passage.CODEC);
+        registry.serverbound(RoadPortalPayload.Ready.TYPE, RoadPortalPayload.Ready.CODEC, (packet, p) -> com.yashjit.scarlet.magic.RoadPortal.acknowledge(p, packet.link()));
+        registry.clientbound(RoadCastPayload.TYPE,RoadCastPayload.STREAM_CODEC);
         registry.clientbound(HoldPayload.TYPE, HoldPayload.STREAM_CODEC);
         registry.clientbound(HexRipplePayload.TYPE, HexRipplePayload.STREAM_CODEC);
         registry.clientbound(TownGlitchPayload.TYPE, TownGlitchPayload.STREAM_CODEC);

@@ -33,11 +33,11 @@ public final class FabricPlatformHelper implements PlatformHelper {
     }
 
     @Override
-    public CreativeModeTab createCreativeTab(Component title, Supplier<ItemStack> icon, Supplier<List<ItemStack>> items) {
+    public CreativeModeTab createCreativeTab(Component title, Supplier<ItemStack> icon, java.util.function.Function<CreativeModeTab.ItemDisplayParameters,List<ItemStack>> items) {
         return FabricCreativeModeTab.builder()
                 .title(title)
                 .icon(icon)
-                .displayItems((parameters, output) -> items.get().forEach(output::accept))
+                .displayItems((parameters, output) -> items.apply(parameters).forEach(output::accept))
                 .build();
     }
 }

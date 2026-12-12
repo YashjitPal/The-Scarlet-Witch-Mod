@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:stripped_spruce_log",
+    "minecraft:glow_berries",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "scarlet:cabin_wrapped_post",
+    "count": 1
+  }
+}

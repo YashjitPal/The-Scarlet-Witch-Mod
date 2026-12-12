@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:purple_carpet",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "scarlet:tarot_mat",
+    "count": 1
+  }
+}

@@ -31,12 +31,14 @@ public final class Hands {
     /** Where your hands last showed in first person, right then left: left, up and forward of the camera. */
     private static final @Nullable Vector3f[] FIRST_PERSON = new Vector3f[2];
     private static final long[] FIRST_PERSON_AT = new long[2];
+    private static @Nullable Player firstPersonOwner;
+    private static @Nullable ClientLevel world;
 
     private Hands() {
     }
 
     static void record(Entity entity, Vec3 right, Vec3 left) {
-        RECORDED.put(entity.getId(), new Recorded(right, left, entity.level().getGameTime()));
+        RECORDED.put(entity.getId(), new Recorded(entity, entity.position(), right, left, entity.level().getGameTime()));
     }
 
     /**
@@ -44,16 +46,18 @@ public final class Hands {
      */
     public static @Nullable Vec3 drawnPalm(Entity entity, HumanoidArm arm) {
         Recorded recorded = RECORDED.get(entity.getId());
-        if (recorded == null || entity.level().getGameTime() - recorded.gameTime() > 2) {
+        if (recorded == null || recorded.owner() != entity || entity.position().distanceToSqr(recorded.origin()) > 16) {
             return null;
         }
+        long age = entity.level().getGameTime() - recorded.gameTime();
+        if (age < 0 || age > 2) return null;
         return arm == HumanoidArm.RIGHT ? recorded.right() : recorded.left();
     }
 
     public static Vec3 palm(Player player, HumanoidArm arm) {
-        Recorded recorded = RECORDED.get(player.getId());
-        if (recorded != null && !ScarletFx.isFirstPersonViewOf(player) && player.level().getGameTime() - recorded.gameTime() <= 2) {
-            return arm == HumanoidArm.RIGHT ? recorded.right() : recorded.left();
+        if (!ScarletFx.isFirstPersonViewOf(player)) {
+            Vec3 recorded = drawnPalm(player, arm);
+            if (recorded != null) return recorded;
         }
         return SpellCasts.handPosition(player, arm != player.getMainArm());
     }
@@ -67,7 +71,12 @@ public final class Hands {
         float axisX = (right ? -1.0F : 1.0F) * (slim ? 0.5F : 1.0F) / 16.0F;
         Vector3f palm = poseStack.last().pose().transformPosition(axisX, MagicLayer.PALM_Y, 0.0F, new Vector3f());
         poseStack.popPose();
-        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (firstPersonOwner != minecraft.player) {
+            java.util.Arrays.fill(FIRST_PERSON, null);
+            firstPersonOwner = minecraft.player;
+        }
+        Camera camera = minecraft.gameRenderer.mainCamera();
         int i = right ? 0 : 1;
         FIRST_PERSON[i] = new Vector3f(palm.dot(camera.leftVector()), palm.dot(camera.upVector()), palm.dot(camera.forwardVector()));
         FIRST_PERSON_AT[i] = Util.getNanos();
@@ -83,7 +92,7 @@ public final class Hands {
         }
         int i = arm == HumanoidArm.RIGHT ? 0 : 1;
         Vector3f shown = FIRST_PERSON[i];
-        if (shown != null && Util.getNanos() - FIRST_PERSON_AT[i] < FIRST_PERSON_NANOS) {
+        if (firstPersonOwner == player && shown != null && Util.getNanos() - FIRST_PERSON_AT[i] < FIRST_PERSON_NANOS) {
             // hands are drawn in a view of their own, so it lands where the hand shows at its depth in the world's
             Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
             float widen = (float) (Math.tan(Math.toRadians(camera.getFov()) / 2.0) / Math.tan(Math.toRadians(Camera.BASE_HUD_FOV) / 2.0));
@@ -107,10 +116,17 @@ public final class Hands {
         return player.getEyePosition(partialTick).add(right.scale(0.3 * side)).add(up.scale(-0.17)).add(look.scale(0.62));
     }
 
-    public static void prune(ClientLevel level) {
-        RECORDED.int2ObjectEntrySet().removeIf(entry -> level.getEntity(entry.getIntKey()) == null);
+    public static void tick(@Nullable ClientLevel level) {
+        if (world != level) {
+            RECORDED.clear();
+            java.util.Arrays.fill(FIRST_PERSON, null);
+            firstPersonOwner = null;
+            world = level;
+        } else if (level != null && level.getGameTime() % 100 == 0) {
+            RECORDED.int2ObjectEntrySet().removeIf(entry -> level.getEntity(entry.getIntKey()) != entry.getValue().owner());
+        }
     }
 
-    private record Recorded(Vec3 right, Vec3 left, long gameTime) {
+    private record Recorded(Entity owner, Vec3 origin, Vec3 right, Vec3 left, long gameTime) {
     }
 }

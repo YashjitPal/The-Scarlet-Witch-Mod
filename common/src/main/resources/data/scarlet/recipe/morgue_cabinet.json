@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PTP",
+    "PnP"
+  ],
+  "key": {
+    "P": "scarlet:riveted_steel_panel",
+    "T": "scarlet:examination_tray",
+    "n": "minecraft:piston"
+  },
+  "result": {
+    "id": "scarlet:morgue_cabinet",
+    "count": 1
+  }
+}

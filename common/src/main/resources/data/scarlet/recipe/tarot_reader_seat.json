@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dark_oak_stairs",
+    "minecraft:purple_wool"
+  ],
+  "result": {
+    "id": "scarlet:tarot_reader_seat",
+    "count": 1
+  }
+}

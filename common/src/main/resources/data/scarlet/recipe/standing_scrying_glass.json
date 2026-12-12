@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "g",
+    "a",
+    "n"
+  ],
+  "key": {
+    "g": "minecraft:glass_pane",
+    "a": "minecraft:amethyst_shard",
+    "n": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "scarlet:standing_scrying_glass",
+    "count": 1
+  }
+}

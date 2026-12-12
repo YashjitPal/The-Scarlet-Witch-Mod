@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:birch_slab",
+    "minecraft:yellow_wool",
+    "minecraft:yellow_wool",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "scarlet:parlour_sofa",
+    "count": 1
+  }
+}

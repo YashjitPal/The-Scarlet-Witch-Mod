@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:stone",
+    "minecraft:bricks",
+    "minecraft:orange_terracotta"
+  ],
+  "result": {
+    "id": "scarlet:studio_fieldstone",
+    "count": 1
+  }
+}

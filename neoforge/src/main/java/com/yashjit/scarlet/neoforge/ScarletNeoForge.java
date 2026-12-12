@@ -28,6 +28,10 @@ public final class ScarletNeoForge {
         NeoForgePlayerDataService.ATTACHMENTS.register(modBus);
 
         modBus.addListener(ScarletNeoForge::registerPayloads);
+        modBus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey().equals(net.minecraft.world.item.CreativeModeTabs.SPAWN_EGGS))
+                com.yashjit.scarlet.registry.ScarletItems.WITCH_EGGS.forEach(egg -> event.accept(egg.get()));
+        });
         NeoForge.EVENT_BUS.addListener(ScarletNeoForge::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ScarletNeoForge::onEquipmentChange);
         NeoForge.EVENT_BUS.addListener(ScarletNeoForge::onIncomingDamage);

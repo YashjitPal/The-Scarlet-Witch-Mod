@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:iron_sword",
+    "minecraft:stone_bricks"
+  ],
+  "result": {
+    "id": "scarlet:embedded_castle_sword",
+    "count": 1
+  }
+}

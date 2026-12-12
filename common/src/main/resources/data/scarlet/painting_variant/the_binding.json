@@ -1,0 +1,9 @@
+{
+  "asset_id": "scarlet:the_binding",
+  "width": 2,
+  "height": 3,
+  "title": {
+    "translate": "painting.scarlet.the_binding.title",
+    "color": "yellow"
+  }
+}

@@ -37,7 +37,7 @@ abstract class BlockStateBaseMixin {
         }
         HexPaint.Painted painted = HexPaint.at(params.getLevel(), pos);
         BlockState self = (BlockState) (Object) this;
-        if (painted != null && painted.after().getBlock() == self.getBlock()) {
+        if (painted != null && painted.after().getBlock() == self.getBlock() && painted.before().getBlock() != self.getBlock()) {
             cir.setReturnValue(painted.before().getDrops(params));
         }
     }

@@ -54,7 +54,7 @@ public final class NeoForgeClientPlatform implements ClientPlatform {
         }
     }
 
-    private record Hud(Identifier id, HudLayer layer) {
+    private record Hud(Identifier id, HudLayer layer, boolean aboveChat) {
     }
 
     private static final List<Definition> DEFINITIONS = new ArrayList<>();
@@ -99,8 +99,8 @@ public final class NeoForgeClientPlatform implements ClientPlatform {
     }
 
     @Override
-    public void registerHud(Identifier id, HudLayer layer) {
-        HUDS.add(new Hud(id, layer));
+    public void registerHud(Identifier id, HudLayer layer, boolean aboveChat) {
+        HUDS.add(new Hud(id, layer, aboveChat));
     }
 
     @Override
@@ -155,7 +155,7 @@ public final class NeoForgeClientPlatform implements ClientPlatform {
     private static void registerHuds(RegisterGuiLayersEvent event) {
         // NeoForge draws modded layers even while the HUD is hidden (F1); vanilla's own hide with it
         for (Hud hud : HUDS) {
-            event.registerAbove(VanillaGuiLayers.CROSSHAIR, hud.id(), (graphics, deltaTracker) -> {
+            event.registerAbove(hud.aboveChat() ? VanillaGuiLayers.CHAT : VanillaGuiLayers.CROSSHAIR, hud.id(), (graphics, deltaTracker) -> {
                 if (!Minecraft.getInstance().gui.hud.isHidden()) {
                     hud.layer().render(graphics, deltaTracker);
                 }

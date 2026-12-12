@@ -13,7 +13,6 @@ final class WiccanGlyphs {
         glyph(spells, "wiccan_telekinesis", "2,12 5,10 6,7 6,4 8,4 8,8 10,6 13,6 12,10 8,14 3,14", "10,2 12,1 14,3 12,5 10,3 10,2");
         glyph(spells, "wiccan_mind_control", "1,8 4,5 8,4 12,5 15,8 12,11 8,12 4,11 1,8", "8,6 10,8 8,10 6,8 8,6", "3,2 5,3", "11,3 13,2");
         glyph(spells, "wiccan_shockwave", "1,11 4,9 6,10 8,3 10,10 12,9 15,11", "2,13 6,12 8,13 10,12 14,13");
-        glyph(spells, "starfire", "2,13 6,7 6,10 13,2 10,9 8,9 3,14", "9,4 12,4 12,7");
         glyph(spells, "arc_beam", "1,13 5,7 7,9 10,4 11,6 15,1", "3,14 6,11 8,12 13,6");
         glyph(spells, "weave", "1,10 8,6 15,10 8,14 1,10", "3,8 8,5 13,8", "4,6 8,3 12,6");
         glyph(spells, "second_sight", "1,8 4,5 8,4 12,5 15,8 12,11 8,12 4,11 1,8", "8,5 10,8 8,10 6,8 8,5");
@@ -27,6 +26,23 @@ final class WiccanGlyphs {
         glyph(spells, "transmute", "2,6 5,3 8,6 5,9 2,6", "8,11 11,8 14,11 11,14 8,11", "9,3 13,3 13,7");
         glyph(spells, "glamour", "2,4 7,5 7,11 5,13 2,10 2,4", "8,3 14,2 14,9 11,12 9,10", "3,7 5,8", "10,6 13,5");
         glyph(spells, "aegis", "2,3 8,4 14,3 13,9 11,12 8,14 4,11 2,7 2,3", "5,6 8,7 11,6 10,10 8,12 6,10 5,6");
+        glyph(spells, "mend", "2,6 4,4 6,4 8,6 10,4 12,4 14,6 14,8 8,14 2,8 2,6", "6,9 10,9", "8,7 8,11");
+        glyph(spells, "ground_into_glue", "1,11 5,9 8,10 12,8 15,10 12,13 6,14 1,12 1,11", "5,2 5,6 6,7 7,6 7,3", "10,3 10,6");
+        glyph(spells, "stop_moving", "3,6 6,3 10,3 13,6 13,10 10,13 6,13 3,10 3,6", "6,6 6,10", "10,6 10,10");
+        glyph(spells, "go_to_sleep", "8,2 5,5 5,8 7,11 10,12 13,11 11,14 7,14 3,12 2,8 3,5 5,3 8,2", "10,3 14,3 10,7 14,7");
+        for (String[] icon : new String[][] {{"stillness", "stop_moving"}, {"slumber", "go_to_sleep"}}) {
+            var image = javax.imageio.ImageIO.read(spells.resolve(icon[1] + ".png").toFile());
+            AssetGen.writePng(image, assets.resolve("mob_effect/" + icon[0] + ".png"));
+        }
+        var glue = new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB);
+        int[] blues = {0x395583, 0x406393, 0x4D7CA6, 0x679BC3, 0x9ACCDD};
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            double wave = Math.sin(x * Math.PI / 8 + Math.sin(y * Math.PI / 8) * 2);
+            double ripple = Math.cos(y * Math.PI / 4 + wave * 3);
+            int color = ripple > 0.92 && wave > 0 ? 4 : ripple > 0.7 ? 3 : ripple > 0.1 ? 2 : ripple > -0.65 ? 1 : 0;
+            glue.setRGB(x, y, blues[color]);
+        }
+        AssetGen.writePng(glue, assets.resolve("block/reality_glue.png"));
         for (String[] leaf : new String[][] {{"stone_leaf","transmute"},{"dream_leaf","dreambind"},{"mirror_leaf","glamour"}}) {
             BufferedImage leafIcon = new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB);
             Graphics2D g = leafIcon.createGraphics();

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:azalea_leaves",
+    "minecraft:blue_dye",
+    "minecraft:purple_dye"
+  ],
+  "result": {
+    "id": "scarlet:road_canopy",
+    "count": 1
+  }
+}

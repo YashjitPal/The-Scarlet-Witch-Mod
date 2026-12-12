@@ -63,7 +63,7 @@ public final class CastInput {
      */
     public static boolean claimsClick(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
-        if (player == null || !Magic.canCast(player) || !player.getMainHandItem().isEmpty()) {
+        if (player == null || !Magic.canCast(player) || !Magic.hasCastingHand(player)) {
             return false;
         }
         if (holding != null) {
@@ -83,6 +83,7 @@ public final class CastInput {
         }
         MagicState state = Magic.state(player);
         Spell spell = state.selectedSpell();
+        if (spell == Spell.WITCHES_ROAD && player.level().dimension() == com.yashjit.scarlet.magic.WiccanMagic.ROAD) return false;
         long now = player.level().getGameTime();
         if (spell.input() == Spell.Input.CHANNEL && holding != null) {
             return true;
@@ -164,7 +165,8 @@ public final class CastInput {
      * it can rise or land at any time, whatever spell they have chosen.
      */
     private static boolean canLevitate(LocalPlayer player) {
-        return Magic.canCast(player) && !player.isSpectator() && Mastery.rank(player) >= Spell.LEVITATION.rank();
+        return Magic.canCast(player) && com.yashjit.scarlet.magic.WiccanSpells.permits(player,Spell.LEVITATION)
+                && !player.isSpectator() && Mastery.rank(player) >= Spell.LEVITATION.rank();
     }
 
     private static void toggle(LocalPlayer player, Spell spell, MagicState state, long now) {

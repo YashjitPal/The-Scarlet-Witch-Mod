@@ -12,6 +12,12 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.yashjit.scarlet.Scarlet;
 import com.yashjit.scarlet.crown.CrownStyle;
+import com.yashjit.scarlet.player.WandaAppearance.Outfit;
+import com.yashjit.scarlet.player.WiccanOutfit;
+import com.yashjit.scarlet.client.costume.CostumeView;
+import com.yashjit.scarlet.client.hex.Outfits;
+import com.yashjit.scarlet.hex.Era;
+import org.jspecify.annotations.Nullable;
 import com.yashjit.scarlet.mixin.client.RenderTypeInvoker;
 import java.util.Optional;
 import net.minecraft.client.renderer.BindGroupLayouts;
@@ -142,17 +148,31 @@ public final class ScarletRenderTypes {
      * The costume over the skin. The tint's alpha is the transformation progress: texels whose reveal mask is above it
      * are discarded, so the costume rises from the feet as progress grows.
      */
-    public static RenderType costume(CrownStyle style, boolean slim, boolean ascended) {
+    public static RenderType costume(CostumeView view, boolean slim, boolean ascended, @Nullable Era billyEra) {
+        CrownStyle style = view.style();
+        Outfit wanda = view.wanda().outfit();
         String name = (ascended ? "wiccan_astral" : style.getSerializedName()) + (slim ? "_slim" : "");
-        return RenderTypes.entityCutoutDissolve(Scarlet.id("textures/entity/costume/" + name + ".png"), slim ? REVEAL_SLIM : REVEAL);
+        if (style == CrownStyle.WICCAN && !ascended && view.wiccan() != WiccanOutfit.CLASSIC)
+            name = "wiccan/" + view.wiccan().getSerializedName() + (slim ? "_slim" : "");
+        if (style == CrownStyle.WITCH && wanda != Outfit.SCARLET)
+            name = "wanda/" + wanda.getSerializedName() + (slim ? "_slim" : "");
+        Identifier texture = billyEra != null && style == CrownStyle.WICCAN && view.wiccan() == WiccanOutfit.CLASSIC && !ascended
+                ? Outfits.twinSuit("billy", billyEra, slim) : Scarlet.id("textures/entity/costume/" + name + ".png");
+        return RenderTypes.entityCutoutDissolve(texture, slim ? REVEAL_SLIM : REVEAL);
     }
 
-    public static RenderType cape(CrownStyle style) {
-        return RenderTypes.entityCutoutDissolve(Scarlet.id("textures/entity/costume/" + style.getSerializedName() + "_cape.png"), CAPE_REVEAL);
+    public static RenderType cape(CrownStyle style, Outfit outfit, WiccanOutfit wiccan) {
+        String name = style == CrownStyle.WITCH && outfit == Outfit.HALLOWEEN ? "wanda/halloween" : style.getSerializedName();
+        if (style == CrownStyle.WICCAN && wiccan != WiccanOutfit.CLASSIC) name = "wiccan/" + wiccan.getSerializedName();
+        return RenderTypes.entityCutoutDissolve(Scarlet.id("textures/entity/costume/" + name + "_cape.png"), CAPE_REVEAL);
     }
 
     public static RenderType demiurgeCape() {
         return RenderTypes.entityCutoutDissolve(Scarlet.id("textures/entity/costume/wiccan_astral_cape.png"), CAPE_REVEAL);
+    }
+
+    public static RenderType hexMantle(boolean slim) {
+        return RenderTypes.entityCutoutDissolve(Scarlet.id("textures/entity/costume/hex_mantle" + (slim ? "_slim" : "") + ".png"), slim ? REVEAL_SLIM : REVEAL);
     }
 
     /**

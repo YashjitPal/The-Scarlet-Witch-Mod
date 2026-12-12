@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:furnace",
+    "minecraft:iron_trapdoor",
+    "minecraft:quartz"
+  ],
+  "result": {
+    "id": "scarlet:coastal_oven",
+    "count": 1
+  }
+}

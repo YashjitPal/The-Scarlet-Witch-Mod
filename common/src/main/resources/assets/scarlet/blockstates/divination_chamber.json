@@ -1,0 +1,216 @@
+{
+  "variants": {
+    "part=deck": {
+      "model": "scarlet:block/divination_deck"
+    },
+    "part=space": {
+      "model": "scarlet:block/divination_space"
+    },
+    "part=queen": {
+      "model": "scarlet:block/divination_queen"
+    },
+    "part=pentacles": {
+      "model": "scarlet:block/divination_pentacles"
+    },
+    "part=knight": {
+      "model": "scarlet:block/divination_knight"
+    },
+    "part=priestess": {
+      "model": "scarlet:block/divination_priestess"
+    },
+    "part=swords": {
+      "model": "scarlet:block/divination_swords"
+    },
+    "part=tower": {
+      "model": "scarlet:block/divination_tower"
+    },
+    "part=reversed": {
+      "model": "scarlet:block/divination_reversed"
+    },
+    "part=death": {
+      "model": "scarlet:block/divination_death"
+    },
+    "part=reader": {
+      "model": "scarlet:block/divination_reader"
+    },
+    "part=visitor": {
+      "model": "scarlet:block/divination_visitor"
+    },
+    "part=blade": {
+      "model": "scarlet:block/divination_blade"
+    },
+    "part=embedded": {
+      "model": "scarlet:block/divination_embedded"
+    },
+    "part=memory": {
+      "model": "scarlet:block/divination_memory"
+    },
+    "part=maiden": {
+      "model": "scarlet:block/divination_maiden"
+    },
+    "part=open": {
+      "model": "scarlet:block/divination_open"
+    },
+    "part=maiden_head": {
+      "model": "scarlet:block/divination_maiden_head"
+    },
+    "part=open_head": {
+      "model": "scarlet:block/divination_open_head"
+    },
+    "part=shelf": {
+      "model": "scarlet:block/divination_shelf"
+    },
+    "part=shelf_open": {
+      "model": "scarlet:block/divination_shelf_open"
+    },
+    "part=shadow": {
+      "model": "scarlet:block/divination_shadow"
+    },
+    "part=mire": {
+      "model": "minecraft:block/mud"
+    },
+    "part=steel": {
+      "model": "scarlet:block/divination_steel"
+    },
+    "part=steel_edge": {
+      "model": "scarlet:block/divination_steel_edge"
+    },
+    "part=steel_joint": {
+      "model": "scarlet:block/divination_steel_joint"
+    },
+    "part=steel_corner": {
+      "model": "scarlet:block/divination_steel_corner"
+    },
+    "part=slate": {
+      "model": "scarlet:block/divination_slate"
+    },
+    "part=slate_edge": {
+      "model": "scarlet:block/divination_slate_edge"
+    },
+    "part=slate_joint": {
+      "model": "scarlet:block/divination_slate_joint"
+    },
+    "part=slate_corner": {
+      "model": "scarlet:block/divination_slate_corner"
+    },
+    "part=steel_lit": {
+      "model": "scarlet:block/divination_steel_lit"
+    },
+    "part=steel_lit_joint": {
+      "model": "scarlet:block/divination_steel_lit_joint"
+    },
+    "part=steel_fade": {
+      "model": "scarlet:block/divination_steel_fade"
+    },
+    "part=steel_fade_joint": {
+      "model": "scarlet:block/divination_steel_fade_joint"
+    },
+    "part=spent_0": {
+      "model": "scarlet:block/divination_spent_0"
+    },
+    "part=tube_0": {
+      "model": "scarlet:block/divination_tube_0"
+    },
+    "part=spent_1": {
+      "model": "scarlet:block/divination_spent_1"
+    },
+    "part=tube_1": {
+      "model": "scarlet:block/divination_tube_1"
+    },
+    "part=spent_2": {
+      "model": "scarlet:block/divination_spent_2"
+    },
+    "part=tube_2": {
+      "model": "scarlet:block/divination_tube_2"
+    },
+    "part=spent_3": {
+      "model": "scarlet:block/divination_spent_3"
+    },
+    "part=tube_3": {
+      "model": "scarlet:block/divination_tube_3"
+    },
+    "part=spent_4": {
+      "model": "scarlet:block/divination_spent_4"
+    },
+    "part=tube_4": {
+      "model": "scarlet:block/divination_tube_4"
+    },
+    "part=spent_5": {
+      "model": "scarlet:block/divination_spent_5"
+    },
+    "part=tube_5": {
+      "model": "scarlet:block/divination_tube_5"
+    },
+    "part=spent_6": {
+      "model": "scarlet:block/divination_spent_6"
+    },
+    "part=tube_6": {
+      "model": "scarlet:block/divination_tube_6"
+    },
+    "part=spent_7": {
+      "model": "scarlet:block/divination_spent_7"
+    },
+    "part=tube_7": {
+      "model": "scarlet:block/divination_tube_7"
+    },
+    "part=drawer": {
+      "model": "scarlet:block/divination_drawer"
+    },
+    "part=empty_tray": {
+      "model": "scarlet:block/divination_empty_tray"
+    },
+    "part=body_bag": {
+      "model": "scarlet:block/divination_body_bag"
+    },
+    "part=wrist_binding": {
+      "model": "scarlet:block/divination_wrist_binding"
+    },
+    "part=road_shoes": {
+      "model": "scarlet:block/divination_road_shoes"
+    },
+    "part=chalk": {
+      "model": "scarlet:block/divination_chalk"
+    },
+    "part=washbowl": {
+      "model": "scarlet:block/divination_washbowl"
+    },
+    "part=scrying_glass": {
+      "model": "scarlet:block/divination_scrying_glass"
+    },
+    "part=spirit_anchor": {
+      "model": "scarlet:block/divination_spirit_anchor"
+    },
+    "part=seed_locket": {
+      "model": "scarlet:block/divination_seed_locket"
+    },
+    "part=open_locket": {
+      "model": "scarlet:block/divination_open_locket"
+    },
+    "part=earth_bed": {
+      "model": "scarlet:block/divination_earth_bed"
+    },
+    "part=blossom": {
+      "model": "scarlet:block/divination_blossom"
+    },
+    "part=fissure": {
+      "model": "scarlet:block/divination_fissure"
+    },
+    "part=withered": {
+      "model": "scarlet:block/divination_withered"
+    },
+    "part=sealed_door": {
+      "model": "minecraft:block/dark_oak_door_bottom_left",
+      "y": 90
+    },
+    "part=sealed_door_top": {
+      "model": "minecraft:block/dark_oak_door_top_left",
+      "y": 90
+    },
+    "part=return_hatch": {
+      "model": "minecraft:block/iron_trapdoor_top"
+    },
+    "part=return_hatch_open": {
+      "model": "minecraft:block/iron_trapdoor_open"
+    }
+  }
+}

@@ -66,7 +66,8 @@ public final class HexPaint {
             BlockState.CODEC.listOf().fieldOf("palette").forGetter(Saved::palette),
             LONGS.fieldOf("positions").forGetter(Saved::positions),
             INTS.fieldOf("before").forGetter(Saved::before),
-            INTS.fieldOf("after").forGetter(Saved::after)
+            INTS.fieldOf("after").forGetter(Saved::after),
+            LONGS.optionalFieldOf("order", new long[0]).forGetter(Saved::order)
     ).apply(i, Saved::new)).xmap(Saved::blocks, Saved::of);
 
     public static final Codec<HexPaint> CODEC = BLOCKS_CODEC.xmap(HexPaint::new, paint -> paint.painted);
@@ -94,7 +95,7 @@ public final class HexPaint {
      * @param before what stood there before it was painted
      * @param after  what it was painted
      */
-    public record Painted(BlockState before, BlockState after) {
+    public record Painted(BlockState before, BlockState after, long order) {
     }
 
     // ---------------------------------------------------------------- painting
@@ -196,20 +197,36 @@ public final class HexPaint {
         if (!Terrain.isReady(level, pos) || !hex.contains(Vec3.atCenterOf(pos)) || !level.mayInteract(player, pos)) {
             return false;
         }
+        HexData data = HexData.of(level);
+        long key = pos.asLong();
+        Painted pending = data.pendingPaint().remove(key);
+        if (pending != null) {
+            putBack(level, pos, pending);
+            data.setDirty();
+        }
         BlockState current = level.getBlockState(pos);
         BlockState next = shaped(ink, current);
         if (next == current) {
             return false;
         }
-        long key = pos.asLong();
-        Painted was = hex.paint.painted.get(key);
-        // painted over again, it still remembers what it first was; changed by hand since, it is what it is now
-        BlockState before = was != null && was.after().getBlock() == current.getBlock() ? was.before() : current;
+        var layers = layers(data, key);
+        BlockState before = current;
+        long order = 1;
+        if (!layers.isEmpty()) {
+            var top = layers.getLast();
+            var visible = top.get(key);
+            if (visible.after().getBlock() != current.getBlock()) {
+                for (var layer : layers) layer.remove(key);
+            } else {
+                order = visible.order() + 1;
+                if (top == hex.paint.painted) before = visible.before();
+                splice(layers, key, hex.paint.painted);
+                hex.paint.painted.remove(key);
+            }
+        }
         HexTape.offTape(() -> level.setBlock(pos, next, QUIET));
-        if (next == before) {
-            hex.paint.painted.remove(key);
-        } else {
-            hex.paint.painted.put(key, new Painted(before, next));
+        if (next != before) {
+            hex.paint.painted.put(key, new Painted(before, next, order));
         }
         return true;
     }
@@ -274,10 +291,12 @@ public final class HexPaint {
             if (HexShape.contains(hex.center, wall, Vec3.atCenterOf(pos))) {
                 continue;
             }
-            // the iterator's entry is reused once removed
+            boolean visible = splice(layers(data, key), key, paint.painted);
             iterator.remove();
             any = true;
-            if (!Terrain.isReady(level, pos)) {
+            if (!visible) {
+                continue;
+            } else if (!Terrain.isReady(level, pos)) {
                 data.pendingPaint().put(key, painted);
             } else if (putBack(level, pos, painted)) {
                 back.add(pos.getX());
@@ -302,6 +321,10 @@ public final class HexPaint {
         while (iterator.hasNext()) {
             Long2ObjectMap.Entry<Painted> entry = iterator.next();
             BlockPos pos = BlockPos.of(entry.getLongKey());
+            if (!splice(layers(data, entry.getLongKey()), entry.getLongKey(), hex.paint.painted)) {
+                iterator.remove();
+                continue;
+            }
             if (Terrain.isReady(level, pos)) {
                 putBack(level, pos, entry.getValue());
             } else {
@@ -356,13 +379,61 @@ public final class HexPaint {
     public static @Nullable Painted at(ServerLevel level, BlockPos pos) {
         HexData data = HexData.of(level);
         long key = pos.asLong();
+        return combined(layers(data, key), key);
+    }
+
+    private static List<Long2ObjectOpenHashMap<Painted>> layers(HexData data, long key) {
+        List<Long2ObjectOpenHashMap<Painted>> layers = List.of();
         for (Hex hex : data.all()) {
-            Painted entry = hex.paint.painted.get(key);
-            if (entry != null) {
-                return entry;
+            if (hex.paint.painted.containsKey(key)) {
+                if (layers.isEmpty()) layers = new ArrayList<>(2);
+                layers.add(hex.paint.painted);
             }
         }
-        return data.pendingPaint().get(key);
+        if (data.pendingPaint().containsKey(key)) {
+            if (layers.isEmpty()) return List.of(data.pendingPaint());
+            layers.add(data.pendingPaint());
+        }
+        if (layers.size() < 2) return layers;
+        layers.sort(java.util.Comparator.comparingLong(map -> map.get(key).order()));
+        // Older saves have no ordering field. Match their recorded before/after states from the top down.
+        for (int i = layers.size() - 1; i > 0; i--) {
+            if (layers.get(i).get(key).order() != 0) continue;
+            for (int j = 0; j <= i; j++) {
+                var candidate = layers.get(j).get(key);
+                boolean covered = false;
+                for (int k = 0; k <= i; k++) {
+                    if (j != k && layers.get(k).get(key).before() == candidate.after()) covered = true;
+                }
+                if (!covered) {
+                    layers.add(i, layers.remove(j));
+                    break;
+                }
+            }
+        }
+        return layers;
+    }
+
+    private static @Nullable Painted combined(List<Long2ObjectOpenHashMap<Painted>> layers, long key) {
+        if (layers.isEmpty()) return null;
+        var top = layers.getLast().get(key);
+        if (layers.size() == 1) return top;
+        return new Painted(layers.getFirst().get(key).before(), top.after(), top.order());
+    }
+
+    private static boolean splice(List<Long2ObjectOpenHashMap<Painted>> layers, long key, Long2ObjectOpenHashMap<Painted> owner) {
+        for (int i = 0; i + 1 < layers.size(); i++) {
+            if (layers.get(i) == owner) {
+                var above = layers.get(i + 1);
+                Painted next = above.get(key);
+                Painted removed = owner.get(key);
+                if (next.before().getBlock() == removed.after().getBlock()) {
+                    above.put(key, new Painted(removed.before(), next.after(), next.order()));
+                }
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -390,15 +461,10 @@ public final class HexPaint {
     private static @Nullable Painted take(ServerLevel level, BlockPos pos) {
         HexData data = HexData.of(level);
         long key = pos.asLong();
-        for (Hex hex : data.all()) {
-            Painted entry = hex.paint.painted.remove(key);
-            if (entry != null) {
-                data.setDirty();
-                return entry;
-            }
-        }
-        Painted entry = data.pendingPaint().remove(key);
+        var layers = layers(data, key);
+        Painted entry = combined(layers, key);
         if (entry != null) {
+            for (var layer : layers) layer.remove(key);
             data.setDirty();
         }
         return entry;
@@ -408,7 +474,7 @@ public final class HexPaint {
      * Painted blocks as saved: a palette of the blocks used, and for each position the palette index of what it was
      * and of what it was painted.
      */
-    private record Saved(List<BlockState> palette, long[] positions, int[] before, int[] after) {
+    private record Saved(List<BlockState> palette, long[] positions, int[] before, int[] after, long[] order) {
 
         static Saved of(Long2ObjectOpenHashMap<Painted> blocks) {
             List<BlockState> palette = new ArrayList<>();
@@ -416,6 +482,7 @@ public final class HexPaint {
             long[] positions = new long[blocks.size()];
             int[] before = new int[blocks.size()];
             int[] after = new int[blocks.size()];
+            long[] order = new long[blocks.size()];
             int k = 0;
             for (Long2ObjectMap.Entry<Painted> entry : blocks.long2ObjectEntrySet()) {
                 positions[k] = entry.getLongKey();
@@ -427,9 +494,10 @@ public final class HexPaint {
                     palette.add(state);
                     return palette.size() - 1;
                 });
+                order[k] = entry.getValue().order();
                 k++;
             }
-            return new Saved(palette, positions, before, after);
+            return new Saved(palette, positions, before, after, order);
         }
 
         Long2ObjectOpenHashMap<Painted> blocks() {
@@ -437,7 +505,7 @@ public final class HexPaint {
             int count = Math.min(positions.length, Math.min(before.length, after.length));
             for (int k = 0; k < count; k++) {
                 if (before[k] >= 0 && before[k] < palette.size() && after[k] >= 0 && after[k] < palette.size()) {
-                    blocks.put(positions[k], new Painted(palette.get(before[k]), palette.get(after[k])));
+                    blocks.put(positions[k], new Painted(palette.get(before[k]), palette.get(after[k]), k < order.length ? order[k] : 0));
                 }
             }
             return blocks;

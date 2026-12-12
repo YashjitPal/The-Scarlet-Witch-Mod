@@ -2,9 +2,12 @@ package com.yashjit.scarlet.darkhold;
 
 import com.yashjit.scarlet.ScarletPalette;
 import com.yashjit.scarlet.config.ScarletServerConfig;
+import com.yashjit.scarlet.crown.CrownItem;
+import com.yashjit.scarlet.crown.CrownStyle;
 import com.yashjit.scarlet.platform.Services;
 import com.yashjit.scarlet.registry.ScarletItems;
 import com.yashjit.scarlet.registry.ScarletSounds;
+import com.yashjit.scarlet.world.MountWundagore;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -43,6 +46,14 @@ public final class Darkhold {
         return Services.PLAYER_DATA.corruption(player).at(now);
     }
 
+    public static boolean awakened(Player player) {
+        return CrownItem.wornStyle(player) == CrownStyle.WITCH && Services.PLAYER_DATA.corruption(player).wundagore();
+    }
+
+    public static boolean grantsSpells(Player player) {
+        return awakened(player) || carries(player);
+    }
+
     /**
      * Corrupts someone a little more.
      */
@@ -76,6 +87,14 @@ public final class Darkhold {
      * The toll a deep corruption takes, each tick.
      */
     public static void tick(ServerPlayer player) {
+        if (player.tickCount % 10 == 0 && !player.isSpectator() && player.isAlive()
+                && CrownItem.wornStyle(player) == CrownStyle.WITCH && !Services.PLAYER_DATA.corruption(player).wundagore()
+                && player.level().getBiome(player.blockPosition()).is(MountWundagore.BIOME)) {
+            var knowledge = Services.PLAYER_DATA.corruption(player).withWundagore();
+            Services.PLAYER_DATA.setCorruption(player, knowledge.raised(PAGE, player.level().getGameTime()));
+            player.sendSystemMessage(Component.translatable("darkhold.scarlet.wundagore").withColor(ScarletPalette.SICKLY));
+            player.level().playSound(null, player.blockPosition(), ScarletSounds.DARKHOLD_WHISPER.get(), SoundSource.PLAYERS, 1.0F, 0.75F);
+        }
         if (!ScarletServerConfig.get().corruptionSideEffects || player.isSpectator()) {
             return;
         }

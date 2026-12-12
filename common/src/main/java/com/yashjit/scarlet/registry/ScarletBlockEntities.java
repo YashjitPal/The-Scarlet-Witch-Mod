@@ -23,6 +23,9 @@ public final class ScarletBlockEntities {
 
     private ScarletBlockEntities() {
     }
+    public static final Supplier<BlockEntityType<com.yashjit.scarlet.decor.EngineBearing.Bearing>> ENGINE_BEARING = Services.REGISTRY.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, "engine_bearing", () -> new BlockEntityType<>(
+                    com.yashjit.scarlet.decor.EngineBearing.Bearing::new,Set.of(ScarletBlocks.ENGINE_BEARING.get())));
 
     public static void bootstrap() {
     }

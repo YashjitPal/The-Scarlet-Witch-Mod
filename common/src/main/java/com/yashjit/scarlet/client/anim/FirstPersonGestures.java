@@ -5,6 +5,7 @@ import com.yashjit.scarlet.client.fx.ShieldFx;
 import com.yashjit.scarlet.client.costume.SpeedLook;
 import com.yashjit.scarlet.client.fx.ShockwaveFx;
 import com.yashjit.scarlet.crown.CrownItem;
+import com.yashjit.scarlet.magic.Magic;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -163,6 +164,23 @@ public final class FirstPersonGestures {
             arm.zRot += side * READ_Z * read;
         }
         float extension = extension(right ? HumanoidArm.RIGHT : HumanoidArm.LEFT);
+        LocalPlayer caster = Minecraft.getInstance().player;
+        if (caster != null) {
+            double time = now();
+            float gesture = SpellMotion.pulse(com.yashjit.scarlet.magic.Magic.state(caster), time);
+            switch (SpellMotion.of(caster, time)) {
+                case DEAL -> { arm.xRot -= gesture * 0.35F; arm.yRot += side*gesture*(right?0.52F:0.19F); }
+                case POUR -> { arm.xRot -= gesture * (right?0.28F:0.55F); arm.zRot -= side*gesture*0.53F; }
+                case STRUM -> { arm.zRot += side*gesture*0.49F; arm.yRot -= side*gesture*0.32F; }
+                case TRACE -> {
+                    arm.xRot -= gesture * (0.42F + 0.17F * Mth.sin((float) (time % 24000) * 0.38F));
+                    arm.yRot += side * gesture * (right ? 0.32F : 0.13F);
+                }
+                case INVOKE -> { arm.xRot -= gesture * 0.72F; arm.zRot += side * gesture * 0.34F; }
+                case SHELTER -> { arm.xRot -= gesture * 0.36F; arm.zRot -= side * gesture * 0.46F; }
+                default -> {}
+            }
+        }
         if (extension == 0.0F) {
             return;
         }
@@ -187,7 +205,8 @@ public final class FirstPersonGestures {
         }
         boolean wanted = debugSwing != null || shield() > 0.02F || hold() > 0.02F || tear() > 0.02F || gather() > 0.02F || fling() > 0.02F
                 || raise() > 0.02F || read() > 0.02F
-                || offHandEmpty && CrownItem.hasScarletMagic(player) && CastGestures.sinceLastStrike(player, now()) < OFF_HAND_LINGER;
+                || CrownItem.isWearingCrown(player) && com.yashjit.scarlet.client.magic.MagicVisuals.casting(player, (float) (now() - player.level().getGameTime())) > 0.05F
+                || offHandEmpty && Magic.canCast(player) && CastGestures.sinceLastStrike(player, now()) < OFF_HAND_LINGER;
         offHandPresence = Ease.damp(offHandPresence, wanted ? 1.0F : 0.0F, wanted ? 10.0F : 4.0F, seconds);
         if (!offHandEmpty || offHandPresence < 0.01F) {
             return;

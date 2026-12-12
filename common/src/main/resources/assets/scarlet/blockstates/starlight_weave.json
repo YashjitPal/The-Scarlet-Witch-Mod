@@ -1,1 +1,8 @@
-{"variants":{"":{"model":"scarlet:block/starlight_weave"}}}
+{
+  "variants": {
+    "stage=0": {"model":"scarlet:block/weave_seed"},
+    "stage=1": {"model":"scarlet:block/weave_frame"},
+    "stage=2": {"model":"scarlet:block/weave_panels"},
+    "stage=3": {"model":"scarlet:block/starlight_weave"}
+  }
+}

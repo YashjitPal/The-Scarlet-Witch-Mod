@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:cyan_dye",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "scarlet:engine_jacket",
+    "count": 1
+  }
+}

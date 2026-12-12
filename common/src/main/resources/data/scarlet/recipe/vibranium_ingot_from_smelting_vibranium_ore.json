@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "group": "vibranium_ingot",
+  "ingredient": "scarlet:vibranium_ore",
+  "cookingtime": 200,
+  "experience": 1,
+  "result": {
+    "id": "scarlet:vibranium_ingot"
+  }
+}

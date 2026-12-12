@@ -1,0 +1,147 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "afghan": "scarlet:block/spirit/afghan",
+    "plaid": "scarlet:block/spirit/plaid",
+    "teen_face": "scarlet:block/spirit/teen_face",
+    "teen_hair": "scarlet:block/spirit/teen_hair",
+    "teen_skin": "scarlet:block/spirit/teen_skin",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        1.3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plaid"
+        },
+        "east": {
+          "texture": "#plaid"
+        },
+        "south": {
+          "texture": "#plaid"
+        },
+        "west": {
+          "texture": "#plaid"
+        },
+        "up": {
+          "texture": "#plaid"
+        },
+        "down": {
+          "texture": "#plaid"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        1.3,
+        0
+      ],
+      "to": [
+        11,
+        5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#teen_hair"
+        },
+        "east": {
+          "texture": "#teen_hair"
+        },
+        "south": {
+          "texture": "#teen_hair"
+        },
+        "west": {
+          "texture": "#teen_hair"
+        },
+        "up": {
+          "texture": "#teen_face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#teen_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1.3,
+        6
+      ],
+      "to": [
+        13,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#afghan"
+        },
+        "east": {
+          "texture": "#afghan"
+        },
+        "south": {
+          "texture": "#afghan"
+        },
+        "west": {
+          "texture": "#afghan"
+        },
+        "up": {
+          "texture": "#afghan"
+        },
+        "down": {
+          "texture": "#afghan"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        3.9,
+        7
+      ],
+      "to": [
+        12,
+        4.7,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#teen_skin"
+        },
+        "east": {
+          "texture": "#teen_skin"
+        },
+        "south": {
+          "texture": "#teen_skin"
+        },
+        "west": {
+          "texture": "#teen_skin"
+        },
+        "up": {
+          "texture": "#teen_skin"
+        },
+        "down": {
+          "texture": "#teen_skin"
+        }
+      }
+    }
+  ]
+}

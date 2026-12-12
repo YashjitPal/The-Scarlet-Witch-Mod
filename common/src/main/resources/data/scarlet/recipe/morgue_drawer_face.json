@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "scarlet:riveted_steel_panel",
+    "minecraft:iron_trapdoor"
+  ],
+  "result": {
+    "id": "scarlet:morgue_drawer_face",
+    "count": 1
+  }
+}

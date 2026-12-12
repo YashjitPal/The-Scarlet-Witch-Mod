@@ -2,9 +2,8 @@ package com.yashjit.scarlet.client.anim;
 
 import com.yashjit.scarlet.magic.Magic;
 import com.yashjit.scarlet.magic.MagicState;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.client.multiplayer.ClientLevel;
+import com.google.common.collect.MapMaker;
+import java.util.Map;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 
@@ -27,7 +26,7 @@ public final class CastGestures {
      */
     private static final float RELEASE = WIND_UP + (STRIKE_END - WIND_UP) * 0.55F;
 
-    private static final Int2ObjectMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
+    private static final Map<Player, Track> TRACKS = new MapMaker().weakKeys().makeMap();
 
     private CastGestures() {
     }
@@ -37,9 +36,21 @@ public final class CastGestures {
      */
     public static void predict(Player player, HumanoidArm arm, double now) {
         Track track = track(player);
-        track.start(arm, now);
+        track.start(arm, now, -1);
         track.predictedAt = now;
         track.predictedArm = arm;
+    }
+
+    public static void visionBlast(Player player, HumanoidArm arm, double now, int color) {
+        track(player).start(arm, now, color & 0xFFFFFF);
+    }
+
+    /** RGB of the blast this hand just fired, or -1 outside its throwing gesture. */
+    public static int visionBlastColor(Player player, HumanoidArm arm, double now) {
+        Track track = track(player);
+        boolean right = arm == HumanoidArm.RIGHT;
+        double age = now - (right ? track.rightStart : track.leftStart);
+        return age >= 0 && age < RECOVER_END ? (right ? track.rightColor : track.leftColor) : -1;
     }
 
     /**
@@ -78,15 +89,8 @@ public final class CastGestures {
         return now - Math.max(track.rightStart, track.leftStart);
     }
 
-    /**
-     * Drops players that are gone, so the table only holds what is on screen.
-     */
-    public static void prune(ClientLevel level) {
-        TRACKS.int2ObjectEntrySet().removeIf(entry -> level.getEntity(entry.getIntKey()) == null);
-    }
-
     private static Track track(Player player) {
-        Track track = TRACKS.computeIfAbsent(player.getId(), id -> new Track());
+        Track track = TRACKS.computeIfAbsent(player, ignored -> new Track());
         MagicState state = Magic.state(player);
         if (track.seenCount == Integer.MIN_VALUE) {
             // first sight of this player: their past casts are not replayed
@@ -95,7 +99,7 @@ public final class CastGestures {
             HumanoidArm arm = Magic.castArm(player, state.castCount() - 1);
             boolean alreadyPredicted = arm == track.predictedArm && Math.abs(track.predictedAt - state.lastCastAt()) <= 4.0;
             if (!alreadyPredicted) {
-                track.start(arm, state.lastCastAt());
+                track.start(arm, state.lastCastAt(), -1);
             }
             track.seenCount = state.castCount();
             track.predictedArm = null;
@@ -127,17 +131,21 @@ public final class CastGestures {
         double leftStart = -1.0E9;
         float rightFrom;
         float leftFrom;
+        int rightColor = -1;
+        int leftColor = -1;
         int seenCount = Integer.MIN_VALUE;
         double predictedAt = -1.0E9;
         HumanoidArm predictedArm;
 
-        void start(HumanoidArm arm, double at) {
+        void start(HumanoidArm arm, double at, int color) {
             if (arm == HumanoidArm.RIGHT) {
                 rightFrom = strike(rightStart, rightFrom, at);
                 rightStart = at;
+                rightColor = color;
             } else {
                 leftFrom = strike(leftStart, leftFrom, at);
                 leftStart = at;
+                leftColor = color;
             }
         }
     }

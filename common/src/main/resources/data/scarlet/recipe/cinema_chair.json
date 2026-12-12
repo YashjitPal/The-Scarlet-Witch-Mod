@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dark_oak_stairs",
+    "minecraft:red_wool",
+    "minecraft:black_carpet"
+  ],
+  "result": {
+    "id": "scarlet:cinema_chair",
+    "count": 1
+  }
+}

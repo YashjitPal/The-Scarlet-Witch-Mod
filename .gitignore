@@ -24,6 +24,7 @@ bin
 # game run directories
 run
 runs
+logs
 
 # asset tool environments
 tools/.venv

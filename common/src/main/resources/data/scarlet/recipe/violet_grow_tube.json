@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "nnn",
+    "aGa"
+  ],
+  "key": {
+    "n": "minecraft:iron_nugget",
+    "a": "minecraft:amethyst_shard",
+    "G": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "scarlet:violet_grow_tube",
+    "count": 2
+  }
+}

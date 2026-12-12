@@ -1,0 +1,475 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cloth": "scarlet:block/decor/fabric_cream",
+    "dark": "scarlet:block/decor/black_ash",
+    "possessed_fabric": "scarlet:block/spirit/possessed_fabric",
+    "possessed_face": "scarlet:block/spirit/possessed_face",
+    "possessed_hair": "scarlet:block/spirit/possessed_hair",
+    "possessed_shirt": "scarlet:block/spirit/possessed_shirt",
+    "possessed_skin": "scarlet:block/spirit/possessed_skin",
+    "particle": "scarlet:block/decor/walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        19,
+        4
+      ],
+      "to": [
+        12,
+        27,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#possessed_skin"
+        },
+        "south": {
+          "texture": "#possessed_skin"
+        },
+        "west": {
+          "texture": "#possessed_skin"
+        },
+        "up": {
+          "texture": "#possessed_skin"
+        },
+        "down": {
+          "texture": "#possessed_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        3.7,
+        26,
+        4
+      ],
+      "to": [
+        12.3,
+        28,
+        12.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_hair"
+        },
+        "east": {
+          "texture": "#possessed_hair"
+        },
+        "south": {
+          "texture": "#possessed_hair"
+        },
+        "west": {
+          "texture": "#possessed_hair"
+        },
+        "up": {
+          "texture": "#possessed_hair"
+        },
+        "down": {
+          "texture": "#possessed_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        17,
+        10
+      ],
+      "to": [
+        12,
+        26,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_hair"
+        },
+        "east": {
+          "texture": "#possessed_hair"
+        },
+        "south": {
+          "texture": "#possessed_hair"
+        },
+        "west": {
+          "texture": "#possessed_hair"
+        },
+        "up": {
+          "texture": "#possessed_hair"
+        },
+        "down": {
+          "texture": "#possessed_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        9,
+        5.5
+      ],
+      "to": [
+        12,
+        19,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_shirt",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#possessed_fabric"
+        },
+        "south": {
+          "texture": "#possessed_fabric"
+        },
+        "west": {
+          "texture": "#possessed_fabric"
+        },
+        "up": {
+          "texture": "#possessed_fabric"
+        },
+        "down": {
+          "texture": "#possessed_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        12,
+        6
+      ],
+      "to": [
+        4.4,
+        18.6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_fabric"
+        },
+        "east": {
+          "texture": "#possessed_fabric"
+        },
+        "south": {
+          "texture": "#possessed_fabric"
+        },
+        "west": {
+          "texture": "#possessed_fabric"
+        },
+        "up": {
+          "texture": "#possessed_fabric"
+        },
+        "down": {
+          "texture": "#possessed_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        5.5
+      ],
+      "to": [
+        4.4,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_skin"
+        },
+        "east": {
+          "texture": "#possessed_skin"
+        },
+        "south": {
+          "texture": "#possessed_skin"
+        },
+        "west": {
+          "texture": "#possessed_skin"
+        },
+        "up": {
+          "texture": "#possessed_skin"
+        },
+        "down": {
+          "texture": "#possessed_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        12,
+        6
+      ],
+      "to": [
+        14.4,
+        18.6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_fabric"
+        },
+        "east": {
+          "texture": "#possessed_fabric"
+        },
+        "south": {
+          "texture": "#possessed_fabric"
+        },
+        "west": {
+          "texture": "#possessed_fabric"
+        },
+        "up": {
+          "texture": "#possessed_fabric"
+        },
+        "down": {
+          "texture": "#possessed_fabric"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        9,
+        5.5
+      ],
+      "to": [
+        14.4,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_skin"
+        },
+        "east": {
+          "texture": "#possessed_skin"
+        },
+        "south": {
+          "texture": "#possessed_skin"
+        },
+        "west": {
+          "texture": "#possessed_skin"
+        },
+        "up": {
+          "texture": "#possessed_skin"
+        },
+        "down": {
+          "texture": "#possessed_skin"
+        }
+      }
+    },
+    {
+      "from": [
+        4.4,
+        3,
+        6
+      ],
+      "to": [
+        7.6000000000000005,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        4.4,
+        0,
+        5
+      ],
+      "to": [
+        7.800000000000001,
+        3,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth"
+        },
+        "east": {
+          "texture": "#cloth"
+        },
+        "south": {
+          "texture": "#cloth"
+        },
+        "west": {
+          "texture": "#cloth"
+        },
+        "up": {
+          "texture": "#cloth"
+        },
+        "down": {
+          "texture": "#cloth"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        3,
+        6
+      ],
+      "to": [
+        11.7,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        0,
+        5
+      ],
+      "to": [
+        11.9,
+        3,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth"
+        },
+        "east": {
+          "texture": "#cloth"
+        },
+        "south": {
+          "texture": "#cloth"
+        },
+        "west": {
+          "texture": "#cloth"
+        },
+        "up": {
+          "texture": "#cloth"
+        },
+        "down": {
+          "texture": "#cloth"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        15,
+        7
+      ],
+      "to": [
+        5.0,
+        26,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_hair"
+        },
+        "east": {
+          "texture": "#possessed_hair"
+        },
+        "south": {
+          "texture": "#possessed_hair"
+        },
+        "west": {
+          "texture": "#possessed_hair"
+        },
+        "up": {
+          "texture": "#possessed_hair"
+        },
+        "down": {
+          "texture": "#possessed_hair"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        15,
+        7
+      ],
+      "to": [
+        12.5,
+        26,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#possessed_hair"
+        },
+        "east": {
+          "texture": "#possessed_hair"
+        },
+        "south": {
+          "texture": "#possessed_hair"
+        },
+        "west": {
+          "texture": "#possessed_hair"
+        },
+        "up": {
+          "texture": "#possessed_hair"
+        },
+        "down": {
+          "texture": "#possessed_hair"
+        }
+      }
+    }
+  ]
+}

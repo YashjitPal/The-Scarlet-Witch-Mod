@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "n n",
+    " P "
+  ],
+  "key": {
+    "n": "minecraft:iron_nugget",
+    "P": "scarlet:riveted_steel_panel"
+  },
+  "result": {
+    "id": "scarlet:examination_tray",
+    "count": 1
+  }
+}

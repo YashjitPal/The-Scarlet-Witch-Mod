@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:acacia_slab",
+    "minecraft:acacia_fence",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "scarlet:studio_cocktail_table",
+    "count": 1
+  }
+}

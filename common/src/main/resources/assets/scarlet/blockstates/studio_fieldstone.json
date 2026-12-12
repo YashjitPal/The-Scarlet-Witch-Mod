@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "scarlet:block/studio_fieldstone0"
+      },
+      {
+        "model": "scarlet:block/studio_fieldstone1"
+      },
+      {
+        "model": "scarlet:block/studio_fieldstone2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"scarlet:block/tower_banister","y":0},"facing=east":{"model":"scarlet:block/tower_banister","y":90},"facing=south":{"model":"scarlet:block/tower_banister","y":180},"facing=west":{"model":"scarlet:block/tower_banister","y":270}}}

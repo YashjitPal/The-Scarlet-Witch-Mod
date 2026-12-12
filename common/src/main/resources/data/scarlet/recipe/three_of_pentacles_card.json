@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gold_nugget",
+    "minecraft:emerald"
+  ],
+  "result": {
+    "id": "scarlet:three_of_pentacles_card",
+    "count": 1
+  }
+}

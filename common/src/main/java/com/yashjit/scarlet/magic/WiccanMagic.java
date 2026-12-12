@@ -33,13 +33,12 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class WiccanMagic {
-    static final ResourceKey<Level> ROAD = ResourceKey.create(Registries.DIMENSION, Scarlet.id("witches_road"));
+    public static final ResourceKey<Level> ROAD = ResourceKey.create(Registries.DIMENSION, Scarlet.id("witches_road"));
     private record Domain(GlobalPos center, long until) {}
     private static final Map<ServerPlayer, Domain> DOMAINS = new WeakHashMap<>();
     private static final Map<ServerPlayer, Long> FATE = new WeakHashMap<>();
@@ -49,7 +48,6 @@ public final class WiccanMagic {
     static boolean cast(ServerPlayer p, Spell spell, long now) {
         boolean divine = WiccanSpells.ascended(p);
         switch (spell) {
-            case STARFIRE -> ray(p, divine ? 38 : 26, divine ? 10 : 5 + Mastery.rank(p) * 0.22F, false);
             case WEAVE -> {
                 Vec3 forward = Vec3.directionFromRotation(0, p.getYRot());
                 BlockPos pos = BlockPos.containing(p.position().add(forward.scale(2.5))).below();
@@ -125,6 +123,9 @@ public final class WiccanMagic {
                 } else if (!travel(p, point)) return tip(p, "unsafe");
             }
             case DREAMBIND -> { if (!DreamCircle.invite(p, now)) return false; }
+            case MEND, GROUND_INTO_GLUE, STOP_MOVING, GO_TO_SLEEP -> {
+                if (!Incantations.cast(p, spell)) return false;
+            }
             case DEMIURGE -> event(p, MagicEventPayload.PENTACLE, p.position());
             case FATE -> {
                 FATE.put(p, now + 120);
@@ -136,45 +137,27 @@ public final class WiccanMagic {
                 event(p, MagicEventPayload.DOMAIN, p.position());
             }
             case WITCHES_ROAD -> {
-                if (p.level().dimension() == ROAD) return leaveRoad(p);
-                ServerLevel road = p.level().getServer().getLevel(ROAD);
-                if (road == null) return tip(p, "road_missing");
-                GlobalPos origin = GlobalPos.of(p.level().dimension(), p.blockPosition());
-                if (!enterRoad(p, road)) return tip(p, "unsafe");
-                Services.PLAYER_DATA.setDreamwalk(p, Services.PLAYER_DATA.dreamwalk(p).withRoadOrigin(java.util.Optional.of(origin)));
-                tip(p, "road");
+                if (p.level().dimension() == ROAD) return false;
+                if (WitchesRoad.contains(p)) return p.isShiftKeyDown() && leaveRoad(p);
+                if (!RoadHatch.cast(p)) return false;
             }
             default -> { return false; }
         }
-        if (spell != Spell.STARFIRE) p.level().playSound(null, p.blockPosition(), ScarletSounds.DARKHOLD_WHISPER.get(), SoundSource.PLAYERS, 0.38F, 1.65F);
+        p.level().playSound(null, p.blockPosition(), ScarletSounds.DARKHOLD_WHISPER.get(), SoundSource.PLAYERS, 0.38F, 1.65F);
         return true;
     }
 
-    private static boolean enterRoad(ServerPlayer p, ServerLevel road) {
-        // Sample inside one chunk; a never-visited dimension has no loaded heightmap yet.
-        road.getChunk(0, 0);
-        for (int x : new int[]{8,4,12,2,14}) for (int z : new int[]{8,4,12,2,14}) {
-            BlockPos at = road.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x,0,z));
-            if (travel(p, GlobalPos.of(ROAD,at))) return true;
-        }
-        BlockPos deck = road.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(8,0,8)).above();
-        if (!road.getWorldBorder().isWithinBounds(deck) || !road.isInWorldBounds(deck.above(2))) return false;
-        for (int x=-2; x<=2; x++) for (int z=-2; z<=2; z++) {
-            BlockPos tile = deck.offset(x,0,z);
-            if (road.isEmptyBlock(tile)) road.setBlock(tile, (Math.abs(x)+Math.abs(z)==3 ? Blocks.AMETHYST_BLOCK
-                    : Blocks.POLISHED_DEEPSLATE).defaultBlockState(), Block.UPDATE_ALL);
-        }
-        return travel(p, GlobalPos.of(ROAD,deck.above()));
-    }
-
     public static boolean leaveRoad(ServerPlayer p) {
-        if (p.level().dimension() != ROAD) return tip(p, "not_road");
+        if (p.level().dimension() != ROAD && !WitchesRoad.contains(p)) return tip(p, "not_road");
         var server = p.level().getServer();
         var memory = Services.PLAYER_DATA.dreamwalk(p);
         var origin = memory.roadOrigin().orElse(null);
         var spawn = server.getRespawnData();
+        var followers=com.yashjit.scarlet.entity.WanderingWitch.travelingWith(p,p.blockPosition());
         if ((origin == null || !travel(p, origin)) && !travel(p, GlobalPos.of(spawn.dimension(), spawn.pos()))) return tip(p, "unsafe");
         Services.PLAYER_DATA.setDreamwalk(p, Services.PLAYER_DATA.dreamwalk(p).withRoadOrigin(java.util.Optional.empty()));
+        RoadHatch.returned(p);
+        for (var witch:followers) witch.moveBeside(p.level(),p.blockPosition(),at->true);
         return true;
     }
 
@@ -191,7 +174,9 @@ public final class WiccanMagic {
                     || !level.noCollision(p, p.getBoundingBox().move(to.subtract(p.position())))) continue;
             event(p, MagicEventPayload.GATE, p.position());
             p.stopRiding();
-            p.teleportTo(level, to.x, to.y, to.z, Set.of(), p.getYRot(), p.getXRot(), true);
+            var arrival = new net.minecraft.world.entity.PositionMoveRotation(to,Vec3.ZERO,p.getYRot(),p.getXRot());
+            if (!RoadPortal.transfer(p,level,arrival,false,
+                    ()->p.teleportTo(level,to.x,to.y,to.z,Set.of(),arrival.yRot(),arrival.xRot(),true))) return false;
             p.resetFallDistance();
             event(p, MagicEventPayload.GATE, p.position());
             return true;
@@ -199,15 +184,15 @@ public final class WiccanMagic {
         return false;
     }
 
-    private static boolean canEdit(ServerPlayer p, BlockPos at) {
+    static boolean canEdit(ServerPlayer p, BlockPos at) {
         return p.mayBuild() && p.level().isInWorldBounds(at) && p.level().getWorldBorder().isWithinBounds(at)
                 && p.level().mayInteract(p, at) && !p.blockActionRestricted(p.level(), at, p.gameMode.getGameModeForPlayer());
     }
 
     private static boolean weave(ServerPlayer p, BlockPos at, int life) {
         if (!canEdit(p, at) || !p.level().isEmptyBlock(at) || !p.level().getEntities(null, new AABB(at)).isEmpty()
-                || !p.level().setBlock(at, WeaveBlock.BLOCK.get().defaultBlockState(), Block.UPDATE_ALL)) return false;
-        p.level().scheduleTick(at, WeaveBlock.BLOCK.get(), life);
+                || !p.level().setBlock(at, WeaveBlock.forming(life), Block.UPDATE_ALL)) return false;
+        p.level().scheduleTick(at, WeaveBlock.BLOCK.get(), WeaveBlock.FORM_STEP);
         return true;
     }
 
@@ -227,10 +212,9 @@ public final class WiccanMagic {
     }
 
     static void beam(ServerPlayer p) {
-        ray(p, WiccanSpells.ascended(p) ? 36 : 22, WiccanSpells.ascended(p) ? 7 : 3.5F, true);
-    }
-
-    private static void ray(ServerPlayer p, int range, float damage, boolean beam) {
+        boolean ascended = WiccanSpells.ascended(p);
+        int range = ascended ? 36 : 22;
+        float damage = ascended ? 7 : 3.5F;
         Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(range));
         var blockHit = p.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         Vec3 stop = blockHit.getLocation();
@@ -243,14 +227,13 @@ public final class WiccanMagic {
             hit.getEntity().hurtServer(p.level(), ScarletDamageTypes.spell(p.level(), ScarletDamageTypes.CHAOS_BOLT, p), damage);
         }
         boolean contact = ward == null && (hit != null || blockHit.getType() == HitResult.Type.BLOCK);
-        int kind = beam ? (contact ? MagicEventPayload.BEAM : MagicEventPayload.BEAM_MISS)
-                : (contact ? MagicEventPayload.STAR : MagicEventPayload.STAR_MISS);
-        event(p, kind, stop);
-        if (!beam || p.tickCount % 12 < 4)
-            p.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5F, beam ? 1.6F : 1.95F);
+        event(p, contact ? MagicEventPayload.BEAM : MagicEventPayload.BEAM_MISS, stop);
+        if (p.tickCount % 12 < 4)
+            p.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5F, 1.6F);
     }
 
     static void tick(ServerPlayer p, long now) {
+        WitchesRoad.tick(p);
         DreamCircle.tick(p, now);
         if (!CrownItem.isWiccan(p) || !p.isAlive() || p.isSpectator()) {
             DOMAINS.remove(p);

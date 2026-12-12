@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gold_nugget",
+    "minecraft:yellow_dye",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "scarlet:calderu_deck"
+  }
+}

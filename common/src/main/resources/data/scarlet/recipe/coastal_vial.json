@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:pink_dye",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "scarlet:coastal_vial",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DD",
+    "nn"
+  ],
+  "key": {
+    "D": "minecraft:polished_deepslate",
+    "n": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "scarlet:slate_floor_tile",
+    "count": 2
+  }
+}

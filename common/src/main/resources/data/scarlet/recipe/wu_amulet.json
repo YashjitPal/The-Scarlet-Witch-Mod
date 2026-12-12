@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:brick",
+    "minecraft:orange_dye",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "scarlet:wu_amulet"
+  }
+}

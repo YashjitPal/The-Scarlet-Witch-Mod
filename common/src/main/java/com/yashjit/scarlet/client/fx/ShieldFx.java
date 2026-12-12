@@ -14,8 +14,8 @@ import com.yashjit.scarlet.client.render.Pixels;
 import com.yashjit.scarlet.magic.Magic;
 import com.yashjit.scarlet.magic.Spell;
 import com.yashjit.scarlet.network.MagicEventPayload;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -63,7 +63,8 @@ public final class ShieldFx {
     private static final float TAU = (float) (Math.PI * 2);
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
-    private static final Int2ObjectMap<Track> TRACKS = new Int2ObjectOpenHashMap<>();
+    private static final Map<Player, Track> TRACKS = new IdentityHashMap<>();
+    private static @Nullable ClientLevel world;
     private static final List<Shatter> SHATTERS = new ArrayList<>();
 
     private ShieldFx() {
@@ -80,7 +81,8 @@ public final class ShieldFx {
         }
         float partialTick = partialTick();
         double now = minecraft.level.getGameTime() + partialTick;
-        Track track = TRACKS.computeIfAbsent(player.getId(), id -> new Track());
+        inWorld(minecraft.level);
+        Track track = TRACKS.computeIfAbsent(player, ignored -> new Track());
         Frame frame = frame(player, partialTick, ownFirstPerson(player));
         track.lastHit = now;
         float darkness = CorruptionClient.darkness(player);
@@ -116,7 +118,7 @@ public final class ShieldFx {
      * How hard the last blow knocked the player's shield arms back: 1 at impact, easing to 0.
      */
     public static float recoil(Player player, double now) {
-        Track track = TRACKS.get(player.getId());
+        Track track = TRACKS.get(player);
         if (track == null) {
             return 0.0F;
         }
@@ -130,12 +132,8 @@ public final class ShieldFx {
 
     public static void tick(Minecraft minecraft) {
         ClientLevel level = minecraft.level;
-        if (level == null) {
-            TRACKS.clear();
-            SHATTERS.clear();
-            return;
-        }
-        if (minecraft.isPaused()) {
+        inWorld(level);
+        if (level == null || minecraft.isPaused()) {
             return;
         }
         double now = level.getGameTime();
@@ -143,13 +141,13 @@ public final class ShieldFx {
         Vec3 camera = minecraft.gameRenderer.mainCamera().position();
         for (Player player : level.players()) {
             boolean shielding = Magic.state(player).channeling(Spell.CHAOS_SHIELD);
-            Track track = TRACKS.get(player.getId());
+            Track track = TRACKS.get(player);
             if (track == null) {
                 if (!shielding) {
                     continue;
                 }
                 track = new Track();
-                TRACKS.put(player.getId(), track);
+                TRACKS.put(player, track);
             }
             try (Glow.Darkening ignored = Glow.darkening(CorruptionClient.darkness(player))) {
                 if (shielding && !track.shielding) {
@@ -165,7 +163,14 @@ public final class ShieldFx {
     }
 
     public static void prune(ClientLevel level) {
-        TRACKS.int2ObjectEntrySet().removeIf(entry -> level.getEntity(entry.getIntKey()) == null);
+        TRACKS.keySet().removeIf(player -> level.getEntity(player.getId()) != player);
+    }
+
+    private static void inWorld(@Nullable ClientLevel level) {
+        if (world == level) return;
+        TRACKS.clear();
+        SHATTERS.clear();
+        world = level;
     }
 
     private static void raised(Minecraft minecraft, Player player, Track track, double now) {
@@ -262,7 +267,7 @@ public final class ShieldFx {
     public static void submit(SubmitNodeCollector collector, PoseStack poseStack) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (level == null || TRACKS.isEmpty() && SHATTERS.isEmpty()) {
+        if (level == null || level != world || TRACKS.isEmpty() && SHATTERS.isEmpty()) {
             return;
         }
         float partialTick = partialTick();
@@ -270,7 +275,7 @@ public final class ShieldFx {
         Vec3 camera = minecraft.gameRenderer.mainCamera().position();
         List<Draw> draws = new ArrayList<>();
         for (Player player : level.players()) {
-            Track track = TRACKS.get(player.getId());
+            Track track = TRACKS.get(player);
             if (track == null || track.shattered || player.isInvisible() || player.distanceToSqr(camera) > 96 * 96) {
                 continue;
             }
@@ -335,6 +340,14 @@ public final class ShieldFx {
             }
         }
         if (draw.rightPalm() != null) {
+            PixelSprite rim = PixelSprite.inWorld(pose, c.x, c.y, c.z);
+            for (int mark = 0; mark < 6; mark++) {
+                float angle = mark * Mth.PI / 3 + shade.spin * 0.31F;
+                Vector3f at = new Vector3f(c).fma(shade.radius * 0.86F * Mth.cos(angle), u)
+                        .fma(shade.radius * 0.86F * Mth.sin(angle), v).fma(0.04F, draw.normal());
+                HexSigil.rune(rim, at, u, v, 0.12F * presence, mark, Pixels.Ramp.CHAOS, presence * 0.85F);
+            }
+            rim.draw(buffer);
             link(buffer, pose, draw.rightPalm(), c, u, v, shade.radius, shade.fade, shade.frame, 1.0F);
         }
         if (draw.leftPalm() != null) {
@@ -692,7 +705,7 @@ public final class ShieldFx {
 
         @Override
         public void tick() {
-            if (player.isRemoved() || track.shattered) {
+            if (player.isRemoved() || player.level() != world || track.shattered) {
                 stop();
                 return;
             }

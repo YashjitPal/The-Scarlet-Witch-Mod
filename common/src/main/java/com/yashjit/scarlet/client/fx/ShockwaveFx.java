@@ -114,15 +114,15 @@ public final class ShockwaveFx {
         return rise * fall;
     }
 
+    static void clear() {
+        GATHERS.clear();
+        FLINGS.clear();
+        WAVES.clear();
+    }
+
     public static void tick(Minecraft minecraft) {
         ClientLevel level = minecraft.level;
-        if (level == null) {
-            GATHERS.clear();
-            FLINGS.clear();
-            WAVES.clear();
-            return;
-        }
-        if (minecraft.isPaused()) {
+        if (level == null || minecraft.isPaused()) {
             return;
         }
         double now = level.getGameTime();

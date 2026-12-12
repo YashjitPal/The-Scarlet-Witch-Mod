@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:glass_pane",
+    "minecraft:orange_dye",
+    "minecraft:red_dye",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "scarlet:jewel_glass",
+    "count": 1
+  }
+}

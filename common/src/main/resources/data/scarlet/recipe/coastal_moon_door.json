@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:birch_door",
+    "minecraft:gold_nugget",
+    "minecraft:prismarine_crystals"
+  ],
+  "result": {
+    "id": "scarlet:coastal_moon_door",
+    "count": 1
+  }
+}

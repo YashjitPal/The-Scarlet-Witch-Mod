@@ -52,18 +52,28 @@ public final class BoltVisuals {
      *              that hand
      * @param seed  per-blast variation
      */
-    public static void blast(VertexConsumer buffer, PoseStack.Pose pose, Vector3f direction, float age, float flown, int seed) {
+    public static void blast(VertexConsumer buffer, PoseStack.Pose pose, Vector3f direction, float age, float flown, int seed, Pixels.Ramp ramp) {
         Vector3f eye = eye(pose);
         float near = near(eye.length());
-        trail(buffer, pose, new Vector3f(), direction, Math.min(TRAIL_LENGTH, flown), age, 1.0F, seed);
+        trail(buffer, pose, new Vector3f(), direction, Math.min(TRAIL_LENGTH, flown), age, 1.0F, seed, ramp);
         if (near <= 0.0F) {
             return;
         }
         PixelSprite sprite = new PixelSprite(pose, 0.0F, 0.0F, 0.0F);
         Vector3f[] around = Glow.planeAxes(direction);
-        wisps(sprite, eye, direction, around, Math.min(WISP_LENGTH, flown), age, seed);
-        whips(sprite, eye, direction, around, Math.min(1.4F, Math.max(0.25F, flown)), age, seed);
-        head(sprite, direction, age, seed, near);
+        wisps(sprite, eye, direction, around, Math.min(WISP_LENGTH, flown), age, seed, ramp);
+        if (flown > 0.6F && near > 0.6F) {
+            for (int i = 0; i < 3; i++) {
+                float turn = seed + age * 0.43F + i * TAU / 3;
+                Vector3f side = new Vector3f(around[0]).mul(Mth.cos(turn)).fma(Mth.sin(turn), around[1]);
+                Vector3f joint = new Vector3f(direction).mul(-0.40F).fma(0.31F, side);
+                Vector3f fork = new Vector3f(direction).mul(-0.69F).fma(0.18F, side);
+                sprite.line(joint, fork, ramp.opaque(Pixels.PINK), 2, 1);
+                sprite.line(fork, new Vector3f(direction).mul(-0.94F).fma(0.33F, side), ramp.opaque(Pixels.SCARLET), 1, 1);
+            }
+        }
+        whips(sprite, eye, direction, around, Math.min(1.4F, Math.max(0.25F, flown)), age, seed, ramp);
+        head(sprite, direction, age, seed, near, ramp);
         sprite.draw(buffer);
     }
 
@@ -92,7 +102,7 @@ public final class BoltVisuals {
      * away as it draws back into where the blast struck.
      */
     public static void trail(VertexConsumer buffer, PoseStack.Pose pose, Vector3f head, Vector3f direction, float length, float age, float fade,
-                             int seed) {
+                             int seed, Pixels.Ramp ramp) {
         if (length < 0.1F || fade <= 0.0F) {
             return;
         }
@@ -134,8 +144,8 @@ public final class BoltVisuals {
                 if (!Pixels.shows(heat * 2.2F - s * 0.4F, k, b + frame)) {
                     continue;
                 }
-                ribbon.cell(buffer, k, b, heat > 0.95F ? Pixels.opaque(Pixels.PINK) : heat > 0.75F ? Pixels.opaque(Pixels.BRIGHT)
-                        : heat > 0.55F ? Pixels.opaque(Pixels.SCARLET) : heat > 0.38F ? Pixels.ramp(Pixels.CRIMSON, 0.75F) : Pixels.ramp(Pixels.WINE, 0.5F));
+                ribbon.cell(buffer, k, b, heat > 0.95F ? ramp.opaque(Pixels.PINK) : heat > 0.75F ? ramp.opaque(Pixels.BRIGHT)
+                        : heat > 0.55F ? ramp.opaque(Pixels.SCARLET) : heat > 0.38F ? ramp.color(Pixels.CRIMSON, 0.75F) : ramp.color(Pixels.WINE, 0.5F));
             }
         }
     }
@@ -143,7 +153,7 @@ public final class BoltVisuals {
     /**
      * Three wisps twisting around the stream like rope, from just behind the head.
      */
-    private static void wisps(PixelSprite sprite, Vector3f eye, Vector3f direction, Vector3f[] around, float length, float age, int seed) {
+    private static void wisps(PixelSprite sprite, Vector3f eye, Vector3f direction, Vector3f[] around, float length, float age, int seed, Pixels.Ramp ramp) {
         if (length < 0.2F) {
             return;
         }
@@ -159,7 +169,7 @@ public final class BoltVisuals {
                 Vector3f at = around(direction, around, behind, phase + s * 5.0F, radius);
                 if (previous != null && Pixels.hash(k, w, dash, seed) > s * 0.45F && seen(eye, at, k, w)) {
                     int step = s < 0.25F ? Pixels.BRIGHT : s < 0.55F ? Pixels.SCARLET : s < 0.8F ? Pixels.CRIMSON : Pixels.WINE;
-                    sprite.line(previous, at, Pixels.ramp(step, s < 0.8F ? 1.0F : 0.75F), 1, s < 0.35F ? 2 : 1);
+                    sprite.line(previous, at, ramp.color(step, s < 0.8F ? 1.0F : 0.75F), 1, s < 0.35F ? 2 : 1);
                 }
                 previous = at;
             }
@@ -169,7 +179,7 @@ public final class BoltVisuals {
     /**
      * Tendrils of energy whipping around the head, each rooted in the ball and streaming back, flailing as it goes.
      */
-    private static void whips(PixelSprite sprite, Vector3f eye, Vector3f direction, Vector3f[] around, float length, float age, int seed) {
+    private static void whips(PixelSprite sprite, Vector3f eye, Vector3f direction, Vector3f[] around, float length, float age, int seed, Pixels.Ramp ramp) {
         int points = 14;
         for (int k = 0; k < WHIPS; k++) {
             float phase = k * TAU / WHIPS + seed * 0.37F;
@@ -182,7 +192,7 @@ public final class BoltVisuals {
                 Vector3f at = around(direction, around, s * reach, theta, radius);
                 if (previous != null && seen(eye, at, i, k)) {
                     int step = s < 0.25F ? Pixels.PINK : s < 0.55F ? Pixels.BRIGHT : s < 0.8F ? Pixels.SCARLET : Pixels.CRIMSON;
-                    sprite.line(previous, at, Pixels.opaque(step), 1, s < 0.45F ? 2 : 1);
+                    sprite.line(previous, at, ramp.opaque(step), 1, s < 0.45F ? 2 : 1);
                 }
                 previous = at;
             }
@@ -202,7 +212,7 @@ public final class BoltVisuals {
     /**
      * The ball of energy itself, on the grid pinned at its middle, {@code near} shrinking it right in front of the eyes.
      */
-    private static void head(PixelSprite sprite, Vector3f direction, float age, int seed, float near) {
+    private static void head(PixelSprite sprite, Vector3f direction, float age, int seed, float near, Pixels.Ramp ramp) {
         int frame = (int) Math.floor(age);
         Vector3f right = sprite.right();
         Vector3f up = sprite.up();
@@ -242,20 +252,20 @@ public final class BoltVisuals {
                 float flames = (0.8F + FLAMES * licking) * swell * (1.0F + 0.8F * sweep * behindness);
                 int color;
                 if (r < core) {
-                    color = Pixels.opaque(Pixels.HOT);
+                    color = ramp.opaque(Pixels.HOT);
                 } else if (r < core + 1.2F) {
-                    color = Pixels.opaque(Pixels.PINK);
+                    color = ramp.opaque(Pixels.PINK);
                 } else if (r < ball - 1.0F) {
                     // two arms of light spinning through it
                     float arm = 0.5F + 0.5F * Mth.cos(theta * 2.0F - spin * 2.0F + (float) Math.log(r / ball + 0.15F) * 3.0F);
-                    color = Pixels.opaque(arm > 0.72F ? Pixels.PINK : arm > 0.3F ? Pixels.BRIGHT : Pixels.SCARLET);
+                    color = ramp.opaque(arm > 0.72F ? Pixels.PINK : arm > 0.3F ? Pixels.BRIGHT : Pixels.SCARLET);
                 } else if (r < ball) {
-                    color = Pixels.opaque(Pixels.SCARLET);
+                    color = ramp.opaque(Pixels.SCARLET);
                 } else if (r < ball + flames) {
                     float along = (r - ball) / flames;
-                    color = along < 0.4F ? Pixels.opaque(Pixels.SCARLET) : along < 0.75F ? Pixels.opaque(Pixels.CRIMSON) : Pixels.ramp(Pixels.WINE, 0.75F);
+                    color = along < 0.4F ? ramp.opaque(Pixels.SCARLET) : along < 0.75F ? ramp.opaque(Pixels.CRIMSON) : ramp.color(Pixels.WINE, 0.75F);
                 } else if (r < ball + flames + 1.0F) {
-                    color = Pixels.ramp(Pixels.WINE, 0.5F);
+                    color = ramp.color(Pixels.WINE, 0.5F);
                 } else {
                     continue;
                 }
@@ -271,11 +281,11 @@ public final class BoltVisuals {
             float distance = ball + FLAMES + 2.0F + Pixels.hash(frame, g, seed, 9) * 3.0F;
             int gi = Math.round(Mth.cos(angle) * distance);
             int gj = Math.round(Mth.sin(angle) * distance);
-            sprite.cell(gi, gj, Pixels.opaque(Pixels.HOT), 3);
-            sprite.cell(gi + 1, gj, Pixels.opaque(Pixels.PINK), 3);
-            sprite.cell(gi - 1, gj, Pixels.opaque(Pixels.PINK), 3);
-            sprite.cell(gi, gj + 1, Pixels.opaque(Pixels.PINK), 3);
-            sprite.cell(gi, gj - 1, Pixels.opaque(Pixels.PINK), 3);
+            sprite.cell(gi, gj, ramp.opaque(Pixels.HOT), 3);
+            sprite.cell(gi + 1, gj, ramp.opaque(Pixels.PINK), 3);
+            sprite.cell(gi - 1, gj, ramp.opaque(Pixels.PINK), 3);
+            sprite.cell(gi, gj + 1, ramp.opaque(Pixels.PINK), 3);
+            sprite.cell(gi, gj - 1, ramp.opaque(Pixels.PINK), 3);
         }
     }
 }

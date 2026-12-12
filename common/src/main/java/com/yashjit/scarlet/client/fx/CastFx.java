@@ -7,10 +7,9 @@ import com.yashjit.scarlet.client.render.Glow;
 import com.yashjit.scarlet.client.render.Pixels;
 import com.yashjit.scarlet.crown.CrownItem;
 import com.yashjit.scarlet.magic.Magic;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import com.google.common.collect.MapMaker;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
@@ -22,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class CastFx {
 
-    private static final Int2ObjectMap<double[]> RELEASED = new Int2ObjectOpenHashMap<>();
+    private static final Map<Player, double[]> RELEASED = new MapMaker().weakKeys().makeMap();
 
     private CastFx() {
     }
@@ -38,7 +37,7 @@ public final class CastFx {
                 continue;
             }
             boolean ownFirstPerson = ScarletFx.isFirstPersonViewOf(player);
-            double[] released = RELEASED.computeIfAbsent(player.getId(), id -> new double[] {-1.0E9, -1.0E9});
+            double[] released = RELEASED.computeIfAbsent(player, ignored -> new double[] {-1.0E9, -1.0E9});
             float darkness = CorruptionClient.darkness(player);
             try (Glow.Darkening ignored = Glow.darkening(darkness)) {
                 for (HumanoidArm arm : HumanoidArm.values()) {
@@ -57,10 +56,6 @@ public final class CastFx {
                 }
             }
         }
-    }
-
-    public static void prune(ClientLevel level) {
-        RELEASED.int2ObjectEntrySet().removeIf(entry -> level.getEntity(entry.getIntKey()) == null);
     }
 
     /**

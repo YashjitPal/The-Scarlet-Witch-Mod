@@ -28,6 +28,7 @@ public record MagicState(int selected, float energy, long energyAt, long lastCas
                          long levitatingSince, List<Long> readyAt, long demiurgeUntil) {
 
     public static final int NO_CHANNEL = -1;
+    public static final long SUSTAINED_DEMIURGE = Long.MAX_VALUE;
 
     public static final MagicState DEFAULT = new MagicState(0, Mastery.maxEnergy(1), ScarletPlayerData.NEVER, ScarletPlayerData.NEVER, 0,
             NO_CHANNEL, ScarletPlayerData.NEVER, ScarletPlayerData.NEVER, Collections.nCopies(Spell.count(), ScarletPlayerData.NEVER), 0);
@@ -39,9 +40,11 @@ public record MagicState(int selected, float energy, long energyAt, long lastCas
     public static final MapCodec<MagicState> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.INT.optionalFieldOf("selected", 0).forGetter(MagicState::selected),
             Codec.BOOL.optionalFieldOf("levitating", false).forGetter(MagicState::levitating),
-            Codec.LONG.optionalFieldOf("demiurge_ready", 0L).forGetter(state -> state.readyAt(Spell.DEMIURGE))
-    ).apply(instance, (selected, levitating, ready) -> {
-        MagicState state = DEFAULT.withSelected(selected).withCooldown(Spell.DEMIURGE, ready);
+            Codec.LONG.optionalFieldOf("demiurge_ready", 0L).forGetter(state -> state.readyAt(Spell.DEMIURGE)),
+            Codec.LONG.optionalFieldOf("demiurge_until", 0L).forGetter(MagicState::demiurgeUntil)
+    ).apply(instance, (selected, levitating, ready, until) -> {
+        MagicState state = DEFAULT.withSelected(selected).withCooldown(Spell.DEMIURGE, ready)
+                .withForm(until, DEFAULT.energy(), DEFAULT.energyAt());
         return levitating ? state.withLevitation(true, state.energy(), 0L) : state;
     }));
 

@@ -1,5 +1,12 @@
 {
   "values": [
+    "scarlet:salem_vertigo",
+    "scarlet:salem_coyote",
+    "scarlet:salem_crow",
+    "scarlet:salem_fox",
+    "scarlet:salem_owl",
+    "scarlet:salem_rat",
+    "scarlet:salem_snake",
     "minecraft:ender_dragon",
     "minecraft:wither",
     "minecraft:warden",

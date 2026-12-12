@@ -45,7 +45,21 @@ public final class AgathaMagic {
     // These are actual castable techniques. The crown-bound Hex and Demiurge transformations stay with their artifacts.
     private static final List<Spell> THEFT = List.of(Spell.STARFIRE, Spell.ARC_BEAM, Spell.SHOCKWAVE, Spell.WEAVE,
             Spell.RED_MIST, Spell.CHAOS_SHIELD, Spell.TELEKINESIS, Spell.MIND_CONTROL, Spell.TRANSMUTE, Spell.DREAMBIND, Spell.AEGIS, Spell.GLAMOUR, Spell.RUNE_TRAP);
-    private record Drain(LivingEntity target, ItemStack brooch, long start, int duration, int knowledge) {}
+    public interface Ashen {
+        long scarlet$ashUntil();
+        void scarlet$setAshUntil(long until);
+    }
+    public static void syncAsh(Entity target, ServerPlayer viewer) {
+        if (!(target instanceof Ashen ash)) return;
+        int remaining = (int)Math.clamp(ash.scarlet$ashUntil() - target.level().getGameTime(),0L,2400L);
+        if (remaining <= 0) return;
+        var mark = new WitchEffect(target.getId(),target.getId(),Kind.ASH,target.position(),remaining);
+        if (viewer == null) Services.NETWORK.sendToTrackingAndSelf(target,mark);
+        else Services.NETWORK.sendToPlayer(viewer,mark);
+    }
+    private record Tether(LivingEntity target, int knowledge, List<Spell> roadSpells) {}
+    private record Drain(List<Tether> tethers, ItemStack brooch, long start, int duration) {}
+    private static final Map<ServerPlayer, Map<LivingEntity, Long>> ATTACKERS = new WeakHashMap<>();
     private record Field(ServerLevel level, Vec3 center, long until) {}
     public static final double RADIUS = 5;
 
@@ -81,7 +95,8 @@ public final class AgathaMagic {
             Field f = pair.getValue();
             ServerPlayer p = pair.getKey();
             if (f.level != level || f.until <= level.getGameTime() || p.level() != level || !p.isAlive()
-                    || !AgathaForm.worn(p) || p == attacker || attacker != null && p.isAlliedTo(attacker)) continue;
+                    || !AgathaForm.worn(p) || p == attacker || attacker != null && (p.isAlliedTo(attacker)
+                    || com.yashjit.scarlet.entity.CovenRitual.allied(p,attacker))) continue;
             Vec3 offset = p.position().subtract(f.center);
             if (offset.horizontalDistanceSqr() > RADIUS * RADIUS || offset.y < -0.5 || offset.y > 4) continue;
             double t = entry(f.center, from, to);
@@ -109,6 +124,8 @@ public final class AgathaMagic {
         var spells = new ArrayList<>(CRAFT);
         for (Spell spell : THEFT) if ((stolen(p, spell) || GrimoireLeaf.learned(p, spell)) && !spells.contains(spell) && !COMBAT.contains(spell)) spells.add(spell);
         if (dark(p) && com.yashjit.scarlet.darkhold.Darkhold.carries(p)) spells.add(Spell.DREAMWALK);
+        for (RoadWitch witch : RoadWitch.NATURAL_VISITORS)
+            for (Spell spell : witch.wheel) if (stolen(p, spell)) spells.add(spell);
         return spells;
     }
 
@@ -117,6 +134,8 @@ public final class AgathaMagic {
     }
 
     public static boolean stolen(Player p, Spell s) {
+        if (s.roadOnly()) return AgathaForm.worn(p) && RoadWitch.ofSpell(s) != RoadWitch.RIO
+                && p.getOffhandItem().getOrDefault(ScarletDataComponents.STOLEN_ROAD_SPELLS.get(), List.of()).contains(s.id());
         return THEFT.contains(s) && AgathaForm.worn(p) && (p.getOffhandItem().getOrDefault(ScarletDataComponents.STOLEN_SPELLS.get(), 0) & 1 << s.ordinal()) != 0;
     }
 
@@ -124,14 +143,21 @@ public final class AgathaMagic {
     private static boolean dark(Player p) { return Services.PLAYER_DATA.corruption(p).opened(); }
     public static boolean silenced(LivingEntity p) { return SILENCE.getOrDefault(p, 0L) > p.level().getGameTime(); }
 
-    private static boolean canAffect(ServerPlayer p, LivingEntity t) {
-        return t != p && t.isAlive() && !t.isSpectator() && !p.isAlliedTo(t)
+    static void liftCurse(LivingEntity target) {
+        CURSES.remove(target);
+        SILENCE.remove(target);
+        BOUND.remove(target);
+    }
+
+    public static boolean canAffect(ServerPlayer p, LivingEntity t) {
+        return t != p && t.isAlive() && !t.isSpectator() && !p.isAlliedTo(t) && !com.yashjit.scarlet.entity.CovenRitual.allied(p,t)
                 && (!(t instanceof Player other) || !other.isCreative() && p.canHarmPlayer(other))
                 && (!(t instanceof TamableAnimal pet) || !pet.isOwnedBy(p)) && !t.entityTags().contains(CONJURED);
     }
 
     private static boolean witch(LivingEntity t) {
-        return t instanceof com.yashjit.scarlet.entity.WanderingWitch || t instanceof Player p && Magic.canCast(p) || t.getType() == EntityTypes.WITCH
+        return t instanceof com.yashjit.scarlet.entity.SalemWitch || t instanceof com.yashjit.scarlet.entity.WanderingWitch
+                || t instanceof Player p && Magic.canCast(p) || t.getType() == EntityTypes.WITCH
                 || t.getType() == EntityTypes.EVOKER || t.getType() == EntityTypes.ILLUSIONER || t.getType() == EntityTypes.VEX;
     }
 
@@ -152,7 +178,7 @@ public final class AgathaMagic {
     }
 
     private static ItemStack focus(LivingEntity t) {
-        if (t instanceof Player p && AgathaForm.worn(p)) return p.getOffhandItem();
+        if (t instanceof Player p && (AgathaForm.worn(p) || RoadWitch.worn(p)!=null)) return p.getOffhandItem();
         return CrownItem.isWearingCrown(t) ? t.getItemBySlot(EquipmentSlot.HEAD) : ItemStack.EMPTY;
     }
 
@@ -160,19 +186,42 @@ public final class AgathaMagic {
         int bits = 0;
         if (t instanceof Player p) {
             for (Spell s : THEFT) if (WiccanSpells.permits(p, s) && WiccanSpells.unlocked(p, s)) bits |= 1 << s.ordinal();
-        } else if (t instanceof com.yashjit.scarlet.entity.WanderingWitch member) bits = 1 << member.technique().ordinal();
+        } else if (t instanceof com.yashjit.scarlet.entity.WanderingWitch member) {
+            if (member.identity()==null) bits = 1 << member.technique().ordinal();
+        }
         else if (witch(t)) bits = 1 << (t.getType() == EntityTypes.EVOKER ? Spell.WEAVE : Spell.GLAMOUR).ordinal();
         return bits;
+    }
+
+    private static List<Spell> roadKnowledge(LivingEntity target) {
+        if (target instanceof com.yashjit.scarlet.entity.WanderingWitch witch && witch.identity() != null && witch.identity() != RoadWitch.RIO)
+            return witch.identity().wheel;
+        if (target instanceof Player player) {
+            RoadWitch witch = RoadWitch.worn(player);
+            if (witch != null && witch != RoadWitch.RIO)
+                return witch.wheel.stream().filter(spell -> WiccanSpells.unlocked(player, spell)).toList();
+        }
+        return List.of();
+    }
+
+    public static void attacked(ServerPlayer agatha, DamageSource source, float amount) {
+        if (amount <= 0 || !AgathaForm.worn(agatha) || !agatha.isAlive() || agatha.isInvulnerableTo(agatha.level(), source)
+                || !(source.getEntity() instanceof LivingEntity attacker) || !canAffect(agatha, attacker)
+                || siphonImmune(attacker)) return;
+        ATTACKERS.computeIfAbsent(agatha, ignored -> new WeakHashMap<>()).put(attacker, agatha.level().getGameTime() + 100);
     }
 
     // Called only for accepted hits, with actual health/absorption lost after armor and hurt cooldowns.
     public static void struck(LivingEntity target, DamageSource source, float loss) {
         if (loss <= 0 || !(source.getEntity() instanceof LivingEntity attacker) || target == attacker) return;
-        if (target instanceof ServerPlayer p && AgathaForm.worn(p)) {
+        if (com.yashjit.scarlet.entity.CovenRitual.allied(attacker,target)) return;
+        if (target instanceof ServerPlayer p && AgathaForm.worn(p) && !siphonImmune(attacker)) {
             p.getOffhandItem().set(ScarletDataComponents.SIPHON_CHARGE.get(), Math.min(100, charge(p) + Math.max(5, Math.round(loss * 4))));
             effect(p, p, Kind.SEAL, p.getBoundingBox().getCenter(), 8);
         }
-        if (attacker instanceof ServerPlayer p && AgathaForm.worn(p) && dark(p) && !Magic.state(p).channeling(Spell.SIPHON)) {
+        if (attacker instanceof ServerPlayer p && AgathaForm.worn(p) && dark(p) && !siphonImmune(target)
+                && ATTACKERS.getOrDefault(p, Map.of()).getOrDefault(target, 0L) > p.level().getGameTime()
+                && !Magic.state(p).channeling(Spell.SIPHON)) {
             p.heal(Math.min(2, loss * 0.35F));
             Magic.spend(p, -Math.min(4, loss), p.level().getGameTime());
             effect(p, target, Kind.DARK, target.getBoundingBox().getCenter(), 10);
@@ -180,27 +229,45 @@ public final class AgathaMagic {
     }
 
     static boolean beginDrain(ServerPlayer p, long now) {
-        HitResult hit = aim(p, 16);
-        if (!(hit instanceof EntityHitResult e) || !(e.getEntity() instanceof LivingEntity t) || !(witch(t) || t instanceof Player)) {
-            tell(p, "need_caster"); return false;
+        var tethers = new ArrayList<Tether>();
+        for (var entry : ATTACKERS.getOrDefault(p, Map.of()).entrySet()) {
+            LivingEntity t = entry.getKey();
+            if (entry.getValue() <= now || t.level() != p.level() || !(witch(t) || t instanceof Player)
+                    || !canAffect(p,t) || siphonImmune(t) || p.distanceToSqr(t) > 16*16 || !p.hasLineOfSight(t)
+                    || intercept(p.level(),p,p.getEyePosition(),t.getBoundingBox().getCenter()) != null) continue;
+            tethers.add(new Tether(t, knowledge(t), roadKnowledge(t)));
         }
-        if (intercept(p.level(), p, p.getEyePosition(), hit.getLocation()) != null) return false;
+        if (tethers.isEmpty()) {
+            var hit = aim(p,16);
+            if (!(hit instanceof EntityHitResult e && e.getEntity() instanceof LivingEntity t && resistsDrain(p,t))) tell(p,"need_caster");
+            return false;
+        }
         int reserve = charge(p);
         int duration = 14 + reserve * 106 / 100 + (dark(p) ? 20 : 0);
-        DRAINS.put(p, new Drain(t, p.getOffhandItem(), now, duration, knowledge(t)));
+        DRAINS.put(p, new Drain(tethers, p.getOffhandItem(), now, duration));
         p.getOffhandItem().set(ScarletDataComponents.SIPHON_CHARGE.get(), 0);
-        effect(p, t, Kind.SIPHON, t.getBoundingBox().getCenter(), duration);
-        p.level().playSound(null, p.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.8F, 0.78F);
+        for (var link : tethers) effect(p, link.target, Kind.SIPHON, link.target.getBoundingBox().getCenter(), duration);
         return true;
     }
 
     static boolean drain(ServerPlayer p, long now) {
         Drain d = DRAINS.get(p);
         if (d == null || d.brooch != p.getOffhandItem() || now - d.start >= d.duration) return false;
-        LivingEntity t = d.target;
-        if (t.level() != p.level() || !canAffect(p, t) || p.distanceToSqr(t) > 18 * 18 || !p.hasLineOfSight(t)) return false;
-        if (intercept(p.level(), p, p.getEyePosition(), t.getBoundingBox().getCenter()) != null) return false;
-        if ((now - d.start) % 10 != 0) return true;
+        boolean pulse = (now - d.start) % 10 == 0;
+        for (var it = d.tethers.iterator(); it.hasNext();) {
+            var link = it.next();
+            var t = link.target;
+            if (t.level() == p.level() && canAffect(p,t) && p.distanceToSqr(t) <= 18*18 && p.hasLineOfSight(t)
+                    && !resistsDrain(p,t) && intercept(p.level(),p,p.getEyePosition(),t.getBoundingBox().getCenter()) == null
+                    && (!pulse || drainTarget(p,d,link,now))) continue;
+            effect(p,t,Kind.RELEASE,t.position(),1);
+            it.remove();
+        }
+        return !d.tethers.isEmpty();
+    }
+
+    private static boolean drainTarget(ServerPlayer p, Drain d, Tether link, long now) {
+        LivingEntity t = link.target;
         ItemStack victim = focus(t);
         int xp = Mastery.xp(victim);
         InnateMagic innate = t instanceof InnateMagic pool && witch(t) && victim.isEmpty() ? pool : null;
@@ -220,23 +287,49 @@ public final class AgathaMagic {
             int rank = Mastery.rank(p);
             if (oldRank < 9 && rank >= 9) d.brooch.set(ScarletDataComponents.AGATHA_FORM.get(), AgathaForm.FINALE);
         }
-        if (xp <= taken) {
-            interrupt(t, now, 12);
-            effect(p, t, Kind.ASH, t.getBoundingBox().getCenter(), 36);
-        }
+        // Five full transfers empty an ordinary witch. Repeated pulses build up to two minutes of recovery.
+        Ashen ash = (Ashen)t;
+        long previous = Math.max(0, ash.scarlet$ashUntil() - now - 1200);
+        int energy = taken > 0 ? taken : Math.round(Math.max(0, before - t.getHealth()));
+        ash.scarlet$setAshUntil(now + 1200 + Math.min(1200, previous + energy * 1200 / 180));
+        syncAsh(t,null);
+        if (xp <= taken) interrupt(t, now, 12);
         if (t instanceof ServerPlayer other) Magic.spend(other, 8, now);
-        if (!t.isAlive() && d.knowledge != 0) {
+        if (!t.isAlive() && (link.knowledge != 0 || !link.roadSpells.isEmpty())) {
             int known = d.brooch.getOrDefault(ScarletDataComponents.STOLEN_SPELLS.get(), 0);
-            d.brooch.set(ScarletDataComponents.STOLEN_SPELLS.get(), known | d.knowledge);
+            d.brooch.set(ScarletDataComponents.STOLEN_SPELLS.get(), known | link.knowledge);
+            if (!link.roadSpells.isEmpty()) {
+                var learned = new java.util.LinkedHashSet<>(d.brooch.getOrDefault(ScarletDataComponents.STOLEN_ROAD_SPELLS.get(), List.of()));
+                for (Spell spell : link.roadSpells) learned.add(spell.id());
+                d.brooch.set(ScarletDataComponents.STOLEN_ROAD_SPELLS.get(), List.copyOf(learned));
+            }
             effect(p, t, Kind.THEFT, t.getEyePosition(), 26);
             tell(p, "theft");
         }
         return t.isAlive();
     }
 
+    private static boolean siphonImmune(LivingEntity entity) {
+        return RoadWitch.isRio(entity) || entity instanceof Player p && com.yashjit.scarlet.player.VisionForm.worn(p)!=null;
+    }
+
+    private static boolean resistsDrain(ServerPlayer agatha, LivingEntity target) {
+        if (target instanceof Player p && com.yashjit.scarlet.player.VisionForm.worn(p)!=null) {
+            tell(agatha,"synthetic_resists");
+            return true;
+        }
+        if (!RoadWitch.isRio(target)) return false;
+        tell(agatha, "death_resists");
+        return true;
+    }
+
     static void endDrain(ServerPlayer p) {
         Drain d = DRAINS.remove(p);
-        if (d != null) effect(p, d.target, Kind.RELEASE, d.target.position(), 1);
+        if (d != null) for (var link : d.tethers) effect(p, link.target, Kind.RELEASE, link.target.position(), 1);
+    }
+
+    public static float violetOrbDamage(ServerPlayer p) {
+        return (5 + Mastery.rank(p) * 0.28F) * strength(p);
     }
 
     private static float strength(ServerPlayer p) {
@@ -261,32 +354,20 @@ public final class AgathaMagic {
         t.setDeltaMovement(Vec3.ZERO);
     }
 
-    private static void interrupt(LivingEntity t, long now, int ticks) {
+    public static void interrupt(LivingEntity t, long now, int ticks) {
         SILENCE.put(t, now + ticks);
         if (t instanceof ServerPlayer other && Magic.state(other).channeling()) Magic.stopChannel(other, now, true);
         if (t.isUsingItem()) t.stopUsingItem();
     }
 
     static boolean cast(ServerPlayer p, Spell spell, long now) {
-        HitResult hit = aim(p, spell == Spell.VIOLET_BLAST ? 28 : 18);
+        HitResult hit = aim(p, 18);
         LivingEntity target = hit instanceof EntityHitResult e ? (LivingEntity)e.getEntity() : null;
         Vec3 at = hit.getLocation();
         int duration = Math.round(70 * strength(p));
-        if (spell == Spell.VIOLET_BLAST || spell == Spell.BINDING || spell == Spell.NIGHTMARE || spell == Spell.MALEDICTION) {
-            Vec3 rim = intercept(p.level(), p, p.getEyePosition(), at);
-            if (rim != null) {
-                if (spell == Spell.VIOLET_BLAST) effect(p, null, Kind.MISS, rim, 13);
-                return true;
-            }
-        }
+        if ((spell == Spell.BINDING || spell == Spell.NIGHTMARE || spell == Spell.MALEDICTION)
+                && intercept(p.level(), p, p.getEyePosition(), at) != null) return true;
         switch (spell) {
-            case VIOLET_BLAST -> {
-                if (target != null && target.hurtServer(p.level(), ScarletDamageTypes.spell(p.level(), ScarletDamageTypes.CHAOS_BOLT, p),
-                        (5 + Mastery.rank(p) * 0.28F) * strength(p))) interrupt(target, now, 8);
-                effect(p, target, hit.getType() == HitResult.Type.MISS ? Kind.MISS : Kind.BLAST, at, 13);
-                p.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_CLUSTER_HIT, SoundSource.PLAYERS, 0.85F, 0.78F);
-                return true;
-            }
             case WITCH_RUNE -> {
                 if (hit.getType() == HitResult.Type.MISS) { tell(p, "need_ground"); return false; }
                 Vec3 ground = Vec3.atBottomCenterOf(BlockPos.containing(at.add(0, 0.05, 0))).add(0, 0.06, 0);
@@ -382,11 +463,18 @@ public final class AgathaMagic {
             Summon s = summons.remove(p);
             if (s != null) s.spirit.discard();
         }
-        DRAINS.remove(p);
+        endDrain(p);
+        ATTACKERS.remove(p);
         FIELDS.remove(p);
     }
 
     static void tick(ServerPlayer p, long now) {
+        if (p.tickCount == 1 || p.tickCount % 100 == 0) syncAsh(p,p);
+        var recent = ATTACKERS.get(p);
+        if (recent != null) {
+            recent.entrySet().removeIf(entry -> entry.getValue() <= now || entry.getKey().level() != p.level());
+            if (recent.isEmpty() || !AgathaForm.worn(p) || !p.isAlive()) ATTACKERS.remove(p);
+        }
         expire(p, now, DOUBLES);
         expire(p, now, FAMILIARS);
         if (CURSES.getOrDefault(p, 0L) > now && now % 20 == 0) interrupt(p, now, 6);

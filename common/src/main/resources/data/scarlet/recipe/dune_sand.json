@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:sand",
+    "minecraft:short_grass"
+  ],
+  "result": {
+    "id": "scarlet:dune_sand",
+    "count": 1
+  }
+}

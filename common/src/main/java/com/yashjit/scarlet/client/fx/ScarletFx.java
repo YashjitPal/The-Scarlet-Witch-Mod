@@ -95,13 +95,17 @@ public final class ScarletFx {
         }
     }
 
+    public static void clearWorldEffects() {
+        SPARKS.clear();
+        SMOKE.clear();
+        BoltFx.clear();
+        ShockwaveFx.clear();
+        VisionFx.clear();
+        DreamFx.clear();
+    }
+
     public static void tick(Minecraft minecraft) {
-        if (minecraft.level == null) {
-            SPARKS.clear();
-            SMOKE.clear();
-            return;
-        }
-        if (minecraft.isPaused()) {
+        if (minecraft.level == null || minecraft.isPaused()) {
             return;
         }
         for (List<Spark> list : List.of(SPARKS, SMOKE)) {

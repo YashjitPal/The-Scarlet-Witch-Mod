@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:gold_ingot",
+    "minecraft:cyan_terracotta",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "scarlet:studio_moon_panel",
+    "count": 1
+  }
+}

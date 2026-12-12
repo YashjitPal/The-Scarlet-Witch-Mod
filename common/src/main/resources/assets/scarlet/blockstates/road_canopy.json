@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "scarlet:block/road_canopy",
+        "y": 0
+      },
+      {
+        "model": "scarlet:block/road_canopy",
+        "y": 90
+      },
+      {
+        "model": "scarlet:block/road_canopy",
+        "y": 180
+      },
+      {
+        "model": "scarlet:block/road_canopy",
+        "y": 270
+      }
+    ]
+  }
+}

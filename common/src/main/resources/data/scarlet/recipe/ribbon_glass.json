@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:glass_pane",
+    "minecraft:orange_dye",
+    "minecraft:cyan_dye"
+  ],
+  "result": {
+    "id": "scarlet:ribbon_glass",
+    "count": 1
+  }
+}

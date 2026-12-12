@@ -639,9 +639,9 @@ public final class HexTape {
         List<ExperienceOrb> orbs = List.of();
         if (experience > 0) {
             orbs = level.getEntitiesOfClass(ExperienceOrb.class, around, ExperienceOrb::isAlive);
-            int found = 0;
+            long found = 0;
             for (ExperienceOrb orb : orbs) {
-                found += orb.getValue();
+                found += ((OrbExperience) orb).scarlet$totalExperience();
             }
             if (found < experience) {
                 return false;
@@ -663,10 +663,14 @@ public final class HexTape {
         Iterator<ExperienceOrb> iterator = orbs.iterator();
         while (owed > 0 && iterator.hasNext()) {
             ExperienceOrb orb = iterator.next();
-            owed -= orb.getValue();
-            orb.discard();
+            owed -= ((OrbExperience) orb).scarlet$takeExperience(level, owed);
         }
         return true;
+    }
+
+    public interface OrbExperience {
+        long scarlet$totalExperience();
+        int scarlet$takeExperience(ServerLevel level, int requested);
     }
 
     /**
